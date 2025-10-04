@@ -1,6 +1,8 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UI", "UI\UI.csproj", "{5543F3C8-A61E-4EB2-A92A-17CCD0D8BB4B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "Core\Core.csproj", "{3CA3405F-5163-4934-A54D-3BECD0769A7F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DGTranslate", "DGTranslate\DGTranslate.csproj", "{F53D67FC-1FE4-4696-9100-0DC740A3D0CD}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -8,9 +10,13 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{5543F3C8-A61E-4EB2-A92A-17CCD0D8BB4B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{5543F3C8-A61E-4EB2-A92A-17CCD0D8BB4B}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{5543F3C8-A61E-4EB2-A92A-17CCD0D8BB4B}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{5543F3C8-A61E-4EB2-A92A-17CCD0D8BB4B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3CA3405F-5163-4934-A54D-3BECD0769A7F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3CA3405F-5163-4934-A54D-3BECD0769A7F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3CA3405F-5163-4934-A54D-3BECD0769A7F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3CA3405F-5163-4934-A54D-3BECD0769A7F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F53D67FC-1FE4-4696-9100-0DC740A3D0CD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F53D67FC-1FE4-4696-9100-0DC740A3D0CD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F53D67FC-1FE4-4696-9100-0DC740A3D0CD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F53D67FC-1FE4-4696-9100-0DC740A3D0CD}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

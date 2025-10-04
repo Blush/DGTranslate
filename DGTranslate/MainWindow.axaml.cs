@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace UI;
+namespace DGTranslate;
 
 public partial class MainWindow : Window
 {
