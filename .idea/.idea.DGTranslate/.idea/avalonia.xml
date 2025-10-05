@@ -3,6 +3,8 @@
   <component name="AvaloniaProject">
     <option name="projectPerEditor">
       <map>
+        <entry key="DGTranslate/App.axaml" value="DGTranslate/DGTranslate.csproj" />
+        <entry key="DGTranslate/MainWindow.axaml" value="DGTranslate/DGTranslate.csproj" />
         <entry key="UI/MainWindow.axaml" value="UI/UI.csproj" />
       </map>
     </option>

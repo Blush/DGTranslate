@@ -1,9 +1,16 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="DGTranslate.MainWindow"
+        Width="900" Height="520"
         Title="DGTranslate">
-    Welcome to Avalonia!
+    <Grid RowDefinitions="Auto,*" ColumnDefinitions="*">
+        <StackPanel Orientation="Horizontal" Margin="12">
+            <Button Content="Добавить в базу" Margin="0,0,8,0" Click="OnAddClick"/>
+            <TextBlock Text="Esc — свернуть" VerticalAlignment="Center" Margin="8,0,0,0"/>
+        </StackPanel>
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="12">
+            <TextBox x:Name="OriginalBox" AcceptsReturn="True" TextWrapping="Wrap" />
+            <TextBox x:Name="TranslatedBox" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" />
+        </Grid>
+    </Grid>
 </Window>
