@@ -18,6 +18,22 @@ public partial class MainWindow : Window
         InitializeComponent();
         KeyDown += (_, e) => { if (e.Key == Key.Escape) Hide(); };
         OriginalBox.TextChanged += OnOriginalTextChanged;
+
+        // Инициализация селектора языков
+        var sp = ((App)Application.Current!).Services;
+        var langService = sp.GetRequiredService<ILanguageService>();
+        
+        LanguageSelector.ItemsSource = langService.GetPairs();
+        LanguageSelector.SelectedItem = langService.GetCurrentPair();
+        LanguageSelector.SelectionChanged += (s, e) =>
+        {
+            if (LanguageSelector.SelectedItem is LanguagePair selected)
+            {
+                langService.SetCurrentPair(selected);
+                // Принудительно запускаем перевод при смене языка
+                OnOriginalTextChanged(null, null!);
+            }
+        };
     }
 
     public void SetOriginalText(string text)
@@ -45,8 +61,10 @@ public partial class MainWindow : Window
 
             var sp = ((App)Application.Current!).Services;
             var translator = sp.GetRequiredService<ITranslator>();
+            var langService = sp.GetRequiredService<ILanguageService>();
+            var pair = langService.GetCurrentPair();
             
-            var translated = await translator.TranslateAsync(text, "ru", ct);
+            var translated = await translator.TranslateAsync(text, pair.Source, pair.Target, ct);
             
             if (!ct.IsCancellationRequested)
             {

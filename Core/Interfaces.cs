@@ -16,7 +16,14 @@ public interface IClipboardService
 }
 public interface IInputService { void SendCtrlC(); }
 public interface IFocusService { nint GetForegroundWindow(); void ReturnFocus(nint hwnd); }
-public interface ITranslator { Task<string> TranslateAsync(string text, string toLang, CancellationToken ct); }
+public interface ILanguageService
+{
+    IReadOnlyList<LanguagePair> GetPairs();
+    LanguagePair GetCurrentPair();
+    void SetCurrentPair(LanguagePair pair);
+    void AddPair(LanguagePair pair);
+}
+public interface ITranslator { Task<string> TranslateAsync(string text, string fromLang, string toLang, CancellationToken ct); }
 public interface IExamplesSink { Task AddAsync(string original, string translated, string? note, CancellationToken ct); }
 
 

@@ -16,7 +16,7 @@ public class WinTranslator : Core.ITranslator
         _options = options.Value;
     }
 
-    public async Task<string> TranslateAsync(string text, string toLang, CancellationToken ct)
+    public async Task<string> TranslateAsync(string text, string fromLang, string toLang, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(_options.ApiKey))
         {
@@ -25,15 +25,16 @@ public class WinTranslator : Core.ITranslator
 
         try
         {
-            // Используем DeepLClient для перевода
-            // toLang в App.axaml.cs передается как "ru"
             using var client = new DeepLClient(_options.ApiKey);
             
-            // Маппинг языка (в простом варианте)
-            // DeepL использует LanguageCode.Russian или "ru"
+            // Если fromLang "auto", передаем null в DeepL
+            string? source = (string.Equals(fromLang, "auto", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(fromLang)) 
+                ? null 
+                : fromLang;
+
             var translatedText = await client.TranslateTextAsync(
                 text,
-                null,
+                source,
                 toLang,
                 cancellationToken: ct);
 

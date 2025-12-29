@@ -13,6 +13,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IHotkeyService, WinKeyboardHookService>();
         services.AddSingleton<CaptureUseCase>();
         services.AddSingleton<IClipboardService, WinClipboardService>();
+        services.AddSingleton<ILanguageService, JsonLanguageService>();
         services.AddSingleton<IInputService, WinInputService>();
         services.AddSingleton<ITranslator, WinTranslator>();
         // services.AddSingleton<IFocusService, WinFocusService>();
