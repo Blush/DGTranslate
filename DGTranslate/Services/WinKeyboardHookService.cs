@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Avalonia.Threading;
@@ -15,9 +16,17 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     private const int VK_LCONTROL = 0xA2;
     private const int VK_RCONTROL = 0xA3;
     private const int VK_CONTROL = 0x11;
+    private const int VK_LSHIFT = 0xA0;
+    private const int VK_RSHIFT = 0xA1;
+    private const int VK_SHIFT = 0x10;
+    private const int VK_LMENU = 0xA4; // Alt
+    private const int VK_RMENU = 0xA5;
+    private const int VK_LWIN = 0x5B;
+    private const int VK_RWIN = 0x5C;
 
     private readonly LowLevelKeyboardProc _proc;
     private IntPtr _hookId = IntPtr.Zero;
+    private readonly List<(Hotkey Hotkey, Action Callback)> _registeredHotkeys = new();
     private Action? _doubleCtrlCallback;
 
     private DateTime _lastCtrlPress = DateTime.MinValue;
@@ -31,15 +40,20 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 
     public void Register(Hotkey key, Action callback)
     {
-        // В данной реализации мы игнорируем переданный Hotkey и всегда слушаем Double Ctrl,
-        // так как это специфичное требование задачи.
-        // В будущем можно сделать более гибко.
-        _doubleCtrlCallback = callback;
+        if (key.Key == 0 && key.Modifiers == HotkeyModifiers.None)
+        {
+            _doubleCtrlCallback = callback;
+        }
+        else
+        {
+            _registeredHotkeys.Add((key, callback));
+        }
     }
 
     public void UnregisterAll()
     {
         _doubleCtrlCallback = null;
+        _registeredHotkeys.Clear();
     }
 
     private IntPtr SetHook(LowLevelKeyboardProc proc)
@@ -53,19 +67,39 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 
     private delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
 
+    [DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int vKey);
+
+    private static HotkeyModifiers GetCurrentModifiers()
+    {
+        HotkeyModifiers mods = HotkeyModifiers.None;
+        if ((GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0) mods |= HotkeyModifiers.Ctrl;
+        if ((GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0) mods |= HotkeyModifiers.Shift;
+        if ((GetAsyncKeyState(VK_LMENU) & 0x8000) != 0 || (GetAsyncKeyState(VK_RMENU) & 0x8000) != 0) mods |= HotkeyModifiers.Alt;
+        if ((GetAsyncKeyState(VK_LWIN) & 0x8000) != 0 || (GetAsyncKeyState(VK_RWIN) & 0x8000) != 0) mods |= HotkeyModifiers.Win;
+        return mods;
+    }
+
     private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
     {
         if (nCode >= 0 && (wParam == (IntPtr)WM_KEYDOWN || wParam == (IntPtr)WM_SYSKEYDOWN))
         {
-            // Извлекаем данные о нажатии
             var kbd = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
             int vkCode = (int)kbd.vkCode;
             
-            // Проверяем, не является ли это автоповтором (флаг LLKHF_INJECTED нам не важен, 
-            // а вот бит 30 в обычном lParam важен, но в KBDLLHOOKSTRUCT его нет напрямую, 
-            // там есть время и доп. инфо. 
-            // В LL хуке автоповтор генерирует новые сообщения.)
-            
+            // 1. Проверяем обычные хоткеи
+            var currentMods = GetCurrentModifiers();
+            foreach (var (hotkey, callback) in _registeredHotkeys)
+            {
+                if ((int)hotkey.Key == vkCode && hotkey.Modifiers == currentMods)
+                {
+                    Dispatcher.UIThread.Post(() => callback());
+                    // Если мы перехватили хоткей, возможно, стоит вернуть 1, чтобы другие не получили?
+                    // Но для глобального словаря лучше пропускать дальше.
+                }
+            }
+
+            // 2. Проверяем Double Ctrl
             bool isCtrl = vkCode == VK_LCONTROL || vkCode == VK_RCONTROL || vkCode == VK_CONTROL;
 
             if (isCtrl)

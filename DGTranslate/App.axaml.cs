@@ -63,8 +63,8 @@ public partial class App : Application
         var hotkeys = _host.Services.GetRequiredService<IHotkeyService>();
         var capture = _host.Services.GetRequiredService<CaptureUseCase>();
 
-        // Передаем пустой хоткей, так как WinKeyboardHookService ловит Double Ctrl внутри себя
-        hotkeys.Register(default, async () =>
+        // Обработчик захвата текста (общий для всех триггеров)
+        Action captureAction = async () =>
         {
             // Вызов юзкейса – скопировать выделение
             var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -78,7 +78,10 @@ public partial class App : Application
                 if (!_window.IsVisible) _window.Show();
                 _window.Activate();
             });
-        });
+        };
+
+        // Передаем пустой хоткей, так как WinKeyboardHookService ловит Double Ctrl внутри себя
+        hotkeys.Register(default, captureAction);
 
         // 4) Esc -> Hide внутри окна (см. MainWindow.cs)
 
