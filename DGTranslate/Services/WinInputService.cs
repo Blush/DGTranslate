@@ -33,19 +33,15 @@ public sealed class WinInputService : IInputService
             // Программно "отпускаем" их перед копированием.
             KeyUp(VK_SHIFT);
             KeyUp(VK_Z);
-            Thread.Sleep(10);
 
             // 1. Нажимаем Ctrl
-            KeyDown(VK_CONTROL);
-            Thread.Sleep(20); 
+            KeyDown(VK_CONTROL); 
 
             // 2. Нажимаем C
             KeyDown(VK_C);
-            Thread.Sleep(60); 
 
             // 3. Отпускаем C
             KeyUp(VK_C);
-            Thread.Sleep(20);
 
             // 4. Отпускаем Ctrl
             KeyUp(VK_CONTROL);

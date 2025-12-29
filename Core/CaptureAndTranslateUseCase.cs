@@ -15,11 +15,11 @@ public sealed class CaptureAndTranslateUseCase
         var before = await _clip.ReadTextAsync();
         _input.SendCtrlC();
 
-        // Ожидаем изменения текста в буфере обмена (до 500мс)
+        // Ожидаем изменения текста в буфере обмена (до 50мс)
         string? capturedText = null;
         for (int i = 1; i <= 10; i++)
         {
-            await Task.Delay(50, ct);
+            await Task.Delay(5, ct);
             var current = await _clip.ReadTextAsync();
             
             if (current.ok && !string.IsNullOrWhiteSpace(current.text) && current.text != before.text)
