@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -9,16 +11,56 @@ namespace DGTranslate;
 
 public partial class MainWindow : Window
 {
+    private CancellationTokenSource? _translateCts;
+
     public MainWindow()
     {
         InitializeComponent();
         KeyDown += (_, e) => { if (e.Key == Key.Escape) Hide(); };
+        OriginalBox.TextChanged += OnOriginalTextChanged;
     }
 
-    public void SetTexts(string original, string translated)
+    public void SetOriginalText(string text)
     {
-        OriginalBox.Text = original;
-        TranslatedBox.Text = translated;
+        OriginalBox.Text = text;
+    }
+
+    private async void OnOriginalTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        _translateCts?.Cancel();
+        _translateCts = new CancellationTokenSource();
+        var ct = _translateCts.Token;
+
+        try
+        {
+            // Debounce 300ms
+            await Task.Delay(300, ct);
+
+            var text = OriginalBox.Text;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                TranslatedBox.Text = "";
+                return;
+            }
+
+            var sp = ((App)Application.Current!).Services;
+            var translator = sp.GetRequiredService<ITranslator>();
+            
+            var translated = await translator.TranslateAsync(text, "ru", ct);
+            
+            if (!ct.IsCancellationRequested)
+            {
+                TranslatedBox.Text = translated;
+            }
+        }
+        catch (TaskCanceledException)
+        {
+            // Ignore
+        }
+        catch (Exception ex)
+        {
+            TranslatedBox.Text = $"[Error: {ex.Message}]";
+        }
     }
 
     private async void OnAddClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

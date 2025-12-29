@@ -49,7 +49,7 @@ public partial class App : Application
                 // services.AddSingleton<IExamplesSink, HttpExamplesSink>();        // TODO
 
                 // Юзкейсы
-                services.AddSingleton<CaptureAndTranslateUseCase>();
+                services.AddSingleton<CaptureUseCase>();
             })
             .Build();
 
@@ -62,19 +62,19 @@ public partial class App : Application
         // 3) Регистрируем глобальный хоткей Ctrl+Shift+T
         var hk = new Hotkey(HotkeyModifiers.Ctrl | HotkeyModifiers.Shift, KeyCode.Z);
         var hotkeys = _host.Services.GetRequiredService<IHotkeyService>();
-        var capture = _host.Services.GetRequiredService<CaptureAndTranslateUseCase>();
+        var capture = _host.Services.GetRequiredService<CaptureUseCase>();
 
         hotkeys.Register(hk, async () =>
         {
-            // Вызов юзкейса – скопировать выделение, перевести
+            // Вызов юзкейса – скопировать выделение
             var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            var pair = await capture.RunAsync(lang: "ru", cts.Token);
-            if (pair is null) return;
+            var text = await capture.RunAsync(cts.Token);
+            if (text is null) return;
 
             // Обновить UI и показать окно
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
-                _window!.SetTexts(pair.Value.original, pair.Value.translated);
+                _window!.SetOriginalText(text);
                 if (!_window.IsVisible) _window.Show();
                 _window.Activate();
             });

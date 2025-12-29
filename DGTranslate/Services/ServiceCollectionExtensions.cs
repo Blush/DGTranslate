@@ -11,7 +11,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddWindowsPlatformServices(this IServiceCollection services)
     {
         services.AddSingleton<IHotkeyService, WinHotkeyService>();
-        services.AddSingleton<CaptureAndTranslateUseCase>();
+        services.AddSingleton<CaptureUseCase>();
         services.AddSingleton<IClipboardService, WinClipboardService>();
         services.AddSingleton<IInputService, WinInputService>();
         services.AddSingleton<ITranslator, WinTranslator>();

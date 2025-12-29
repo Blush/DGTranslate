@@ -1,16 +1,15 @@
 namespace Core;
 
 // Юзкейс
-public sealed class CaptureAndTranslateUseCase
+public sealed class CaptureUseCase
 {
     private readonly IClipboardService _clip;
     private readonly IInputService _input;
-    private readonly ITranslator _translator;
 
-    public CaptureAndTranslateUseCase(IClipboardService clip, IInputService input, ITranslator translator) =>
-        (_clip, _input, _translator) = (clip, input, translator);
+    public CaptureUseCase(IClipboardService clip, IInputService input) =>
+        (_clip, _input) = (clip, input);
 
-    public async Task<(string original, string translated)?> RunAsync(string lang, CancellationToken ct)
+    public async Task<string?> RunAsync(CancellationToken ct)
     {
         var before = await _clip.ReadTextAsync();
         _input.SendCtrlC();
@@ -45,13 +44,11 @@ public sealed class CaptureAndTranslateUseCase
             return null;
         }
 
-        var tr = await _translator.TranslateAsync(capturedText, lang, ct);
-        
         if (before.snapshot is not null) 
         {
             await _clip.RestoreAsync(before.snapshot);
         }
         
-        return (capturedText, tr);
+        return capturedText;
     }
 }
