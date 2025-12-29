@@ -7,6 +7,7 @@ using Avalonia.Threading;
 using Core;
 using Core.Input;
 using DGTranslate.Services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -29,8 +30,17 @@ public partial class App : Application
 
         // 1) DI/Host (коротко и без HostedService)
         _host = Host.CreateDefaultBuilder()
-            .ConfigureServices(services =>
+            .ConfigureAppConfiguration((hostingContext, config) =>
             {
+                config.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+                config.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+                config.AddEnvironmentVariables();
+            })
+            .ConfigureServices((hostContext, services) =>
+            {
+                // Конфигурация
+                services.Configure<TranslatorOptions>(hostContext.Configuration.GetSection("Translator"));
+
                 // Реализации платформенных интерфейсов (Windows)
                 services.AddWindowsPlatformServices();
 
