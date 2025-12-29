@@ -63,10 +63,13 @@ public sealed class WinInputService : IInputService
             }
         };
 
-        if (SendInput(1, new[] { input }, Marshal.SizeOf<INPUT>()) == 0)
+        // На x64 размер структуры INPUT составляет 40 байт, на x86 - 28 байт.
+        // Использование Marshal.SizeOf<INPUT>() корректно вычисляет это значение.
+        int size = Marshal.SizeOf<INPUT>();
+        if (SendInput(1, [input], size) == 0)
         {
-            // Ошибка часто бывает только если нет активного окна или запрет ввода политиками
-            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "SendInput failed");
+            var error = Marshal.GetLastWin32Error();
+            throw new System.ComponentModel.Win32Exception(error, $"SendInput failed with error {error}. Size: {size}");
         }
     }
 
@@ -83,6 +86,8 @@ public sealed class WinInputService : IInputService
     private struct InputUnion
     {
         [FieldOffset(0)] public KEYBDINPUT ki;
+        [FieldOffset(0)] public MOUSEINPUT mi;
+        [FieldOffset(0)] public HARDWAREINPUT hi;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -93,6 +98,25 @@ public sealed class WinInputService : IInputService
         public uint dwFlags;
         public uint time;
         public IntPtr dwExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MOUSEINPUT
+    {
+        public int dx;
+        public int dy;
+        public uint mouseData;
+        public uint dwFlags;
+        public uint time;
+        public IntPtr dwExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct HARDWAREINPUT
+    {
+        public uint uMsg;
+        public ushort wParamL;
+        public ushort wParamH;
     }
 
     [DllImport("user32.dll", SetLastError = true)]
