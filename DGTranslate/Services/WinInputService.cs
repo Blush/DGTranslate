@@ -18,26 +18,42 @@ public sealed class WinInputService : IInputService
     private const int INPUT_KEYBOARD = 1;
     private const uint KEYEVENTF_KEYUP = 0x0002;
 
+    private const ushort VK_SHIFT = 0x10;
+    private const ushort VK_Z = 0x5A;
+
     /// <summary>
     /// Нажимает Ctrl+C (Ctrl down -> C down -> C up -> Ctrl up) с маленькими задержками.
     /// </summary>
     public void SendCtrlC()
     {
-        // Небольшая защита: если активное окно успело переключиться — микрозадержка.
-        // При желании можно убрать/сделать настраиваемой.
-        Thread.Sleep(5);
+        try
+        {
+            // Когда нажат хоткей Ctrl+Shift+Z, клавиши Shift и Z физически зажаты.
+            // Эмуляция Ctrl+C поверх зажатого Shift дает Ctrl+Shift+C, что не является командой копирования.
+            // Программно "отпускаем" их перед копированием.
+            KeyUp(VK_SHIFT);
+            KeyUp(VK_Z);
+            Thread.Sleep(10);
 
-        // Ctrl down
-        KeyDown(VK_CONTROL);
-        // C down
-        KeyDown(VK_C);
-        // C up
-        KeyUp(VK_C);
-        // Ctrl up
-        KeyUp(VK_CONTROL);
+            // 1. Нажимаем Ctrl
+            KeyDown(VK_CONTROL);
+            Thread.Sleep(20); 
 
-        // Дадим целевому приложению обработать горячую клавишу
-        Thread.Sleep(30);
+            // 2. Нажимаем C
+            KeyDown(VK_C);
+            Thread.Sleep(60); 
+
+            // 3. Отпускаем C
+            KeyUp(VK_C);
+            Thread.Sleep(20);
+
+            // 4. Отпускаем Ctrl
+            KeyUp(VK_CONTROL);
+        }
+        catch
+        {
+            throw;
+        }
     }
 
     // --- низкоуровневые помощники ---
