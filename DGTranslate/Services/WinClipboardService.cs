@@ -1,23 +1,45 @@
 using System.Threading.Tasks;
 using Core;
+using TextCopy;
 
 namespace DGTranslate.Services;
 
-public class WinClipboardService: IClipboardService
+public class WinClipboardService : IClipboardService
 {
-    public Task<(bool ok, string? text, object? snapshot)> ReadTextAsync()
+    private readonly IClipboard _clipboard = new Clipboard();
+
+    public async Task<(bool ok, string? text, object? snapshot)> ReadTextAsync()
     {
-        return Task.FromResult<(bool ok, string? text, object? snapshot)>(
-            (true, "test clipboard text", null));
+        try
+        {
+            var text = await _clipboard.GetTextAsync();
+            // В качестве snapshot сохраняем текущий текст, чтобы потом можно было его восстановить
+            return (true, text, text);
+        }
+        catch
+        {
+            return (false, null, null);
+        }
     }
 
-    public Task<bool> WriteTextAsync(string text)
+    public async Task<bool> WriteTextAsync(string text)
     {
-        return Task.FromResult(true);
+        try
+        {
+            await _clipboard.SetTextAsync(text);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
-    public Task RestoreAsync(object? snapshot)
+    public async Task RestoreAsync(object? snapshot)
     {
-        return Task.CompletedTask;
+        if (snapshot is string text)
+        {
+            await WriteTextAsync(text);
+        }
     }
 }
