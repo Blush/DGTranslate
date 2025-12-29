@@ -59,12 +59,12 @@ public partial class App : Application
         _window = new MainWindow();
         desktop.MainWindow = _window;
 
-        // 3) Регистрируем глобальный хоткей Ctrl+Shift+T
-        var hk = new Hotkey(HotkeyModifiers.Ctrl | HotkeyModifiers.Shift, KeyCode.Z);
+        // 3) Регистрируем глобальный триггер (Double Ctrl)
         var hotkeys = _host.Services.GetRequiredService<IHotkeyService>();
         var capture = _host.Services.GetRequiredService<CaptureUseCase>();
 
-        hotkeys.Register(hk, async () =>
+        // Передаем пустой хоткей, так как WinKeyboardHookService ловит Double Ctrl внутри себя
+        hotkeys.Register(default, async () =>
         {
             // Вызов юзкейса – скопировать выделение
             var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));

@@ -6,7 +6,7 @@
     <Grid RowDefinitions="Auto,*" ColumnDefinitions="*">
         <StackPanel Orientation="Horizontal" Margin="12">
             <Button Content="Добавить в базу" Margin="0,0,8,0" Click="OnAddClick"/>
-            <TextBlock Text="Esc — свернуть" VerticalAlignment="Center" Margin="8,0,0,0"/>
+            <TextBlock Text="Esc — свернуть. Ctrl,Ctrl — перевести" VerticalAlignment="Center" Margin="8,0,0,0"/>
         </StackPanel>
         <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="12">
             <TextBox x:Name="OriginalBox" AcceptsReturn="True" TextWrapping="Wrap" />

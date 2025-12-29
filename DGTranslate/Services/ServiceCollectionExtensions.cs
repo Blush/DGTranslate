@@ -10,7 +10,7 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddWindowsPlatformServices(this IServiceCollection services)
     {
-        services.AddSingleton<IHotkeyService, WinHotkeyService>();
+        services.AddSingleton<IHotkeyService, WinKeyboardHookService>();
         services.AddSingleton<CaptureUseCase>();
         services.AddSingleton<IClipboardService, WinClipboardService>();
         services.AddSingleton<IInputService, WinInputService>();
