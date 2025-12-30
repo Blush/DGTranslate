@@ -22,6 +22,7 @@ public interface ILanguageService
     LanguagePair GetCurrentPair();
     void SetCurrentPair(LanguagePair pair);
     void AddPair(LanguagePair pair);
+    void RemovePair(LanguagePair pair);
 }
 public interface ITranslator { Task<string> TranslateAsync(string text, string fromLang, string toLang, CancellationToken ct); }
 public interface IExamplesSink { Task AddAsync(string original, string translated, string? note, CancellationToken ct); }

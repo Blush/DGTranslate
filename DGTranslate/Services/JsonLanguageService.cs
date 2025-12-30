@@ -42,6 +42,20 @@ public class JsonLanguageService : ILanguageService
         }
     }
 
+    public void RemovePair(LanguagePair pair)
+    {
+        var existing = _pairs.FirstOrDefault(p => p.Source == pair.Source && p.Target == pair.Target);
+        if (existing != null && _pairs.Count > 1) // Keep at least one
+        {
+            _pairs.Remove(existing);
+            if (_currentPair == existing)
+            {
+                _currentPair = _pairs[0];
+            }
+            Save();
+        }
+    }
+
     private void Load()
     {
         try
