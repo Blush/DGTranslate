@@ -3,6 +3,60 @@
         x:Class="DGTranslate.MainWindow"
         Width="900" Height="520"
         Title="DGTranslate">
+    <Window.Styles>
+        <Style Selector="ComboBox#LanguageSelector">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <ToggleButton Name="PART_ToggleButton"
+                                      Grid.ColumnSpan="2"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      CornerRadius="{TemplateBinding CornerRadius}"
+                                      Padding="0"
+                                      HorizontalAlignment="Stretch"
+                                      VerticalAlignment="Stretch"
+                                      IsChecked="{TemplateBinding IsDropDownOpen, Mode=TwoWay}">
+                            <Path Fill="{DynamicResource ComboBoxChevronFill}"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,10,0"
+                                  Data="M 0 2 L 5 7 L 10 2 Z" />
+                        </ToggleButton>
+                        <ContentControl Name="ContentPresenter"
+                                        Content="{TemplateBinding SelectionBoxItem}"
+                                        ContentTemplate="{TemplateBinding ItemTemplate}"
+                                        Margin="{TemplateBinding Padding}"
+                                        VerticalAlignment="Center"
+                                        HorizontalAlignment="Left" />
+                        <Popup Name="PART_Popup"
+                               IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                               Placement="Bottom"
+                               PlacementTarget="{Binding ElementName=PART_ToggleButton}"
+                               IsLightDismissEnabled="True">
+                            <Border Background="{DynamicResource ComboBoxDropDownBackground}"
+                                    BorderBrush="{DynamicResource ComboBoxDropDownBorderBrush}"
+                                    BorderThickness="{DynamicResource ComboBoxDropDownBorderThickness}"
+                                    CornerRadius="{DynamicResource OverlayCornerRadius}"
+                                    MinWidth="{Binding Bounds.Width, ElementName=PART_ToggleButton}">
+                                <Grid RowDefinitions="Auto,*">
+                                    <TextBox Name="LanguageSearchBox" 
+                                             Margin="4" 
+                                             Watermark="Фильтр/Add" />
+                                    <ScrollViewer Grid.Row="1" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                        <ItemsPresenter Name="PART_ItemsPresenter"
+                                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                    </ScrollViewer>
+                                </Grid>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+    </Window.Styles>
+
     <Grid RowDefinitions="Auto,*" ColumnDefinitions="*">
         <StackPanel Orientation="Horizontal" Margin="12">
             <Button Content="Добавить в базу" Margin="0,0,8,0" Click="OnAddClick"/>
@@ -20,8 +74,6 @@
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
-            <TextBox x:Name="LanguageSearchBox" Width="120" Watermark="Фильтр/Add" 
-                     VerticalAlignment="Center" Margin="0,0,8,0"/>
             <TextBlock Text="Esc — свернуть. Ctrl,Ctrl — перевести" VerticalAlignment="Center" Margin="8,0,0,0"/>
         </StackPanel>
         <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="12">
