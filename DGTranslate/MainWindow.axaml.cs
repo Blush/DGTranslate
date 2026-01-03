@@ -32,31 +32,7 @@ public partial class MainWindow : Window
 
     private void InitLanguageLists()
     {
-        var sp = ((App)Application.Current!).Services;
-        var langService = sp.GetRequiredService<ILanguageService>();
-        var favoritePairs = langService.GetPairs();
-
-        // 1. Заполняем LangFrom и LangTo
-        var allLanguages = SupportedLanguages.Languages
-            .Select(kv => new LanguageItem(kv.Key, kv.Value))
-            .OrderBy(l => l.Name)
-            .ToList();
-
-        var codesInPairs = favoritePairs.SelectMany(p => new[] { p.Source, p.Target }).ToHashSet();
-
-        var sortedLanguages = allLanguages
-            .OrderByDescending(l => codesInPairs.Contains(l.Code))
-            .ThenBy(l => l.Name)
-            .ToList();
-
-        var fromLanguages = new List<LanguageItem> { new("", "авто") };
-        fromLanguages.AddRange(sortedLanguages);
-
-        var toLanguages = new List<LanguageItem> { new("", "") };
-        toLanguages.AddRange(sortedLanguages);
-
-        LangFromCombo.ItemsSource = fromLanguages;
-        LangToCombo.ItemsSource = toLanguages;
+        UpdateLanguageLists();
 
         // 2. Устанавливаем начальное значение
         _isUpdatingCombos = true;
@@ -77,6 +53,48 @@ public partial class MainWindow : Window
         _isUpdatingCombos = false;
         
         UpdateFavoriteButton();
+    }
+
+    private void UpdateLanguageLists()
+    {
+        var sp = ((App)Application.Current!).Services;
+        var langService = sp.GetRequiredService<ILanguageService>();
+        var favoritePairs = langService.GetPairs();
+
+        var sourceCode = (LangFromCombo.SelectedItem as LanguageItem)?.Code;
+        var targetCode = (LangToCombo.SelectedItem as LanguageItem)?.Code;
+
+        // 1. Заполняем LangFrom и LangTo
+        var allLanguages = SupportedLanguages.Languages
+            .Select(kv => new LanguageItem(kv.Key, kv.Value))
+            .OrderBy(l => l.Name)
+            .ToList();
+
+        var codesInPairs = favoritePairs.SelectMany(p => new[] { p.Source, p.Target }).ToHashSet();
+
+        var sortedLanguages = allLanguages
+            .OrderByDescending(l => codesInPairs.Contains(l.Code))
+            .ThenBy(l => l.Name)
+            .ToList();
+
+        var fromLanguages = new List<LanguageItem> { new("", "авто") };
+        fromLanguages.AddRange(sortedLanguages);
+
+        var toLanguages = new List<LanguageItem> { new("", "") };
+        toLanguages.AddRange(sortedLanguages);
+
+        var oldUpdating = _isUpdatingCombos;
+        _isUpdatingCombos = true;
+        
+        LangFromCombo.ItemsSource = fromLanguages;
+        LangToCombo.ItemsSource = toLanguages;
+
+        if (sourceCode != null || targetCode != null)
+        {
+            SetLangFromTo(sourceCode ?? "", targetCode ?? "");
+        }
+
+        _isUpdatingCombos = oldUpdating;
     }
 
     private void UpdateLangPairsList(LanguagePair? currentPair)
@@ -120,10 +138,22 @@ public partial class MainWindow : Window
     {
         if (_isUpdatingCombos) return;
 
-        if (LangPairsCombo.SelectedItem is LangPairItem item && item.Pair != null)
+        if (LangPairsCombo.SelectedItem is LangPairItem item)
         {
             _isUpdatingCombos = true;
-            SetLangFromTo(item.Pair.Source, item.Pair.Target);
+            if (item.Pair != null)
+            {
+                SetLangFromTo(item.Pair.Source, item.Pair.Target);
+            }
+            else
+            {
+                // Пустой элемент? В ТЗ сказано "У выпадающего списка есть элемент по умолчанию - пустой".
+                // Если выбран пустой, возможно ничего не делать или сбросить? 
+                // Но обычно выбор пары устанавливает LangFrom/To.
+            }
+            
+            // Перестраиваем список пар, чтобы убрать временную пару, если она была выбрана ранее
+            UpdateLangPairsList(item.Pair);
             _isUpdatingCombos = false;
             
             UpdateFavoriteButton();
@@ -188,6 +218,7 @@ public partial class MainWindow : Window
         }
         
         _isUpdatingCombos = true;
+        UpdateLanguageLists(); // Обновляем сортировку в LangFrom/To
         UpdateLangPairsList(pair);
         _isUpdatingCombos = false;
     }
