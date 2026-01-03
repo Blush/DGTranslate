@@ -15,9 +15,7 @@ namespace DGTranslate;
 public partial class MainWindow : Window
 {
     private CancellationTokenSource? _translateCts;
-    private List<LanguageDisplayItem> _allItems = new();
-
-    private TextBox? _languageSearchBox;
+    private bool _isUpdatingCombos;
 
     public MainWindow()
     {
@@ -25,250 +23,206 @@ public partial class MainWindow : Window
         KeyDown += (_, e) => { if (e.Key == Key.Escape) Hide(); };
         OriginalBox.TextChanged += OnOriginalTextChanged;
 
-        LanguageSelector.TemplateApplied += (s, e) =>
-        {
-            _languageSearchBox = e.NameScope.Find<TextBox>("LanguageSearchBox");
-            if (_languageSearchBox != null)
-            {
-                _languageSearchBox.TextChanged += OnLanguageSearchChanged;
-                _languageSearchBox.AddHandler(KeyDownEvent, (s, e) =>
-                {
-                    if (e.Key == Key.Space)
-                    {
-                        e.Handled = true;
-                        var tb = (TextBox)s!;
-                        int caret = tb.CaretIndex;
-                        string text = tb.Text ?? "";
-                        tb.Text = text.Insert(caret, " ");
-                        tb.CaretIndex = caret + 1;
-                    }
-                    else if (e.Key == Key.Enter)
-                    {
-                        e.Handled = true;
-                        if (LanguageSelector.ItemsSource is IEnumerable<LanguageDisplayItem> items)
-                        {
-                            var firstItem = items.FirstOrDefault();
-                            if (firstItem != null)
-                            {
-                                LanguageSelector.SelectedItem = firstItem;
-                                LanguageSelector.IsDropDownOpen = false;
-                                _languageSearchBox.Text = "";
-                            }
-                        }
-                    }
-                }, RoutingStrategies.Tunnel);
-            }
-        };
+        LangPairsCombo.SelectionChanged += OnLangPairsChanged;
+        LangFromCombo.SelectionChanged += OnLangFromToChanged;
+        LangToCombo.SelectionChanged += OnLangFromToChanged;
 
-        LanguageSelector.DropDownOpened += (s, e) =>
-        {
-            _languageSearchBox?.Focus();
-        };
-
-        // Инициализация селектора языков
-        RefreshLanguageList();
+        InitLanguageLists();
     }
 
-    private void RefreshLanguageList()
+    private void InitLanguageLists()
     {
         var sp = ((App)Application.Current!).Services;
         var langService = sp.GetRequiredService<ILanguageService>();
-        
-        var currentPairs = langService.GetPairs();
-        var selected = langService.GetCurrentPair();
+        var favoritePairs = langService.GetPairs();
 
-        _allItems = currentPairs.Select(p => new LanguageDisplayItem(p, false)).ToList();
-        
-        LanguageSelector.ItemsSource = _allItems;
-        LanguageSelector.SelectedItem = _allItems.FirstOrDefault(i => i.Pair.Source == selected.Source && i.Pair.Target == selected.Target);
+        // 1. Заполняем LangFrom и LangTo
+        var allLanguages = SupportedLanguages.Languages
+            .Select(kv => new LanguageItem(kv.Key, kv.Value))
+            .OrderBy(l => l.Name)
+            .ToList();
 
-        LanguageSelector.SelectionChanged -= OnLanguageSelectionChanged;
-        LanguageSelector.SelectionChanged += OnLanguageSelectionChanged;
+        var codesInPairs = favoritePairs.SelectMany(p => new[] { p.Source, p.Target }).ToHashSet();
+
+        var sortedLanguages = allLanguages
+            .OrderByDescending(l => codesInPairs.Contains(l.Code))
+            .ThenBy(l => l.Name)
+            .ToList();
+
+        var fromLanguages = new List<LanguageItem> { new("", "авто") };
+        fromLanguages.AddRange(sortedLanguages);
+
+        var toLanguages = new List<LanguageItem> { new("", "") };
+        toLanguages.AddRange(sortedLanguages);
+
+        LangFromCombo.ItemsSource = fromLanguages;
+        LangToCombo.ItemsSource = toLanguages;
+
+        // 2. Устанавливаем начальное значение
+        _isUpdatingCombos = true;
+        
+        UpdateLangPairsList(null);
+        var firstPair = (LangPairsCombo.ItemsSource as IEnumerable<LangPairItem>)?.Skip(1).FirstOrDefault()?.Pair;
+        
+        if (firstPair != null)
+        {
+            UpdateLangPairsList(firstPair);
+            SetLangFromTo(firstPair.Source, firstPair.Target);
+        }
+        else
+        {
+            SetLangFromTo("", "RU");
+            UpdateLangPairsList(new LanguagePair("", "RU"));
+        }
+        _isUpdatingCombos = false;
+        
+        UpdateFavoriteButton();
     }
 
-    private void OnLanguageSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private void UpdateLangPairsList(LanguagePair? currentPair)
     {
-        if (LanguageSelector.SelectedItem is LanguageDisplayItem item)
-        {
-            var sp = ((App)Application.Current!).Services;
-            var langService = sp.GetRequiredService<ILanguageService>();
-            
-            if (item.IsNew)
-            {
-                langService.AddPair(item.Pair);
-                if (_languageSearchBox != null) _languageSearchBox.Text = ""; // Clear filter
-                RefreshLanguageList();
-            }
-            else
-            {
-                langService.SetCurrentPair(item.Pair);
-                // Принудительно запускаем перевод при смене языка
-                OnOriginalTextChanged(null, null!);
-            }
-        }
-    }
-
-    private void OnLanguageSearchChanged(object? sender, TextChangedEventArgs e)
-    {
-        var rawText = _languageSearchBox?.Text ?? "";
-        
-        if (string.IsNullOrWhiteSpace(rawText))
-        {
-            RefreshLanguageList();
-            return;
-        }
-
-        var filter = rawText; // Не тримим, так как пробел - разделитель
-
         var sp = ((App)Application.Current!).Services;
         var langService = sp.GetRequiredService<ILanguageService>();
-        var currentPairs = langService.GetPairs();
+        var favorites = langService.GetPairs();
 
-        // 1. Фильтруем имеющиеся
-        var filteredExisting = currentPairs
-            .Where(p => MatchesFilter(p, filter))
-            .Select(p => new LanguageDisplayItem(p, false));
+        var list = favorites.Select(p => new LangPairItem(p)).ToList();
 
-        // 2. Генерируем потенциальные
-        var potential = GeneratePotentialPairs(filter)
-            .Where(p => !currentPairs.Any(cp => cp.Source == p.Source && cp.Target == p.Target))
-            .Select(p => new LanguageDisplayItem(p, true));
-
-        var result = filteredExisting.Concat(potential).ToList();
-        
-        // Проверяем, изменился ли список, чтобы избежать лишних перерисовок и мерцания
-        var currentItems = LanguageSelector.ItemsSource as IEnumerable<LanguageDisplayItem>;
-        bool itemsChanged = currentItems == null || !result.SequenceEqual(currentItems);
-
-        if (itemsChanged)
+        if (currentPair != null && !favorites.Any(f => f.Source == currentPair.Source && f.Target == currentPair.Target))
         {
-            LanguageSelector.ItemsSource = result;
-        }
-        
-        if (result.Any() && !LanguageSelector.IsDropDownOpen)
-        {
-            LanguageSelector.IsDropDownOpen = true;
+            list.Add(new LangPairItem(currentPair));
         }
 
-        // Возвращаем фокус если он потерян при обновлении ItemsSource
-        if (itemsChanged)
+        // Добавляем пустой элемент в начало (согласно ТЗ: У выпадающего списка есть элемент по умолчанию - пустой)
+        list.Insert(0, new LangPairItem(null));
+
+        LangPairsCombo.ItemsSource = list;
+        
+        if (currentPair != null)
         {
-            _languageSearchBox?.Focus();
+            LangPairsCombo.SelectedItem = list.FirstOrDefault(i => i.Pair != null && i.Pair.Source == currentPair.Source && i.Pair.Target == currentPair.Target);
+        }
+        else
+        {
+            LangPairsCombo.SelectedIndex = 0;
         }
     }
 
-    private bool MatchesFilter(LanguagePair p, string filter)
+    private void SetLangFromTo(string source, string target)
     {
-        if (string.IsNullOrWhiteSpace(filter)) return true;
+        LangFromCombo.SelectedItem = ((IEnumerable<LanguageItem>)LangFromCombo.ItemsSource!)
+            .FirstOrDefault(l => (string.IsNullOrEmpty(source) && string.IsNullOrEmpty(l.Code)) || l.Code == source);
+        
+        LangToCombo.SelectedItem = ((IEnumerable<LanguageItem>)LangToCombo.ItemsSource!)
+            .FirstOrDefault(l => (string.IsNullOrEmpty(target) && string.IsNullOrEmpty(l.Code)) || l.Code == target);
+    }
 
-        var match = System.Text.RegularExpressions.Regex.Match(filter, @"^(?<src>\S+)?\s+[-\s]*(?<tgt>.*)$");
-        if (match.Success)
+    private void OnLangPairsChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isUpdatingCombos) return;
+
+        if (LangPairsCombo.SelectedItem is LangPairItem item && item.Pair != null)
         {
-            var srcFilter = match.Groups["src"].Value.Trim();
-            var tgtFilter = match.Groups["tgt"].Value.Trim();
-
-            bool srcOk = string.IsNullOrEmpty(srcFilter) || 
-                         p.Source.Contains(srcFilter, StringComparison.OrdinalIgnoreCase) ||
-                         (SupportedLanguages.Languages.TryGetValue(p.Source, out var sName) && sName.Contains(srcFilter, StringComparison.OrdinalIgnoreCase));
+            _isUpdatingCombos = true;
+            SetLangFromTo(item.Pair.Source, item.Pair.Target);
+            _isUpdatingCombos = false;
             
-            bool tgtOk = string.IsNullOrEmpty(tgtFilter) || 
-                         p.Target.Contains(tgtFilter, StringComparison.OrdinalIgnoreCase) ||
-                         (SupportedLanguages.Languages.TryGetValue(p.Target, out var tName) && tName.Contains(tgtFilter, StringComparison.OrdinalIgnoreCase));
-
-            return srcOk && tgtOk;
-        }
-
-        var f = filter.Trim();
-        return p.DisplayName.Contains(f, StringComparison.OrdinalIgnoreCase) ||
-               (SupportedLanguages.Languages.TryGetValue(p.Source, out var sn) && sn.Contains(f, StringComparison.OrdinalIgnoreCase)) ||
-               (SupportedLanguages.Languages.TryGetValue(p.Target, out var tn) && tn.Contains(f, StringComparison.OrdinalIgnoreCase));
-    }
-
-    private IEnumerable<LanguagePair> GeneratePotentialPairs(string filter)
-    {
-        string? srcFilter = null;
-        string? tgtFilter = null;
-        bool hasSeparator = false;
-
-        // Регулярное выражение:
-        // ^(?<src>\S+)? - начало строки, необязательная группа непробельных символов (исходный язык)
-        // \s+ - хотя бы один пробел (разделитель)
-        // [-\s]* - необязательные тире или пробелы после первого пробела
-        // (?<tgt>.*)$ - всё остальное до конца строки (целевой язык)
-        var match = System.Text.RegularExpressions.Regex.Match(filter, @"^(?<src>\S+)?\s+[-\s]*(?<tgt>.*)$");
-
-        if (match.Success)
-        {
-            hasSeparator = true;
-            srcFilter = match.Groups["src"].Value.Trim();
-            tgtFilter = match.Groups["tgt"].Value.Trim();
-        }
-        else
-        {
-            srcFilter = filter.Trim();
-            tgtFilter = filter.Trim();
-        }
-
-        var sources = FilterCodes(SupportedLanguages.SourceLanguages, srcFilter);
-        var targets = FilterCodes(SupportedLanguages.TargetLanguages, tgtFilter);
-
-        if (hasSeparator)
-        {
-            // Если есть разделитель, комбинируем отфильтрованные источники и цели
-            foreach (var s in sources)
-            foreach (var t in targets)
-            {
-                if (s != t) yield return new LanguagePair(s, t);
-            }
-        }
-        else
-        {
-            // Если нет разделителя, предлагаем варианты где либо источник, либо цель совпадает (обычно auto-X)
-            foreach (var t in targets)
-            {
-                if (t != "auto") yield return new LanguagePair("auto", t);
-            }
+            UpdateFavoriteButton();
+            TriggerTranslation();
         }
     }
 
-    private List<string> FilterCodes(IEnumerable<string> codes, string? filter)
+    private void OnLangFromToChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (string.IsNullOrEmpty(filter)) return codes.ToList();
+        if (_isUpdatingCombos) return;
 
-        return codes.Where(c => 
-        {
-            if (filter.Length <= 2)
-            {
-                // Фильтр по коду или по началу названия
-                if (c.Contains(filter, StringComparison.OrdinalIgnoreCase)) return true;
-                if (SupportedLanguages.Languages.TryGetValue(c, out var name) && name.Contains(filter, StringComparison.OrdinalIgnoreCase)) return true;
-                if (c == "auto" && "автоматически".Contains(filter, StringComparison.OrdinalIgnoreCase)) return true;
-                return false;
-            }
-            else
-            {
-                // Фильтр по полному названию
-                if (SupportedLanguages.Languages.TryGetValue(c, out var name) && name.Contains(filter, StringComparison.OrdinalIgnoreCase)) return true;
-                if (c == "auto" && "автоматически".Contains(filter, StringComparison.OrdinalIgnoreCase)) return true;
-                return false;
-            }
-        }).ToList();
+        var source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
+        var target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
+
+        var currentPair = new LanguagePair(source, target);
+        
+        _isUpdatingCombos = true;
+        UpdateLangPairsList(currentPair);
+        _isUpdatingCombos = false;
+
+        UpdateFavoriteButton();
+        TriggerTranslation();
     }
 
-    public async void OnRemoveLanguagePair(LanguagePair pair)
+    private void UpdateFavoriteButton()
     {
-        if (await this.ShowConfirmAsync("Удаление", $"Вы уверены, что хотите удалить пару {pair.DisplayName}?"))
+        var target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
+        FavoriteToggle.IsEnabled = !string.IsNullOrEmpty(target);
+
+        if (FavoriteToggle.IsEnabled)
         {
+            var source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
             var sp = ((App)Application.Current!).Services;
             var langService = sp.GetRequiredService<ILanguageService>();
+            var favorites = langService.GetPairs();
+            
+            FavoriteToggle.IsChecked = favorites.Any(f => f.Source == source && f.Target == target);
+        }
+        else
+        {
+            FavoriteToggle.IsChecked = false;
+        }
+    }
+
+    private void OnFavoriteToggleClick(object? sender, RoutedEventArgs e)
+    {
+        var source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
+        var target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
+        if (string.IsNullOrEmpty(target)) return;
+
+        var pair = new LanguagePair(source, target);
+        var sp = ((App)Application.Current!).Services;
+        var langService = sp.GetRequiredService<ILanguageService>();
+
+        if (FavoriteToggle.IsChecked == true)
+        {
+            langService.AddPair(pair);
+        }
+        else
+        {
             langService.RemovePair(pair);
-            RefreshLanguageList();
         }
+        
+        _isUpdatingCombos = true;
+        UpdateLangPairsList(pair);
+        _isUpdatingCombos = false;
     }
 
-    public record LanguageDisplayItem(LanguagePair Pair, bool IsNew)
+    private void OnSwapLanguagesClick(object? sender, RoutedEventArgs e)
     {
-        public string DisplayName => IsNew ? $"+ {Pair.DisplayName}" : Pair.DisplayName;
+        var source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
+        var target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
+
+        // Если источник пустой (auto), то при свопе целевой станет auto? 
+        // В ТЗ сказано "изменить направление перевода". Обычно это swap.
+        // Но auto нельзя поставить в Target в DeepL.
+        if (string.IsNullOrEmpty(source)) return; // Нельзя свопать auto
+
+        _isUpdatingCombos = true;
+        SetLangFromTo(target, source);
+        _isUpdatingCombos = false;
+        
+        OnLangFromToChanged(null, null!);
+    }
+
+    private void TriggerTranslation()
+    {
+        OnOriginalTextChanged(null, null!);
+    }
+
+    public record LanguageItem(string Code, string Name)
+    {
+        public string DisplayName => string.IsNullOrEmpty(Code) ? Name : $"{Code} - {Name}";
+        public override string ToString() => DisplayName;
+    }
+
+    public record LangPairItem(LanguagePair? Pair)
+    {
+        public override string ToString() => Pair != null ? (string.IsNullOrEmpty(Pair.Source) ? "авто" : Pair.Source) + " - " + Pair.Target : "";
     }
 
     public void SetOriginalText(string text)
@@ -294,12 +248,18 @@ public partial class MainWindow : Window
                 return;
             }
 
+            var target = (LangToCombo.SelectedItem as LanguageItem)?.Code;
+            if (string.IsNullOrEmpty(target))
+            {
+                return;
+            }
+
+            var source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "auto";
+
             var sp = ((App)Application.Current!).Services;
             var translator = sp.GetRequiredService<ITranslator>();
-            var langService = sp.GetRequiredService<ILanguageService>();
-            var pair = langService.GetCurrentPair();
             
-            var translated = await translator.TranslateAsync(text, pair.Source, pair.Target, ct);
+            var translated = await translator.TranslateAsync(text, source, target, ct);
             
             if (!ct.IsCancellationRequested)
             {
@@ -326,7 +286,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            await this.ShowMessageAsync("Ошибка", ex.Message); // helper-диалог, реализуйте по вкусу
+            await this.ShowMessageAsync("Ошибка", ex.Message);
         }
     }
 }

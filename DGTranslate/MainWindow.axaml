@@ -58,22 +58,17 @@
     </Window.Styles>
 
     <Grid RowDefinitions="Auto,*" ColumnDefinitions="*">
-        <StackPanel Orientation="Horizontal" Margin="12">
-            <Button Content="Добавить в базу" Margin="0,0,8,0" Click="OnAddClick"/>
-            <ComboBox x:Name="LanguageSelector" Margin="0,0,8,0" Width="180">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate>
-                        <Grid ColumnDefinitions="*, Auto">
-                            <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
-                            <Button Grid.Column="1" Content="×" 
-                                    Background="Transparent" BorderThickness="0"
-                                    Command="{Binding $parent[Window].OnRemoveLanguagePair}"
-                                    CommandParameter="{Binding}"
-                                    Margin="4,0,0,0" Padding="4,0"/>
-                        </Grid>
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
+        <StackPanel Orientation="Horizontal" Margin="12" Spacing="8">
+            <ComboBox x:Name="LangPairsCombo" Width="200" VerticalAlignment="Center" />
+            
+            <ComboBox x:Name="LangFromCombo" Width="150" VerticalAlignment="Center" />
+
+            <Button x:Name="SwapLanguagesButton" Content="⇄" VerticalAlignment="Center" Click="OnSwapLanguagesClick" />
+
+            <ComboBox x:Name="LangToCombo" Width="150" VerticalAlignment="Center" />
+
+            <ToggleButton x:Name="FavoriteToggle" Content="★" VerticalAlignment="Center" Click="OnFavoriteToggleClick" />
+            
             <TextBlock Text="Esc — свернуть. Ctrl,Ctrl — перевести" VerticalAlignment="Center" Margin="8,0,0,0"/>
         </StackPanel>
         <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="12">
