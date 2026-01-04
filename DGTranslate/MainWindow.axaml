@@ -37,7 +37,7 @@
                                IsLightDismissEnabled="True">
                             <Border Background="{DynamicResource ComboBoxDropDownBackground}"
                                     BorderBrush="{DynamicResource ComboBoxDropDownBorderBrush}"
-                                    BorderThickness="{DynamicResource ComboBoxDropDownBorderThickness}"
+                                    BorderThickness="{DynamicResource ComboBoxDropdownBorderThickness}"
                                     CornerRadius="{DynamicResource OverlayCornerRadius}"
                                     MinWidth="{Binding Bounds.Width, ElementName=PART_ToggleButton}">
                                 <Grid RowDefinitions="Auto,*">

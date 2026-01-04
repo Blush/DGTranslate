@@ -133,13 +133,39 @@ public partial class MainWindow : Window
 
     private void SetLangFromTo(string source, string target)
     {
-        LangFromCombo.SelectedItem = ((IEnumerable<LanguageItem>)LangFromCombo.ItemsSource!)
-            .FirstOrDefault(l => 
-                (string.IsNullOrEmpty(source) && string.IsNullOrEmpty(l.Code)) || l.Code.Equals(source, StringComparison.OrdinalIgnoreCase));
-        
-        LangToCombo.SelectedItem = ((IEnumerable<LanguageItem>)LangToCombo.ItemsSource!)
-            .FirstOrDefault(l => 
-                (string.IsNullOrEmpty(target) && string.IsNullOrEmpty(l.Code)) || l.Code.Equals(target, StringComparison.OrdinalIgnoreCase));
+        var fromList = (IEnumerable<LanguageItem>)LangFromCombo.ItemsSource!;
+        var toList = (IEnumerable<LanguageItem>)LangToCombo.ItemsSource!;
+
+        LangFromCombo.SelectedItem = FindBestMatch(fromList, source);
+        LangToCombo.SelectedItem = FindBestMatch(toList, target);
+    }
+
+    private LanguageItem? FindBestMatch(IEnumerable<LanguageItem> items, string code)
+    {
+        if (string.IsNullOrEmpty(code))
+        {
+            return items.FirstOrDefault(l => string.IsNullOrEmpty(l.Code));
+        }
+
+        var list = items.ToList();
+
+        // 1. Точное совпадение
+        var exact = list.FirstOrDefault(l => l.Code.Equals(code, StringComparison.OrdinalIgnoreCase));
+        if (exact != null) return exact;
+
+        // 2. Поиск по префиксу (например, "EN" -> "EN-US")
+        var prefixMatch = list.FirstOrDefault(l => l.Code.StartsWith(code + "-", StringComparison.OrdinalIgnoreCase));
+        if (prefixMatch != null) return prefixMatch;
+
+        // 3. Если ищем "EN-US", а есть только "EN" (на всякий случай, хотя в обратную сторону тоже полезно)
+        if (code.Contains('-'))
+        {
+            var baseCode = code.Split('-')[0];
+            var baseMatch = list.FirstOrDefault(l => l.Code.Equals(baseCode, StringComparison.OrdinalIgnoreCase));
+            if (baseMatch != null) return baseMatch;
+        }
+
+        return null;
     }
 
     private void OnLangPairsChanged(object? sender, SelectionChangedEventArgs e)
