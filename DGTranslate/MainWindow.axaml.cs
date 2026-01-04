@@ -261,6 +261,8 @@ public partial class MainWindow : Window
     {
         var source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
         var target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
+        var originalText = OriginalBox.Text ?? "";
+        var translatedText = TranslatedBox.Text ?? "";
 
         // Если источник пустой (auto), то при свопе целевой станет auto? 
         // В ТЗ сказано "изменить направление перевода". Обычно это swap.
@@ -282,6 +284,10 @@ public partial class MainWindow : Window
         SetLangFromTo(target, source);
         _isUpdatingCombos = false;
         
+        // Своп текста
+        OriginalBox.Text = translatedText;
+        TranslatedBox.Text = originalText;
+
         OnLangFromToChanged(null, null!);
     }
 
