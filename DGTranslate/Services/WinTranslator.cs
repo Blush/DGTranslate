@@ -30,7 +30,7 @@ public class WinTranslator : Core.ITranslator
             // Если fromLang "auto", передаем null в DeepL
             string? source = (string.Equals(fromLang, "auto", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(fromLang)) 
                 ? null 
-                : fromLang;
+                : NormalizeSourceLanguage(fromLang);
 
             var translatedText = await client.TranslateTextAsync(
                 text,
@@ -44,5 +44,14 @@ public class WinTranslator : Core.ITranslator
         {
             return $"[DeepL Error: {ex.Message}]";
         }
+    }
+
+    private string NormalizeSourceLanguage(string code)
+    {
+        // DeepL API: source_lang does not support regional variants for some languages
+        // EN-US/EN-GB -> EN, PT-BR/PT-PT -> PT
+        if (code.StartsWith("EN-", StringComparison.OrdinalIgnoreCase)) return "EN";
+        if (code.StartsWith("PT-", StringComparison.OrdinalIgnoreCase)) return "PT";
+        return code;
     }
 }
