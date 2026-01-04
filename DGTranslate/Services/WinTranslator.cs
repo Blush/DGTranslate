@@ -16,11 +16,11 @@ public class WinTranslator : Core.ITranslator
         _options = options.Value;
     }
 
-    public async Task<string> TranslateAsync(string text, string fromLang, string toLang, CancellationToken ct)
+    public async Task<TranslationResult> TranslateAsync(string text, string fromLang, string toLang, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(_options.ApiKey))
         {
-            return "[Error: API Key is missing in configuration]";
+            return new TranslationResult("[Error: API Key is missing in configuration]", null);
         }
 
         try
@@ -38,11 +38,11 @@ public class WinTranslator : Core.ITranslator
                 toLang,
                 cancellationToken: ct);
 
-            return translatedText.Text;
+            return new TranslationResult(translatedText.Text, translatedText.DetectedSourceLanguageCode);
         }
         catch (Exception ex)
         {
-            return $"[DeepL Error: {ex.Message}]";
+            return new TranslationResult($"[DeepL Error: {ex.Message}]", null);
         }
     }
 

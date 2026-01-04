@@ -16,6 +16,7 @@ public partial class MainWindow : Window
 {
     private CancellationTokenSource? _translateCts;
     private bool _isUpdatingCombos;
+    private string? _lastDetectedSourceLanguage;
 
     public MainWindow()
     {
@@ -128,10 +129,12 @@ public partial class MainWindow : Window
     private void SetLangFromTo(string source, string target)
     {
         LangFromCombo.SelectedItem = ((IEnumerable<LanguageItem>)LangFromCombo.ItemsSource!)
-            .FirstOrDefault(l => (string.IsNullOrEmpty(source) && string.IsNullOrEmpty(l.Code)) || l.Code == source);
+            .FirstOrDefault(l => 
+                (string.IsNullOrEmpty(source) && string.IsNullOrEmpty(l.Code)) || l.Code.Equals(source, StringComparison.OrdinalIgnoreCase));
         
         LangToCombo.SelectedItem = ((IEnumerable<LanguageItem>)LangToCombo.ItemsSource!)
-            .FirstOrDefault(l => (string.IsNullOrEmpty(target) && string.IsNullOrEmpty(l.Code)) || l.Code == target);
+            .FirstOrDefault(l => 
+                (string.IsNullOrEmpty(target) && string.IsNullOrEmpty(l.Code)) || l.Code.Equals(target, StringComparison.OrdinalIgnoreCase));
     }
 
     private void OnLangPairsChanged(object? sender, SelectionChangedEventArgs e)
@@ -231,7 +234,18 @@ public partial class MainWindow : Window
         // Если источник пустой (auto), то при свопе целевой станет auto? 
         // В ТЗ сказано "изменить направление перевода". Обычно это swap.
         // Но auto нельзя поставить в Target в DeepL.
-        if (string.IsNullOrEmpty(source)) return; // Нельзя свопать auto
+        if (string.IsNullOrEmpty(source))
+        {
+            // Если исходный был "авто" - искать в списке и устанавливать язык соответствующий определённому ранее.
+            if (!string.IsNullOrEmpty(_lastDetectedSourceLanguage))
+            {
+                source = _lastDetectedSourceLanguage;
+            }
+            else
+            {
+                return; // Нечего свопать
+            }
+        }
 
         _isUpdatingCombos = true;
         SetLangFromTo(target, source);
@@ -290,11 +304,15 @@ public partial class MainWindow : Window
             var sp = ((App)Application.Current!).Services;
             var translator = sp.GetRequiredService<ITranslator>();
             
-            var translated = await translator.TranslateAsync(text, source, target, ct);
+            var result = await translator.TranslateAsync(text, source, target, ct);
             
             if (!ct.IsCancellationRequested)
             {
-                TranslatedBox.Text = translated;
+                TranslatedBox.Text = result.Text;
+                if (!string.IsNullOrEmpty(result.DetectedSourceLanguage))
+                {
+                    _lastDetectedSourceLanguage = result.DetectedSourceLanguage;
+                }
             }
         }
         catch (TaskCanceledException)
@@ -306,20 +324,6 @@ public partial class MainWindow : Window
             TranslatedBox.Text = $"[Error: {ex.Message}]";
         }
     }
-
-    private async void OnAddClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        try
-        {
-            var sp = ((App)Application.Current!).Services;
-            var sink = sp.GetRequiredService<IExamplesSink>();
-            await sink.AddAsync(OriginalBox.Text ?? "", TranslatedBox.Text ?? "", note: null, default);
-        }
-        catch (Exception ex)
-        {
-            await this.ShowMessageAsync("Ошибка", ex.Message);
-        }
-    }
 }
 
 // Небольшой helper для доступа к DI из окна:
@@ -328,5 +332,5 @@ static class AppServicesExtensions
     public static IServiceProvider Services(this Application app)
         => ((App)app).GetServices();
     public static IServiceProvider GetServices(this App app)
-        => app?.Services;
+        => app.Services;
 }
