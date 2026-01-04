@@ -26,7 +26,8 @@ public partial class MainWindow : Window
             if (e.Key == Key.Escape) Hide();
             if (e.Key == Key.F1) ShowHelp();
         };
-        OriginalBox.TextChanged += OnOriginalTextChanged;
+        OriginalBox.KeyDown += OnOriginalBoxKeyDown;
+        OriginalBox.TextChanged += OnOriginalBoxTextChanged;
 
         LangPairsCombo.SelectionChanged += OnLangPairsChanged;
         LangFromCombo.SelectionChanged += OnLangFromToChanged;
@@ -276,7 +277,7 @@ public partial class MainWindow : Window
 
     private void TriggerTranslation()
     {
-        OnOriginalTextChanged(null, null!);
+        PerformTranslation();
     }
 
     public record LanguageItem(string Code, string Name)
@@ -293,9 +294,27 @@ public partial class MainWindow : Window
     public void SetOriginalText(string text)
     {
         OriginalBox.Text = text;
+        TriggerTranslation();
     }
 
-    private async void OnOriginalTextChanged(object? sender, TextChangedEventArgs e)
+    private void OnOriginalBoxKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Enter or Key.Tab or Key.Space)
+        {
+            TriggerTranslation();
+        }
+    }
+
+    private void OnOriginalBoxTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        var text = OriginalBox.Text;
+        if (!string.IsNullOrEmpty(text) && text.EndsWith('.'))
+        {
+            TriggerTranslation();
+        }
+    }
+
+    private async void PerformTranslation()
     {
         _translateCts?.Cancel();
         _translateCts = new CancellationTokenSource();
