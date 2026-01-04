@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DGTranslate.HelpWindow"
+        Width="400" Height="250"
+        Title="Справка"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+    <StackPanel Margin="20" Spacing="10">
+        <TextBlock Text="Горячие клавиши:" FontWeight="Bold" FontSize="16"/>
+        <Separator/>
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Esc" FontWeight="Bold" Margin="0,0,10,0"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="— свернуть окно"/>
+            
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Ctrl, Ctrl" FontWeight="Bold" Margin="0,0,10,0"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="— перевести выделенный текст"/>
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="F1" FontWeight="Bold" Margin="0,0,10,0"/>
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="— открыть эту справку"/>
+        </Grid>
+        <Button Content="Закрыть" HorizontalAlignment="Right" Margin="0,20,0,0" Click="OnCloseClick"/>
+    </StackPanel>
+</Window>

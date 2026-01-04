@@ -21,7 +21,11 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        KeyDown += (_, e) => { if (e.Key == Key.Escape) Hide(); };
+        KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape) Hide();
+            if (e.Key == Key.F1) ShowHelp();
+        };
         OriginalBox.TextChanged += OnOriginalTextChanged;
 
         LangPairsCombo.SelectionChanged += OnLangPairsChanged;
@@ -252,6 +256,22 @@ public partial class MainWindow : Window
         _isUpdatingCombos = false;
         
         OnLangFromToChanged(null, null!);
+    }
+
+    private void OnHelpClick(object? sender, RoutedEventArgs e)
+    {
+        ShowHelp();
+    }
+
+    private void OnTranslateClick(object? sender, RoutedEventArgs e)
+    {
+        TriggerTranslation();
+    }
+
+    private void ShowHelp()
+    {
+        var helpWindow = new HelpWindow();
+        helpWindow.ShowDialog(this);
     }
 
     private void TriggerTranslation()
