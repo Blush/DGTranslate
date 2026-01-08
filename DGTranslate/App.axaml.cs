@@ -40,6 +40,7 @@ public partial class App : Application
             {
                 // Конфигурация
                 services.Configure<TranslatorOptions>(hostContext.Configuration.GetSection("Translator"));
+                services.Configure<KeyboardOptions>(hostContext.Configuration.GetSection("Keyboard"));
 
                 // Реализации платформенных интерфейсов (Windows)
                 services.AddWindowsPlatformServices();

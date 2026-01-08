@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using Microsoft.Extensions.Options;
 using Avalonia.Threading;
 using Core;
 using Core.Input;
@@ -23,17 +24,22 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     private const int VK_RMENU = 0xA5;
     private const int VK_LWIN = 0x5B;
     private const int VK_RWIN = 0x5C;
+    
+    private const int WM_INPUTLANGCHANGEREQUEST = 0x0050;
+    private const int KLF_ACTIVATE = 0x00000001;
 
     private readonly LowLevelKeyboardProc _proc;
     private IntPtr _hookId = IntPtr.Zero;
     private readonly List<(Hotkey Hotkey, Action Callback)> _registeredHotkeys = new();
     private Action? _doubleCtrlCallback;
+    private readonly KeyboardOptions _options;
 
     private DateTime _lastCtrlPress = DateTime.MinValue;
     private bool _ctrlWaiting = false;
 
-    public WinKeyboardHookService()
+    public WinKeyboardHookService(IOptions<KeyboardOptions> options)
     {
+        _options = options.Value;
         _proc = HookCallback;
         _hookId = SetHook(_proc);
     }
@@ -100,10 +106,16 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
             }
 
             // 2. Проверяем Double Ctrl
-            bool isCtrl = vkCode == VK_LCONTROL || vkCode == VK_RCONTROL || vkCode == VK_CONTROL;
+            bool isLCtrl = vkCode == VK_LCONTROL;
+            bool isRCtrl = vkCode == VK_RCONTROL;
+            bool isCtrl = isLCtrl || isRCtrl || vkCode == VK_CONTROL;
 
             if (isCtrl)
             {
+                // Смена языка при одиночном нажатии
+                if (isLCtrl) SwitchLanguage(_options.LeftCtrlLanguage);
+                else if (isRCtrl) SwitchLanguage(_options.RightCtrlLanguage);
+
                 var now = DateTime.UtcNow;
                 var diff = (now - _lastCtrlPress).TotalMilliseconds;
 
@@ -137,6 +149,31 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 
         return CallNextHookEx(_hookId, nCode, wParam, lParam);
     }
+
+    private void SwitchLanguage(string hklString)
+    {
+        if (string.IsNullOrEmpty(hklString)) return;
+
+        IntPtr hkl = LoadKeyboardLayout(hklString, KLF_ACTIVATE);
+        if (hkl == IntPtr.Zero) return;
+
+        IntPtr foregroundWindow = GetForegroundWindow();
+        if (foregroundWindow == IntPtr.Zero) return;
+
+        PostMessage(foregroundWindow, WM_INPUTLANGCHANGEREQUEST, IntPtr.Zero, hkl);
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    private static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr LoadKeyboardLayout(string pwszKLID, uint Flags);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct KBDLLHOOKSTRUCT

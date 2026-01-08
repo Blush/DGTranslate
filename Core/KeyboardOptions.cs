@@ -1,0 +1,7 @@
+namespace Core;
+
+public class KeyboardOptions
+{
+    public string LeftCtrlLanguage { get; set; } = "00000409"; // English (United States)
+    public string RightCtrlLanguage { get; set; } = "00000419"; // Russian
+}

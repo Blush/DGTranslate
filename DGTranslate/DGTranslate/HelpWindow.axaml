@@ -10,7 +10,7 @@
         <Separator/>
         <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
             <TextBlock Grid.Row="0" Grid.Column="0" Text="Esc" FontWeight="Bold" Margin="0,0,10,0"/>
-            <TextBlock Grid.Row="0" Grid.Column="1" Text="— свернуть окно"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="— закрыть справку / свернуть окно"/>
             
             <TextBlock Grid.Row="1" Grid.Column="0" Text="Ctrl, Ctrl" FontWeight="Bold" Margin="0,0,10,0"/>
             <TextBlock Grid.Row="1" Grid.Column="1" Text="— перевести выделенный текст"/>
