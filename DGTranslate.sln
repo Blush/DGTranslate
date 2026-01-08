@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "Core\Core.csproj", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DGTranslate", "DGTranslate\DGTranslate.csproj", "{F53D67FC-1FE4-4696-9100-0DC740A3D0CD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DGTranslate.Tests", "DGTranslate.Tests\DGTranslate.Tests.csproj", "{B8E5E5E5-E5E5-E5E5-E5E5-E5E5E5E5E5E5}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU

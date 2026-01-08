@@ -17,6 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IInputService, WinInputService>();
         services.AddSingleton<ITranslator, WinTranslator>();
         // services.AddSingleton<IFocusService, WinFocusService>();
+        services.AddTransient<ViewModels.MainViewModel>();
         return services;
     }
 }
