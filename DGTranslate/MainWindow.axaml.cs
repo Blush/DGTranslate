@@ -217,6 +217,13 @@ public partial class MainWindow : Window
             // Пользователь изменил Source на тот, что уже в Target.
             // Ставим в Target старый Source.
             var oldSource = _prevSource;
+            
+            // Своп текста при дублировании
+            var originalText = OriginalBox.Text ?? "";
+            var translatedText = TranslatedBox.Text ?? "";
+            OriginalBox.Text = translatedText;
+            TranslatedBox.Text = originalText;
+
             SetLangFromTo(source, oldSource);
             source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
             target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
@@ -239,6 +246,13 @@ public partial class MainWindow : Window
             // Пользователь изменил Target на тот, что уже в Source.
             // Ставим в Source старый Target.
             var oldTarget = _prevTarget;
+            
+            // Своп текста при дублировании
+            var originalText = OriginalBox.Text ?? "";
+            var translatedText = TranslatedBox.Text ?? "";
+            OriginalBox.Text = translatedText;
+            TranslatedBox.Text = originalText;
+
             SetLangFromTo(oldTarget, target);
             source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
             target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
