@@ -205,28 +205,56 @@ public partial class MainWindow : Window
         }
     }
 
+    private void SwapLanguages()
+    {
+        var source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
+        var target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
+        var originalText = OriginalBox.Text ?? "";
+        var translatedText = TranslatedBox.Text ?? "";
+
+        // Если источник пустой (auto), используем детектированный язык
+        var effectiveSource = source;
+        if (string.IsNullOrEmpty(source))
+        {
+            if (!string.IsNullOrEmpty(_lastDetectedSourceLanguage))
+            {
+                effectiveSource = _lastDetectedSourceLanguage;
+            }
+            else
+            {
+                // Если детектированного языка нет, не свопаем
+                return;
+            }
+        }
+
+        var newSource = target;
+        var newTarget = effectiveSource;
+
+        _isUpdatingCombos = true;
+        SetLangFromTo(newSource, newTarget);
+        _prevSource = newSource;
+        _prevTarget = newTarget;
+        _isUpdatingCombos = false;
+        
+        // Своп текста
+        OriginalBox.Text = translatedText;
+        TranslatedBox.Text = originalText;
+
+        UpdateTranslationContext(newSource, newTarget);
+    }
+
     private void OnLangFromChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_isUpdatingCombos) return;
 
         var source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
         var target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
+        var effectiveSource = string.IsNullOrEmpty(source) ? (_lastDetectedSourceLanguage ?? "") : source;
 
-        if (!string.IsNullOrEmpty(source) && !string.IsNullOrEmpty(target) && source == target)
+        if (!string.IsNullOrEmpty(effectiveSource) && !string.IsNullOrEmpty(target) && effectiveSource == target)
         {
-            // Пользователь изменил Source на тот, что уже в Target.
-            // Ставим в Target старый Source.
-            var oldSource = _prevSource;
-            
-            // Своп текста при дублировании
-            var originalText = OriginalBox.Text ?? "";
-            var translatedText = TranslatedBox.Text ?? "";
-            OriginalBox.Text = translatedText;
-            TranslatedBox.Text = originalText;
-
-            SetLangFromTo(source, oldSource);
-            source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
-            target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
+            SwapLanguages();
+            return;
         }
 
         _prevSource = source;
@@ -240,22 +268,12 @@ public partial class MainWindow : Window
 
         var source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
         var target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
+        var effectiveSource = string.IsNullOrEmpty(source) ? (_lastDetectedSourceLanguage ?? "") : source;
 
-        if (!string.IsNullOrEmpty(source) && !string.IsNullOrEmpty(target) && source == target)
+        if (!string.IsNullOrEmpty(effectiveSource) && !string.IsNullOrEmpty(target) && effectiveSource == target)
         {
-            // Пользователь изменил Target на тот, что уже в Source.
-            // Ставим в Source старый Target.
-            var oldTarget = _prevTarget;
-            
-            // Своп текста при дублировании
-            var originalText = OriginalBox.Text ?? "";
-            var translatedText = TranslatedBox.Text ?? "";
-            OriginalBox.Text = translatedText;
-            TranslatedBox.Text = originalText;
-
-            SetLangFromTo(oldTarget, target);
-            source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
-            target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
+            SwapLanguages();
+            return;
         }
 
         _prevSource = source;
@@ -322,38 +340,7 @@ public partial class MainWindow : Window
 
     private void OnSwapLanguagesClick(object? sender, RoutedEventArgs e)
     {
-        var source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
-        var target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
-        var originalText = OriginalBox.Text ?? "";
-        var translatedText = TranslatedBox.Text ?? "";
-
-        // Если источник пустой (auto), то при свопе целевой станет auto? 
-        // В ТЗ сказано "изменить направление перевода". Обычно это swap.
-        // Но auto нельзя поставить в Target в DeepL.
-        if (string.IsNullOrEmpty(source))
-        {
-            // Если исходный был "авто" - искать в списке и устанавливать язык соответствующий определённому ранее.
-            if (!string.IsNullOrEmpty(_lastDetectedSourceLanguage))
-            {
-                source = _lastDetectedSourceLanguage;
-            }
-            else
-            {
-                return; // Нечего свопать
-            }
-        }
-
-        _isUpdatingCombos = true;
-        SetLangFromTo(target, source);
-        _prevSource = target;
-        _prevTarget = source;
-        _isUpdatingCombos = false;
-        
-        // Своп текста
-        OriginalBox.Text = translatedText;
-        TranslatedBox.Text = originalText;
-
-        UpdateTranslationContext(target, source);
+        SwapLanguages();
     }
 
     private void OnHelpClick(object? sender, RoutedEventArgs e)
