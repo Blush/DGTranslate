@@ -92,10 +92,13 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
         {
             var kbd = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
             int vkCode = (int)kbd.vkCode;
-            // Флаг 0x10 в flags означает, что клавиша была нажата ранее (автоповтор)
             bool isRepeat = (kbd.flags & 0x10) != 0;
             
-            // 1. Проверяем обычные хоткеи (хоткеи обычно не должны срабатывать на автоповтор)
+            bool isLCtrl = vkCode == VK_LCONTROL;
+            bool isRCtrl = vkCode == VK_RCONTROL;
+            bool isCtrl = isLCtrl || isRCtrl || vkCode == VK_CONTROL;
+
+            // 1. Проверяем обычные хоткеи
             if (!isRepeat)
             {
                 var currentMods = GetCurrentModifiers();
@@ -108,23 +111,27 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
                 }
             }
 
-            // 2. Проверяем Double Ctrl
-            bool isLCtrl = vkCode == VK_LCONTROL;
-            bool isRCtrl = vkCode == VK_RCONTROL;
-            bool isCtrl = isLCtrl || isRCtrl || vkCode == VK_CONTROL;
-
+            // 2. Логика переключения языка и Double Ctrl
             if (isCtrl)
             {
                 if (isRepeat) return CallNextHookEx(_hookId, nCode, wParam, lParam);
 
-                var now = DateTime.UtcNow;
-                double diff = (_lastCtrlPress == DateTime.MinValue) ? double.MaxValue : (now - _lastCtrlPress).TotalMilliseconds;
-                
-                Console.WriteLine($"[DEBUG_LOG] Ctrl pressed: vkCode={vkCode:X}, isLCtrl={isLCtrl}, isRCtrl={isRCtrl}, diff={diff:F0}ms, waiting={_ctrlWaiting}");
+                // "Чистое" нажатие: не должны быть нажаты Shift, Alt или Win
+                var mods = GetCurrentModifiers();
+                bool isClean = (mods & ~HotkeyModifiers.Ctrl) == HotkeyModifiers.None;
 
+                if (!isClean)
+                {
+                    _ctrlWaiting = false;
+                    _lastCtrlPress = DateTime.MinValue;
+                    return CallNextHookEx(_hookId, nCode, wParam, lParam);
+                }
+
+                var now = DateTime.UtcNow;
+                double diff = (_lastCtrlPress == DateTime.MinValue) ? 9999 : (now - _lastCtrlPress).TotalMilliseconds;
+                
                 if (diff > 50 && diff < 500 && _ctrlWaiting)
                 {
-                    Console.WriteLine("[DEBUG_LOG] Double Ctrl detected!");
                     _ctrlWaiting = false;
                     _lastCtrlPress = DateTime.MinValue;
 
@@ -144,6 +151,7 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
             }
             else
             {
+                // Если нажата любая другая клавиша, сбрасываем ожидание Double Ctrl
                 _ctrlWaiting = false;
                 _lastCtrlPress = DateTime.MinValue;
             }
@@ -156,22 +164,12 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     {
         if (string.IsNullOrEmpty(hklString)) return;
 
-        Console.WriteLine($"[DEBUG_LOG] SwitchLanguage called: {hklString}");
         IntPtr hkl = LoadKeyboardLayout(hklString, KLF_ACTIVATE);
-        if (hkl == IntPtr.Zero)
-        {
-            Console.WriteLine($"[DEBUG_LOG] LoadKeyboardLayout failed for {hklString}");
-            return;
-        }
+        if (hkl == IntPtr.Zero) return;
 
         IntPtr foregroundWindow = GetForegroundWindow();
-        if (foregroundWindow == IntPtr.Zero)
-        {
-            Console.WriteLine("[DEBUG_LOG] GetForegroundWindow returned Zero");
-            return;
-        }
+        if (foregroundWindow == IntPtr.Zero) return;
 
-        Console.WriteLine($"[DEBUG_LOG] PostMessage WM_INPUTLANGCHANGEREQUEST to {foregroundWindow:X} with HKL {hkl:X}");
         PostMessage(foregroundWindow, WM_INPUTLANGCHANGEREQUEST, IntPtr.Zero, hkl);
     }
 
