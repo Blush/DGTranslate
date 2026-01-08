@@ -92,16 +92,19 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
         {
             var kbd = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
             int vkCode = (int)kbd.vkCode;
+            // Флаг 0x10 в flags означает, что клавиша была нажата ранее (автоповтор)
+            bool isRepeat = (kbd.flags & 0x10) != 0;
             
-            // 1. Проверяем обычные хоткеи
-            var currentMods = GetCurrentModifiers();
-            foreach (var (hotkey, callback) in _registeredHotkeys)
+            // 1. Проверяем обычные хоткеи (хоткеи обычно не должны срабатывать на автоповтор)
+            if (!isRepeat)
             {
-                if ((int)hotkey.Key == vkCode && hotkey.Modifiers == currentMods)
+                var currentMods = GetCurrentModifiers();
+                foreach (var (hotkey, callback) in _registeredHotkeys)
                 {
-                    Dispatcher.UIThread.Post(() => callback());
-                    // Если мы перехватили хоткей, возможно, стоит вернуть 1, чтобы другие не получили?
-                    // Но для глобального словаря лучше пропускать дальше.
+                    if ((int)hotkey.Key == vkCode && hotkey.Modifiers == currentMods)
+                    {
+                        Dispatcher.UIThread.Post(() => callback());
+                    }
                 }
             }
 
@@ -112,20 +115,16 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 
             if (isCtrl)
             {
-                // Смена языка при одиночном нажатии
-                if (isLCtrl) SwitchLanguage(_options.LeftCtrlLanguage);
-                else if (isRCtrl) SwitchLanguage(_options.RightCtrlLanguage);
+                if (isRepeat) return CallNextHookEx(_hookId, nCode, wParam, lParam);
 
                 var now = DateTime.UtcNow;
-                var diff = (now - _lastCtrlPress).TotalMilliseconds;
-
-                // Для предотвращения срабатывания от автоповтора при долгом зажатии, 
-                // мы можем проверять время. Между автоповторами обычно ~30-50мс.
-                // Но лучше просто игнорировать, если diff слишком мал (например < 100мс), 
-                // хотя человек может быстро нажать.
+                double diff = (_lastCtrlPress == DateTime.MinValue) ? double.MaxValue : (now - _lastCtrlPress).TotalMilliseconds;
                 
+                Console.WriteLine($"[DEBUG_LOG] Ctrl pressed: vkCode={vkCode:X}, isLCtrl={isLCtrl}, isRCtrl={isRCtrl}, diff={diff:F0}ms, waiting={_ctrlWaiting}");
+
                 if (diff > 50 && diff < 500 && _ctrlWaiting)
                 {
+                    Console.WriteLine("[DEBUG_LOG] Double Ctrl detected!");
                     _ctrlWaiting = false;
                     _lastCtrlPress = DateTime.MinValue;
 
@@ -136,6 +135,9 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
                 }
                 else
                 {
+                    if (isLCtrl) SwitchLanguage(_options.LeftCtrlLanguage);
+                    else if (isRCtrl) SwitchLanguage(_options.RightCtrlLanguage);
+
                     _ctrlWaiting = true;
                     _lastCtrlPress = now;
                 }
@@ -154,12 +156,22 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     {
         if (string.IsNullOrEmpty(hklString)) return;
 
+        Console.WriteLine($"[DEBUG_LOG] SwitchLanguage called: {hklString}");
         IntPtr hkl = LoadKeyboardLayout(hklString, KLF_ACTIVATE);
-        if (hkl == IntPtr.Zero) return;
+        if (hkl == IntPtr.Zero)
+        {
+            Console.WriteLine($"[DEBUG_LOG] LoadKeyboardLayout failed for {hklString}");
+            return;
+        }
 
         IntPtr foregroundWindow = GetForegroundWindow();
-        if (foregroundWindow == IntPtr.Zero) return;
+        if (foregroundWindow == IntPtr.Zero)
+        {
+            Console.WriteLine("[DEBUG_LOG] GetForegroundWindow returned Zero");
+            return;
+        }
 
+        Console.WriteLine($"[DEBUG_LOG] PostMessage WM_INPUTLANGCHANGEREQUEST to {foregroundWindow:X} with HKL {hkl:X}");
         PostMessage(foregroundWindow, WM_INPUTLANGCHANGEREQUEST, IntPtr.Zero, hkl);
     }
 
