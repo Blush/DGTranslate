@@ -35,6 +35,7 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     private readonly KeyboardOptions _options;
 
     private DateTime _lastCtrlPress = DateTime.MinValue;
+    private int _lastCtrlVk = 0;
     private bool _ctrlWaiting = false;
 
     public WinKeyboardHookService(IOptions<KeyboardOptions> options)
@@ -130,10 +131,11 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
                 var now = DateTime.UtcNow;
                 double diff = (_lastCtrlPress == DateTime.MinValue) ? 9999 : (now - _lastCtrlPress).TotalMilliseconds;
                 
-                if (diff > 50 && diff < 500 && _ctrlWaiting)
+                if (diff > 50 && diff < 500 && _ctrlWaiting && _lastCtrlVk == vkCode)
                 {
                     _ctrlWaiting = false;
                     _lastCtrlPress = DateTime.MinValue;
+                    _lastCtrlVk = 0;
 
                     if (_doubleCtrlCallback != null)
                     {
@@ -147,6 +149,7 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 
                     _ctrlWaiting = true;
                     _lastCtrlPress = now;
+                    _lastCtrlVk = vkCode;
                 }
             }
             else
@@ -154,6 +157,7 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
                 // Если нажата любая другая клавиша, сбрасываем ожидание Double Ctrl
                 _ctrlWaiting = false;
                 _lastCtrlPress = DateTime.MinValue;
+                _lastCtrlVk = 0;
             }
         }
 
