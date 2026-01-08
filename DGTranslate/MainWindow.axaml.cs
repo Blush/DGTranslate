@@ -434,7 +434,11 @@ public partial class MainWindow : Window
                 TranslatedBox.Text = result.Text;
                 if (!string.IsNullOrEmpty(result.DetectedSourceLanguage))
                 {
-                    _lastDetectedSourceLanguage = result.DetectedSourceLanguage;
+                    // Проверяем, есть ли такой язык в списке доступных, используя общую логику поиска
+                    var langItems = LangToCombo.ItemsSource as IEnumerable<LanguageItem>;
+                    var matched = langItems != null ? FindBestMatch(langItems, result.DetectedSourceLanguage) : null;
+                    
+                    _lastDetectedSourceLanguage = matched?.Code;
                 }
             }
         }
