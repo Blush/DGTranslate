@@ -17,6 +17,8 @@ public partial class MainWindow : Window
     private CancellationTokenSource? _translateCts;
     private bool _isUpdatingCombos;
     private string? _lastDetectedSourceLanguage;
+    private string _prevSource = "";
+    private string _prevTarget = "";
 
     public MainWindow()
     {
@@ -30,8 +32,8 @@ public partial class MainWindow : Window
         OriginalBox.TextChanged += OnOriginalBoxTextChanged;
 
         LangPairsCombo.SelectionChanged += OnLangPairsChanged;
-        LangFromCombo.SelectionChanged += OnLangFromToChanged;
-        LangToCombo.SelectionChanged += OnLangFromToChanged;
+        LangFromCombo.SelectionChanged += OnLangFromChanged;
+        LangToCombo.SelectionChanged += OnLangToChanged;
 
         InitLanguageLists();
     }
@@ -50,11 +52,15 @@ public partial class MainWindow : Window
         {
             UpdateLangPairsList(firstPair);
             SetLangFromTo(firstPair.Source, firstPair.Target);
+            _prevSource = firstPair.Source;
+            _prevTarget = firstPair.Target;
         }
         else
         {
             SetLangFromTo("", "RU");
             UpdateLangPairsList(new LanguagePair("", "RU"));
+            _prevSource = "";
+            _prevTarget = "RU";
         }
         _isUpdatingCombos = false;
         
@@ -178,12 +184,16 @@ public partial class MainWindow : Window
             if (item.Pair != null)
             {
                 SetLangFromTo(item.Pair.Source, item.Pair.Target);
+                _prevSource = item.Pair.Source;
+                _prevTarget = item.Pair.Target;
             }
             else
             {
                 // Пустой элемент? В ТЗ сказано "У выпадающего списка есть элемент по умолчанию - пустой".
                 // В случае если в LangPairsCombo выбран элемент по умолчанию, оба списка языков нужно тоже установить в состояние по умолчанию
                 SetLangFromTo("", "");
+                _prevSource = "";
+                _prevTarget = "";
             }
             
             // Перестраиваем список пар, чтобы убрать временную пару, если она была выбрана ранее
@@ -195,13 +205,52 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnLangFromToChanged(object? sender, SelectionChangedEventArgs e)
+    private void OnLangFromChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_isUpdatingCombos) return;
 
         var source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
         var target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
 
+        if (!string.IsNullOrEmpty(source) && !string.IsNullOrEmpty(target) && source == target)
+        {
+            // Пользователь изменил Source на тот, что уже в Target.
+            // Ставим в Target старый Source.
+            var oldSource = _prevSource;
+            SetLangFromTo(source, oldSource);
+            source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
+            target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
+        }
+
+        _prevSource = source;
+        _prevTarget = target;
+        UpdateTranslationContext(source, target);
+    }
+
+    private void OnLangToChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_isUpdatingCombos) return;
+
+        var source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
+        var target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
+
+        if (!string.IsNullOrEmpty(source) && !string.IsNullOrEmpty(target) && source == target)
+        {
+            // Пользователь изменил Target на тот, что уже в Source.
+            // Ставим в Source старый Target.
+            var oldTarget = _prevTarget;
+            SetLangFromTo(oldTarget, target);
+            source = (LangFromCombo.SelectedItem as LanguageItem)?.Code ?? "";
+            target = (LangToCombo.SelectedItem as LanguageItem)?.Code ?? "";
+        }
+
+        _prevSource = source;
+        _prevTarget = target;
+        UpdateTranslationContext(source, target);
+    }
+
+    private void UpdateTranslationContext(string source, string target)
+    {
         var currentPair = new LanguagePair(source, target);
         
         _isUpdatingCombos = true;
@@ -282,13 +331,15 @@ public partial class MainWindow : Window
 
         _isUpdatingCombos = true;
         SetLangFromTo(target, source);
+        _prevSource = target;
+        _prevTarget = source;
         _isUpdatingCombos = false;
         
         // Своп текста
         OriginalBox.Text = translatedText;
         TranslatedBox.Text = originalText;
 
-        OnLangFromToChanged(null, null!);
+        UpdateTranslationContext(target, source);
     }
 
     private void OnHelpClick(object? sender, RoutedEventArgs e)
