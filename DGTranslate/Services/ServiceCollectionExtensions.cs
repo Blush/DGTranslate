@@ -18,6 +18,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ITranslator, WinTranslator>();
         services.AddSingleton<IFocusService, WinFocusService>();
         services.AddSingleton<ILayoutConversionService, LayoutConversionService>();
+        services.AddSingleton<IAutostartService, WinAutostartService>();
         services.AddSingleton<ConvertLayoutUseCase>(sp => 
         {
             var options = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<KeyboardOptions>>().Value;

@@ -16,6 +16,7 @@
                 <TrayIcon.Menu>
                     <NativeMenu>
                         <NativeMenuItem Header="Развернуть" Click="MenuExpand_OnClick" />
+                        <NativeMenuItem Header="Автостарт" Click="MenuAutostart_OnClick" />
                         <NativeMenuItem Header="Закрыть" Click="MenuExit_OnClick" />
                     </NativeMenu>
                 </TrayIcon.Menu>

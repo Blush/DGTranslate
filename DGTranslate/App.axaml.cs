@@ -1,6 +1,8 @@
 using System;
+using System.Linq;
 using System.Threading;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
@@ -102,7 +104,29 @@ public partial class App : Application
 
         // 4) Esc -> Hide внутри окна (см. MainWindow.cs)
 
+        UpdateAutostartMenu();
+
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private void UpdateAutostartMenu()
+    {
+        var autostart = _host!.Services.GetRequiredService<IAutostartService>();
+        var isEnabled = autostart.IsAutostartEnabled();
+        
+        var trayIcon = TrayIcon.GetIcons(this).FirstOrDefault();
+        if (trayIcon?.Menu?.Items.FirstOrDefault(i => i is NativeMenuItem n && n.Header?.ToString()?.Contains("Автостарт") == true) is NativeMenuItem menuItem)
+        {
+            menuItem.Header = isEnabled ? "✓ Автостарт" : "Автостарт";
+        }
+    }
+
+    private void MenuAutostart_OnClick(object? sender, EventArgs e)
+    {
+        var autostart = _host!.Services.GetRequiredService<IAutostartService>();
+        var isEnabled = autostart.IsAutostartEnabled();
+        autostart.SetAutostart(!isEnabled);
+        UpdateAutostartMenu();
     }
 
     private void TrayIcon_OnClicked(object? sender, EventArgs e)
