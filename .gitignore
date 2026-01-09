@@ -3,6 +3,11 @@ obj/
 /packages/
 riderModule.iml
 /_ReSharper.Caches/
+.idea/
+.vs/
+*.user
+*.lock
+.output.txt
 
 # Configuration
 appsettings.Local.json
