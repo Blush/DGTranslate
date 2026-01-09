@@ -11,39 +11,38 @@ public sealed class CaptureUseCase
 
     public async Task<string?> RunAsync(CancellationToken ct)
     {
+        // Сбрасываем модификаторы (например, Ctrl, который вызвал этот юзкейс)
+        _input.SendReleaseModifiers();
+        await Task.Delay(50, ct);
+
         var before = await _clip.ReadTextAsync();
+        await _clip.WriteTextAsync(string.Empty);
+        await Task.Delay(50, ct);
+        
         _input.SendCtrlC();
 
-        // Ожидаем изменения текста в буфере обмена (до 50мс)
+        // Ожидаем появления текста в буфере обмена (до 400мс)
         string? capturedText = null;
-        for (int i = 1; i <= 10; i++)
+        for (int i = 1; i <= 20; i++)
         {
-            await Task.Delay(5, ct);
+            await Task.Delay(20, ct);
             var current = await _clip.ReadTextAsync();
             
-            if (current.ok && !string.IsNullOrWhiteSpace(current.text) && current.text != before.text)
+            if (current.ok && !string.IsNullOrWhiteSpace(current.text))
             {
                 capturedText = current.text;
                 break;
             }
         }
 
-        // Если текст не изменился, пробуем взять то, что есть (возможно, скопировался тот же текст)
-        if (capturedText == null)
-        {
-            var finalCheck = await _clip.ReadTextAsync();
-            if (finalCheck.ok && !string.IsNullOrWhiteSpace(finalCheck.text))
-            {
-                capturedText = finalCheck.text;
-            }
-        }
-
+        // Если текст не поймали, пробуем восстановить буфер и выходим
         if (string.IsNullOrWhiteSpace(capturedText))
         {
             if (before.snapshot is not null) await _clip.RestoreAsync(before.snapshot);
             return null;
         }
 
+        // Восстанавливаем буфер перед возвратом результата
         if (before.snapshot is not null) 
         {
             await _clip.RestoreAsync(before.snapshot);

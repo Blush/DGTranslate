@@ -14,24 +14,40 @@ public sealed class WinInputService : IInputService
     private const ushort VK_CONTROL = 0x11;
     private const ushort VK_SHIFT = 0x10;
     private const ushort VK_LEFT = 0x25;
+    private const ushort VK_RIGHT = 0x27;
+    private const ushort VK_HOME = 0x24;
+    private const ushort VK_END = 0x23;
+    private const ushort VK_INSERT = 0x2D;
     private const ushort VK_BACK = 0x08;
     private const ushort VK_C = 0x43;
     private const ushort VK_V = 0x56;
+    private const ushort VK_A = 0x41;
     private const ushort VK_Z = 0x5A;
+    private const ushort VK_PAUSE = 0x13;
+    private const ushort VK_MENU = 0x12; // Alt
+    private const ushort VK_LWIN = 0x5B;
+    private const ushort VK_RWIN = 0x5C;
 
     // SendInput constants
     private const int INPUT_KEYBOARD = 1;
+    private const uint KEYEVENTF_EXTENDEDKEY = 0x0001;
     private const uint KEYEVENTF_KEYUP = 0x0002;
     private const uint KEYEVENTF_UNICODE = 0x0004;
 
     public void SendCtrlC()
     {
-        SendChord(VK_CONTROL, VK_C);
+        KeyDown(VK_CONTROL);
+        KeyDown(VK_C);
+        KeyUp(VK_C);
+        KeyUp(VK_CONTROL);
     }
 
     public void SendCtrlV()
     {
-        SendChord(VK_CONTROL, VK_V);
+        KeyDown(VK_CONTROL);
+        KeyDown(VK_V);
+        KeyUp(VK_V);
+        KeyUp(VK_CONTROL);
     }
 
     public void SendBackspace()
@@ -43,56 +59,22 @@ public sealed class WinInputService : IInputService
     public void SendSelectWord()
     {
         // Ctrl+Shift+Left
-        SendChord(VK_CONTROL, VK_SHIFT, VK_LEFT);
-    }
-
-    private void SendChord(params ushort[] vks)
-    {
-        var inputs = new INPUT[vks.Length * 2];
-        for (int i = 0; i < vks.Length; i++)
-        {
-            inputs[i] = CreateInput(vks[i], false);
-            inputs[inputs.Length - 1 - i] = CreateInput(vks[i], true);
-        }
-        SendInputArray(inputs);
-    }
-
-    private static INPUT CreateInput(ushort vk, bool keyUp)
-    {
-        return new INPUT
-        {
-            type = INPUT_KEYBOARD,
-            U = new InputUnion
-            {
-                ki = new KEYBDINPUT
-                {
-                    wVk = vk,
-                    wScan = 0,
-                    dwFlags = keyUp ? KEYEVENTF_KEYUP : 0,
-                    time = 0,
-                    dwExtraInfo = IntPtr.Zero
-                }
-            }
-        };
-    }
-
-    private static void SendInputArray(INPUT[] inputs)
-    {
-        int size = Marshal.SizeOf<INPUT>();
-        if (SendInput((uint)inputs.Length, inputs, size) == 0)
-        {
-            var error = Marshal.GetLastWin32Error();
-            System.Console.WriteLine($"[DEBUG_LOG] WinInputService: SendInput failed with error {error}");
-        }
+        KeyDown(VK_CONTROL);
+        KeyDown(VK_SHIFT);
+        KeyDown(VK_LEFT);
+        KeyUp(VK_LEFT);
+        KeyUp(VK_SHIFT);
+        KeyUp(VK_CONTROL);
     }
 
     public void SendReleaseModifiers()
     {
         KeyUp(VK_CONTROL);
         KeyUp(VK_SHIFT);
-        KeyUp(0x12); // ALT
-        KeyUp(0x5B); // LWIN
-        KeyUp(0x5C); // RWIN
+        KeyUp(VK_PAUSE);
+        KeyUp(VK_MENU);
+        KeyUp(VK_LWIN);
+        KeyUp(VK_RWIN);
     }
 
     public void SendText(string text)
@@ -136,7 +118,9 @@ public sealed class WinInputService : IInputService
 
     private static void SendKey(ushort vk, bool keyUp)
     {
-        // System.Console.WriteLine($"[DEBUG_LOG] WinInputService: SendKey VK={vk:X2} keyUp={keyUp}");
+        uint flags = keyUp ? KEYEVENTF_KEYUP : 0;
+        if (IsExtendedKey(vk)) flags |= KEYEVENTF_EXTENDEDKEY;
+
         var input = new INPUT
         {
             type = INPUT_KEYBOARD,
@@ -146,7 +130,7 @@ public sealed class WinInputService : IInputService
                 {
                     wVk = vk,
                     wScan = 0,
-                    dwFlags = keyUp ? KEYEVENTF_KEYUP : 0,
+                    dwFlags = flags,
                     time = 0,
                     dwExtraInfo = IntPtr.Zero
                 }
@@ -156,14 +140,24 @@ public sealed class WinInputService : IInputService
         // Небольшая задержка для стабильности
         Thread.Sleep(10);
 
-        // На x64 размер структуры INPUT составляет 40 байт, на x86 - 28 байт.
-        // Использование Marshal.SizeOf<INPUT>() корректно вычисляет это значение.
         int size = Marshal.SizeOf<INPUT>();
         if (SendInput(1, [input], size) == 0)
         {
             var error = Marshal.GetLastWin32Error();
             throw new System.ComponentModel.Win32Exception(error, $"SendInput failed with error {error}. Size: {size}");
         }
+    }
+
+    private static bool IsExtendedKey(ushort vk)
+    {
+        return vk switch
+        {
+            VK_HOME or VK_END or VK_LEFT or VK_RIGHT or 
+            VK_INSERT or VK_PAUSE or VK_LWIN or VK_RWIN or
+            0x2E /* VK_DELETE */ or 0x21 /* VK_PRIOR */ or 0x22 /* VK_NEXT */ or
+            0x2C /* VK_SNAPSHOT */ or 0x90 /* VK_NUMLOCK */ or 0x6F /* VK_DIVIDE */ => true,
+            _ => false
+        };
     }
 
     // --- P/Invoke ---
