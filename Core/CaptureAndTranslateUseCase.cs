@@ -13,11 +13,11 @@ public sealed class CaptureUseCase
     {
         // Сбрасываем модификаторы (например, Ctrl, который вызвал этот юзкейс)
         _input.SendReleaseModifiers();
-        await Task.Delay(50, ct);
+        await Task.Delay(20, ct);
 
         var before = await _clip.ReadTextAsync();
         await _clip.WriteTextAsync(string.Empty);
-        await Task.Delay(50, ct);
+        await Task.Delay(20, ct);
         
         _input.SendCtrlC();
 

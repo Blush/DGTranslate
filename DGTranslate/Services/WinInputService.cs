@@ -27,6 +27,12 @@ public sealed class WinInputService : IInputService
     private const ushort VK_MENU = 0x12; // Alt
     private const ushort VK_LWIN = 0x5B;
     private const ushort VK_RWIN = 0x5C;
+    private const ushort VK_DELETE = 0x2E;
+    private const ushort VK_PRIOR = 0x21; // Page Up
+    private const ushort VK_NEXT = 0x22; // Page Down
+    private const ushort VK_SNAPSHOT = 0x2C; // Print Screen
+    private const ushort VK_NUMLOCK = 0x90;
+    private const ushort VK_DIVIDE = 0x6F; // Numpad /
 
     // SendInput constants
     private const int INPUT_KEYBOARD = 1;
@@ -138,7 +144,7 @@ public sealed class WinInputService : IInputService
         };
 
         // Небольшая задержка для стабильности
-        Thread.Sleep(10);
+        Thread.Sleep(1);
 
         int size = Marshal.SizeOf<INPUT>();
         if (SendInput(1, [input], size) == 0)
@@ -154,8 +160,8 @@ public sealed class WinInputService : IInputService
         {
             VK_HOME or VK_END or VK_LEFT or VK_RIGHT or 
             VK_INSERT or VK_PAUSE or VK_LWIN or VK_RWIN or
-            0x2E /* VK_DELETE */ or 0x21 /* VK_PRIOR */ or 0x22 /* VK_NEXT */ or
-            0x2C /* VK_SNAPSHOT */ or 0x90 /* VK_NUMLOCK */ or 0x6F /* VK_DIVIDE */ => true,
+            VK_DELETE or VK_PRIOR or VK_NEXT or
+            VK_SNAPSHOT or VK_NUMLOCK or VK_DIVIDE => true,
             _ => false
         };
     }

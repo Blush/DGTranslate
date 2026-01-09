@@ -29,22 +29,22 @@ public sealed class ConvertLayoutUseCase
     {
         // 1. Сбрасываем модификаторы и очищаем буфер
         _input.SendReleaseModifiers();
-        await Task.Delay(150, ct);
+        await Task.Delay(50, ct);
         
         var before = await _clip.ReadTextAsync();
         await _clip.WriteTextAsync(string.Empty);
-        await Task.Delay(100, ct);
+        await Task.Delay(50, ct);
 
         // 2. Выделяем слово и копируем
         _input.SendSelectWord();
-        await Task.Delay(100, ct);
+        await Task.Delay(50, ct);
         _input.SendCtrlC();
 
         // 3. Ожидаем появления текста
         string? capturedText = null;
         for (int i = 1; i <= 20; i++)
         {
-            await Task.Delay(50, ct);
+            await Task.Delay(20, ct);
             var current = await _clip.ReadTextAsync();
             if (current.ok && !string.IsNullOrWhiteSpace(current.text))
             {
@@ -67,12 +67,12 @@ public sealed class ConvertLayoutUseCase
 
         // 5. Заменяем текст
         await _clip.WriteTextAsync(converted);
-        await Task.Delay(100, ct);
+        await Task.Delay(50, ct);
         
         _input.SendBackspace(); // Удалить выделенное оригинальное слово
-        await Task.Delay(50, ct);
+        await Task.Delay(20, ct);
         _input.SendCtrlV();
-        await Task.Delay(150, ct);
+        await Task.Delay(50, ct);
 
         // 6. Восстанавливаем буфер
         if (before.snapshot is not null)
