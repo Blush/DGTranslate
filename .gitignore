@@ -6,3 +6,4 @@ riderModule.iml
 
 # Configuration
 appsettings.Local.json
+*.DotSettings.user
