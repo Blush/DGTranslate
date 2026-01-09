@@ -85,10 +85,16 @@ public partial class App : Application
         // Передаем пустой хоткей, так как WinKeyboardHookService ловит Double Ctrl внутри себя
         hotkeys.Register(default, captureAction);
 
-        // Break для конвертации раскладки
+        // Break для конвертации раскладки последнего слова
         hotkeys.Register(new Hotkey(HotkeyModifiers.None, KeyCode.Pause), async () =>
         {
-            await convertLayout.RunAsync(CancellationToken.None);
+            await convertLayout.RunAsync(true, CancellationToken.None);
+        });
+
+        // Shift + Break для конвертации произвольного выделения
+        hotkeys.Register(new Hotkey(HotkeyModifiers.Shift, KeyCode.Pause), async () =>
+        {
+            await convertLayout.RunAsync(false, CancellationToken.None);
         });
 
         // 4) Esc -> Hide внутри окна (см. MainWindow.cs)

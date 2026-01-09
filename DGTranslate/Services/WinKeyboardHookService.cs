@@ -111,9 +111,9 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
             {
                 var currentMods = GetCurrentModifiers();
 
-                if (vkCode == VK_PAUSE && currentMods == HotkeyModifiers.None)
+                if (vkCode == VK_PAUSE)
                 {
-                    if (_breakCallback != null)
+                    if (currentMods == HotkeyModifiers.None && _breakCallback != null)
                     {
                         Dispatcher.UIThread.Post(() => _breakCallback());
                         return (IntPtr)1; // Блокируем Pause

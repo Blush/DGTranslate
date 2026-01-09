@@ -25,7 +25,7 @@ public sealed class ConvertLayoutUseCase
         _options = options;
     }
 
-    public async Task RunAsync(CancellationToken ct)
+    public async Task RunAsync(bool autoSelect, CancellationToken ct)
     {
         // 1. Сбрасываем модификаторы и очищаем буфер
         _input.SendReleaseModifiers();
@@ -35,9 +35,13 @@ public sealed class ConvertLayoutUseCase
         await _clip.WriteTextAsync(string.Empty);
         await Task.Delay(50, ct);
 
-        // 2. Выделяем слово и копируем
-        _input.SendSelectWord();
-        await Task.Delay(50, ct);
+        // 2. Выделяем слово (если нужно) и копируем
+        if (autoSelect)
+        {
+            _input.SendSelectWord();
+            await Task.Delay(50, ct);
+        }
+        
         _input.SendCtrlC();
 
         // 3. Ожидаем появления текста
