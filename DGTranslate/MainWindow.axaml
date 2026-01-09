@@ -2,7 +2,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DGTranslate.MainWindow"
         Width="900" Height="520"
-        Title="DGTranslate">
+        Title="DGTranslate"
+        Icon="/Assets/app-icon.png">
     <Window.Styles>
         <Style Selector="ComboBox#LanguageSelector">
             <Setter Property="Template">

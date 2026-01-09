@@ -28,6 +28,9 @@ public partial class App : Application
         if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
             throw new InvalidOperationException("Classic desktop lifetime is required.");
 
+        // Предотвращаем полное закрытие приложения при закрытии окна
+        desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
+
         // 1) DI/Host (коротко и без HostedService)
         _host = Host.CreateDefaultBuilder()
             .ConfigureAppConfiguration((hostingContext, config) =>
@@ -100,5 +103,33 @@ public partial class App : Application
         // 4) Esc -> Hide внутри окна (см. MainWindow.cs)
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private void TrayIcon_OnClicked(object? sender, EventArgs e)
+    {
+        ShowMainWindow();
+    }
+
+    private void MenuExpand_OnClick(object? sender, EventArgs e)
+    {
+        ShowMainWindow();
+    }
+
+    private void MenuExit_OnClick(object? sender, EventArgs e)
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.Shutdown();
+        }
+    }
+
+    private void ShowMainWindow()
+    {
+        if (_window != null)
+        {
+            if (!_window.IsVisible) _window.Show();
+            _window.Activate();
+            _window.WindowState = Avalonia.Controls.WindowState.Normal;
+        }
     }
 }

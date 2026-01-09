@@ -28,6 +28,12 @@ public partial class MainWindow : Window
                 (DataContext as MainViewModel)?.TriggerTranslation();
             }
         };
+
+        Closing += (sender, e) =>
+        {
+            e.Cancel = true;
+            Hide();
+        };
     }
 
     private void OnHelpClick(object? sender, RoutedEventArgs e)
