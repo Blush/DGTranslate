@@ -115,7 +115,6 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
                 {
                     if (_breakCallback != null)
                     {
-                        System.Console.WriteLine("[DEBUG_LOG] WinKeyboardHookService: Break detected, executing callback");
                         Dispatcher.UIThread.Post(() => _breakCallback());
                         return (IntPtr)1; // Блокируем Pause
                     }

@@ -62,8 +62,6 @@ public class LayoutConversionService : ILayoutConversionService
         }
 
         var result = sb.ToString();
-        string hex = string.Join(" ", result.Select(c => $"{(int)c:X4}"));
-        System.Console.WriteLine($"[DEBUG_LOG] LayoutConversionService: Converted '{text}' to '{result}' (HEX: {hex})");
         return result;
     }
 }
