@@ -20,6 +20,7 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     private const int VK_LSHIFT = 0xA0;
     private const int VK_RSHIFT = 0xA1;
     private const int VK_SHIFT = 0x10;
+    private const int VK_PAUSE = 0x13;
     private const int VK_LMENU = 0xA4; // Alt
     private const int VK_RMENU = 0xA5;
     private const int VK_LWIN = 0x5B;
@@ -32,6 +33,7 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     private IntPtr _hookId = IntPtr.Zero;
     private readonly List<(Hotkey Hotkey, Action Callback)> _registeredHotkeys = new();
     private Action? _doubleCtrlCallback;
+    private Action? _breakCallback;
     private readonly KeyboardOptions _options;
 
     private DateTime _lastCtrlPress = DateTime.MinValue;
@@ -51,6 +53,10 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
         {
             _doubleCtrlCallback = callback;
         }
+        else if (key.Key == KeyCode.Pause && key.Modifiers == HotkeyModifiers.None)
+        {
+            _breakCallback = callback;
+        }
         else
         {
             _registeredHotkeys.Add((key, callback));
@@ -60,6 +66,7 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     public void UnregisterAll()
     {
         _doubleCtrlCallback = null;
+        _breakCallback = null;
         _registeredHotkeys.Clear();
     }
 
@@ -103,6 +110,17 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
             if (!isRepeat)
             {
                 var currentMods = GetCurrentModifiers();
+
+                if (vkCode == VK_PAUSE && currentMods == HotkeyModifiers.None)
+                {
+                    if (_breakCallback != null)
+                    {
+                        System.Console.WriteLine("[DEBUG_LOG] WinKeyboardHookService: Break detected, executing callback");
+                        Dispatcher.UIThread.Post(() => _breakCallback());
+                        return (IntPtr)1; // Блокируем Pause
+                    }
+                }
+
                 foreach (var (hotkey, callback) in _registeredHotkeys)
                 {
                     if ((int)hotkey.Key == vkCode && hotkey.Modifiers == currentMods)

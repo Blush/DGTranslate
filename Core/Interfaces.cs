@@ -14,8 +14,21 @@ public interface IClipboardService
     Task<bool> WriteTextAsync(string text);
     Task RestoreAsync(object? snapshot);
 }
-public interface IInputService { void SendCtrlC(); }
-public interface IFocusService { nint GetForegroundWindow(); void ReturnFocus(nint hwnd); }
+public interface IInputService 
+{ 
+    void SendCtrlC(); 
+    void SendCtrlV();
+    void SendBackspace();
+    void SendSelectWord(); // Ctrl+Shift+Left
+    void SendReleaseModifiers(); // Отпустить Ctrl, Shift, Alt, Win
+    void SendText(string text);
+}
+public interface IFocusService 
+{ 
+    nint GetForegroundWindow(); 
+    void ReturnFocus(nint hwnd); 
+    string GetActiveLayout(); // Возвращает HKL как строку
+}
 public interface ILanguageService
 {
     IReadOnlyList<LanguagePair> GetPairs();

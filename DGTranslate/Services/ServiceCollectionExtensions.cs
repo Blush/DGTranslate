@@ -16,7 +16,18 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ILanguageService, JsonLanguageService>();
         services.AddSingleton<IInputService, WinInputService>();
         services.AddSingleton<ITranslator, WinTranslator>();
-        // services.AddSingleton<IFocusService, WinFocusService>();
+        services.AddSingleton<IFocusService, WinFocusService>();
+        services.AddSingleton<ILayoutConversionService, LayoutConversionService>();
+        services.AddSingleton<ConvertLayoutUseCase>(sp => 
+        {
+            var options = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<KeyboardOptions>>().Value;
+            return new ConvertLayoutUseCase(
+                sp.GetRequiredService<IClipboardService>(),
+                sp.GetRequiredService<IInputService>(),
+                sp.GetRequiredService<IFocusService>(),
+                sp.GetRequiredService<ILayoutConversionService>(),
+                options);
+        });
         services.AddTransient<ViewModels.MainViewModel>();
         return services;
     }

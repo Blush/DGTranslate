@@ -63,6 +63,7 @@ public partial class App : Application
         // 3) Регистрируем глобальный триггер (Double Ctrl)
         var hotkeys = _host.Services.GetRequiredService<IHotkeyService>();
         var capture = _host.Services.GetRequiredService<CaptureUseCase>();
+        var convertLayout = _host.Services.GetRequiredService<ConvertLayoutUseCase>();
 
         // Обработчик захвата текста (общий для всех триггеров)
         Action captureAction = async () =>
@@ -83,6 +84,12 @@ public partial class App : Application
 
         // Передаем пустой хоткей, так как WinKeyboardHookService ловит Double Ctrl внутри себя
         hotkeys.Register(default, captureAction);
+
+        // Break для конвертации раскладки
+        hotkeys.Register(new Hotkey(HotkeyModifiers.None, KeyCode.Pause), async () =>
+        {
+            await convertLayout.RunAsync(CancellationToken.None);
+        });
 
         // 4) Esc -> Hide внутри окна (см. MainWindow.cs)
 
