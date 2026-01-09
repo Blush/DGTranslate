@@ -22,10 +22,23 @@ public sealed class WinFocusService : IFocusService
         uint threadId = GetWindowThreadProcessId(foregroundWindow, out _);
         IntPtr hkl = GetKeyboardLayout(threadId);
         
-        // HKL - это IntPtr, младшее слово которого содержит Language ID.
-        // Нам нужно вернуть строку в формате "00000409", как в настройках.
-        // Обычно это (uint)hkl & 0xFFFFFFFF
         return ((uint)hkl.ToInt64()).ToString("X8");
+    }
+
+    public void SwitchLanguage(string hklString)
+    {
+        if (string.IsNullOrEmpty(hklString)) return;
+
+        IntPtr hkl = LoadKeyboardLayout(hklString, 1 /* KLF_ACTIVATE */);
+        
+        if (hkl == IntPtr.Zero) return;
+
+        IntPtr foregroundWindow = GetForegroundWindowNative();
+        
+        if (foregroundWindow == IntPtr.Zero) return;
+
+        // Используем SendMessage вместо PostMessage для более надежного переключения
+        SendMessage(foregroundWindow, 0x0050 /* WM_INPUTLANGCHANGEREQUEST */, IntPtr.Zero, hkl);
     }
 
     [DllImport("user32.dll", EntryPoint = "GetForegroundWindow")]
@@ -40,4 +53,10 @@ public sealed class WinFocusService : IFocusService
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetKeyboardLayout(uint idThread);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    private static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr LoadKeyboardLayout(string pwszKLID, uint Flags);
 }

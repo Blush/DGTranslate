@@ -65,7 +65,10 @@ public sealed class ConvertLayoutUseCase
 
         // 4. Конвертируем
         var fromLayout = _focus.GetActiveLayout();
-        var toLayout = fromLayout == _options.LeftCtrlLanguage ? _options.RightCtrlLanguage : _options.LeftCtrlLanguage;
+        
+        // Сравниваем только младшие 4 символа (Language ID), чтобы избежать проблем с полным HKL
+        bool isLeftLanguage = fromLayout.EndsWith(_options.LeftCtrlLanguage.Substring(_options.LeftCtrlLanguage.Length - 4), System.StringComparison.OrdinalIgnoreCase);
+        var toLayout = isLeftLanguage ? _options.RightCtrlLanguage : _options.LeftCtrlLanguage;
         
         var converted = _converter.Convert(capturedText, fromLayout, toLayout);
 
@@ -78,7 +81,10 @@ public sealed class ConvertLayoutUseCase
         _input.SendCtrlV();
         await Task.Delay(50, ct);
 
-        // 6. Восстанавливаем буфер
+        // 6. Переключаем раскладку клавиатуры
+        _focus.SwitchLanguage(toLayout);
+
+        // 7. Восстанавливаем буфер
         if (before.snapshot is not null)
         {
             await _clip.RestoreAsync(before.snapshot);

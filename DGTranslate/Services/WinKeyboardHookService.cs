@@ -40,9 +40,12 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     private int _lastCtrlVk = 0;
     private bool _ctrlWaiting = false;
 
-    public WinKeyboardHookService(IOptions<KeyboardOptions> options)
+    private readonly IFocusService _focusService;
+
+    public WinKeyboardHookService(IOptions<KeyboardOptions> options, IFocusService focusService)
     {
         _options = options.Value;
+        _focusService = focusService;
         _proc = HookCallback;
         _hookId = SetHook(_proc);
     }
@@ -161,8 +164,8 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
                 }
                 else
                 {
-                    if (isLCtrl) SwitchLanguage(_options.LeftCtrlLanguage);
-                    else if (isRCtrl) SwitchLanguage(_options.RightCtrlLanguage);
+                    if (isLCtrl) _focusService.SwitchLanguage(_options.LeftCtrlLanguage);
+                    else if (isRCtrl) _focusService.SwitchLanguage(_options.RightCtrlLanguage);
 
                     _ctrlWaiting = true;
                     _lastCtrlPress = now;
@@ -180,31 +183,6 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 
         return CallNextHookEx(_hookId, nCode, wParam, lParam);
     }
-
-    private void SwitchLanguage(string hklString)
-    {
-        if (string.IsNullOrEmpty(hklString)) return;
-
-        IntPtr hkl = LoadKeyboardLayout(hklString, KLF_ACTIVATE);
-        if (hkl == IntPtr.Zero) return;
-
-        IntPtr foregroundWindow = GetForegroundWindow();
-        if (foregroundWindow == IntPtr.Zero) return;
-
-        PostMessage(foregroundWindow, WM_INPUTLANGCHANGEREQUEST, IntPtr.Zero, hkl);
-    }
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
-
-    [DllImport("user32.dll")]
-    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
-
-    [DllImport("user32.dll", CharSet = CharSet.Auto)]
-    private static extern bool PostMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern IntPtr LoadKeyboardLayout(string pwszKLID, uint Flags);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct KBDLLHOOKSTRUCT

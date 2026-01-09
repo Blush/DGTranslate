@@ -28,6 +28,7 @@ public interface IFocusService
     nint GetForegroundWindow(); 
     void ReturnFocus(nint hwnd); 
     string GetActiveLayout(); // Возвращает HKL как строку
+    void SwitchLanguage(string hklString);
 }
 public interface ILanguageService
 {
