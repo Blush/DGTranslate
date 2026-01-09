@@ -148,7 +148,7 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
                 var now = DateTime.UtcNow;
                 double diff = (_lastCtrlPress == DateTime.MinValue) ? 9999 : (now - _lastCtrlPress).TotalMilliseconds;
                 
-                if (diff > 50 && diff < 500 && _ctrlWaiting && _lastCtrlVk == vkCode)
+                if (diff > 50 && diff < _options.DoubleCtrlDelayMs && _ctrlWaiting && _lastCtrlVk == vkCode)
                 {
                     _ctrlWaiting = false;
                     _lastCtrlPress = DateTime.MinValue;
