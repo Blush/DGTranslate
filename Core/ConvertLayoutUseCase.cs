@@ -35,15 +35,16 @@ public sealed class ConvertLayoutUseCase
         await _clip.WriteTextAsync(string.Empty);
         await Task.Delay(50, ct);
 
-        // 2. Выделяем слово (если нужно) и копируем
+        // 2. Выделяем текст (если нужно) и копируем
         if (autoSelect)
         {
-            _input.SendSelectWord();
+            // Выделяем всё от начала строки до текущей позиции
+            _input.SendSelectToHome();
             await Task.Delay(50, ct);
         }
         
         _input.SendCtrlC();
-
+        
         // 3. Ожидаем появления текста
         string? capturedText = null;
         for (int i = 1; i <= 20; i++)
@@ -63,21 +64,43 @@ public sealed class ConvertLayoutUseCase
             return;
         }
 
-        // 4. Конвертируем
+        // 4. Анализ и конвертация
         var fromLayout = _focus.GetActiveLayout();
         
         // Сравниваем только младшие 4 символа (Language ID), чтобы избежать проблем с полным HKL
         bool isLeftLanguage = fromLayout.EndsWith(_options.LeftCtrlLanguage.Substring(_options.LeftCtrlLanguage.Length - 4), System.StringComparison.OrdinalIgnoreCase);
         var toLayout = isLeftLanguage ? _options.RightCtrlLanguage : _options.LeftCtrlLanguage;
-        
-        var converted = _converter.Convert(capturedText, fromLayout, toLayout);
+
+        string resultString;
+        if (autoSelect)
+        {
+            // Ищем последнее слово в захваченной строке (включая спецсимволы)
+            // Слово - это последовательность непробельных символов в конце строки
+            var lastWordMatch = System.Text.RegularExpressions.Regex.Match(capturedText, @"\S+$");
+            if (!lastWordMatch.Success)
+            {
+                if (before.snapshot is not null) await _clip.RestoreAsync(before.snapshot);
+                return;
+            }
+
+            string prefix = capturedText.Substring(0, lastWordMatch.Index);
+            string lastWord = lastWordMatch.Value;
+            string converted = _converter.Convert(lastWord, fromLayout, toLayout);
+            
+            resultString = prefix + converted;
+        }
+        else
+        {
+            // Для ручного выделения конвертируем весь захваченный фрагмент
+            resultString = _converter.Convert(capturedText, fromLayout, toLayout);
+        }
 
         // 5. Заменяем текст
-        await _clip.WriteTextAsync(converted);
+        // Так как текст от начала строки до курсора всё еще выделен (или выделен вручную),
+        // вставка новой версии строки просто заменит старую.
+        await _clip.WriteTextAsync(resultString);
         await Task.Delay(50, ct);
         
-        _input.SendBackspace(); // Удалить выделенное оригинальное слово
-        await Task.Delay(20, ct);
         _input.SendCtrlV();
         await Task.Delay(50, ct);
 

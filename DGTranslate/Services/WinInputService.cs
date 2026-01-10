@@ -73,6 +73,15 @@ public sealed class WinInputService : IInputService
         KeyUp(VK_CONTROL);
     }
 
+    public void SendSelectToHome()
+    {
+        // Shift+Home
+        KeyDown(VK_SHIFT);
+        KeyDown(VK_HOME);
+        KeyUp(VK_HOME);
+        KeyUp(VK_SHIFT);
+    }
+
     public void SendReleaseModifiers()
     {
         KeyUp(VK_CONTROL);

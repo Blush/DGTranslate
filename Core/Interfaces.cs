@@ -20,6 +20,7 @@ public interface IInputService
     void SendCtrlV();
     void SendBackspace();
     void SendSelectWord(); // Ctrl+Shift+Left
+    void SendSelectToHome(); // Shift+Home
     void SendReleaseModifiers(); // Отпустить Ctrl, Shift, Alt, Win
     void SendText(string text);
 }
