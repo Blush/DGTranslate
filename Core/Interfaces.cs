@@ -49,4 +49,9 @@ public interface IAutostartService
     void SetAutostart(bool enabled);
 }
 
+public interface ILayoutProvider
+{
+    IReadOnlyDictionary<char, char> GetLayoutMap(string hkl);
+}
+
 

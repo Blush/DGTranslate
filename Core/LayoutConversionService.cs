@@ -10,58 +10,46 @@ public interface ILayoutConversionService
 
 public class LayoutConversionService : ILayoutConversionService
 {
-    // Упрощенный маппинг. В реальности HKL может быть много.
-    // Но по условию у нас две раскладки в настройках.
-    private const string EnLayout = "00000409";
-    private const string RuLayout = "00000419";
+    private readonly ILayoutProvider _layoutProvider;
 
-    private static readonly Dictionary<char, char> EnToRu = new()
+    public LayoutConversionService(ILayoutProvider layoutProvider)
     {
-        {'q', 'й'}, {'w', 'ц'}, {'e', 'у'}, {'r', 'к'}, {'t', 'е'}, {'y', 'н'}, {'u', 'г'}, {'i', 'ш'}, {'o', 'щ'}, {'p', 'з'}, {'[', 'х'}, {']', 'ъ'},
-        {'a', 'ф'}, {'s', 'ы'}, {'d', 'в'}, {'f', 'а'}, {'g', 'п'}, {'h', 'р'}, {'j', 'о'}, {'k', 'л'}, {'l', 'д'}, {';', 'ж'}, {'\'', 'э'},
-        {'z', 'я'}, {'x', 'ч'}, {'c', 'с'}, {'v', 'м'}, {'b', 'и'}, {'n', 'т'}, {'m', 'ь'}, {',', 'б'}, {'.', 'ю'}, {'/', '.'}, {'`', 'ё'},
-        {'Q', 'Й'}, {'W', 'Ц'}, {'E', 'У'}, {'R', 'К'}, {'T', 'Е'}, {'Y', 'Н'}, {'U', 'Г'}, {'I', 'Ш'}, {'O', 'Щ'}, {'P', 'З'}, {'{', 'Х'}, {'}', 'Ъ'},
-        {'A', 'Ф'}, {'S', 'Ы'}, {'D', 'В'}, {'F', 'А'}, {'G', 'П'}, {'H', 'Р'}, {'J', 'О'}, {'K', 'Л'}, {'L', 'Д'}, {':', 'Ж'}, {'"', 'Э'},
-        {'Z', 'Я'}, {'X', 'Ч'}, {'C', 'С'}, {'V', 'М'}, {'B', 'И'}, {'N', 'Т'}, {'M', 'Ь'}, {'<', 'Б'}, {'>', 'Ю'}, {'?', ','}, {'~', 'Ё'},
-        {'&', '?'}, {'@', '"'}, {'#', '№'}, {'$', ';'}, {'^', ':'}
-    };
-
-    private static readonly Dictionary<char, char> RuToEn;
-
-    static LayoutConversionService()
-    {
-        RuToEn = new Dictionary<char, char>();
-        foreach (var pair in EnToRu)
-        {
-            if (!RuToEn.ContainsKey(pair.Value))
-                RuToEn.Add(pair.Value, pair.Key);
-        }
+        _layoutProvider = layoutProvider;
     }
 
     public string Convert(string text, string fromLayout, string toLayout)
     {
         if (string.IsNullOrEmpty(text)) return text;
 
-        var sb = new StringBuilder(text.Length);
-        
-        // Определяем направление перевода. 
-        // Если fromLayout - русский, используем RuToEn. Иначе EnToRu.
-        bool isFromRu = fromLayout.EndsWith("0419"); 
-        var map = isFromRu ? RuToEn : EnToRu;
+        var fromMap = _layoutProvider.GetLayoutMap(fromLayout);
+        var toMap = _layoutProvider.GetLayoutMap(toLayout);
 
-        foreach (char c in text)
+        // Нам нужно создать прямой маппинг из одной раскладки в другую.
+        // Поскольку обе карты строятся относительно US раскладки (Key -> Char),
+        // мы можем использовать US символы как промежуточное звено.
+        
+        // Создаем обратную карту для исходной раскладки (Char -> US Key)
+        var reverseFromMap = new Dictionary<char, char>();
+        foreach (var pair in fromMap)
         {
-            if (map.TryGetValue(c, out char converted))
-            {
-                sb.Append(converted);
-            }
-            else
-            {
-                sb.Append(c);
-            }
+            if (!reverseFromMap.ContainsKey(pair.Value))
+                reverseFromMap[pair.Value] = pair.Key;
         }
 
-        var result = sb.ToString();
-        return result;
+        var sb = new StringBuilder(text.Length);
+        foreach (char c in text)
+        {
+            if (reverseFromMap.TryGetValue(c, out char usKey))
+            {
+                if (toMap.TryGetValue(usKey, out char targetChar))
+                {
+                    sb.Append(targetChar);
+                    continue;
+                }
+            }
+            sb.Append(c);
+        }
+
+        return sb.ToString();
     }
 }

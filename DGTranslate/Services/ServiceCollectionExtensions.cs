@@ -17,6 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IInputService, WinInputService>();
         services.AddSingleton<ITranslator, WinTranslator>();
         services.AddSingleton<IFocusService, WinFocusService>();
+        services.AddSingleton<ILayoutProvider, WinLayoutProvider>();
         services.AddSingleton<ILayoutConversionService, LayoutConversionService>();
         services.AddSingleton<IAutostartService, WinAutostartService>();
         services.AddSingleton<ConvertLayoutUseCase>(sp => 
