@@ -42,7 +42,8 @@ public static class SupportedLanguages
         { "UK", "Украинский" },
         { "VI", "Вьетнамский" },
         { "ZH-HANS", "Китайский (упрощённый)" },
-        { "ZH-HANT", "Китайский (традиционный)" }
+        { "ZH-HANT", "Китайский (традиционный)" },
+        { "SR", "Сербский" }
     };
 
     public static readonly string[] SourceLanguages = [ "auto", .. Languages.Keys ];
