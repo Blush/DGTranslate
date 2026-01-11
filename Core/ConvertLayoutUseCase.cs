@@ -75,8 +75,9 @@ public sealed class ConvertLayoutUseCase
         if (autoSelect)
         {
             // Ищем последнее слово в захваченной строке (включая спецсимволы)
-            // Слово - это последовательность непробельных символов в конце строки
-            var lastWordMatch = System.Text.RegularExpressions.Regex.Match(capturedText, @"\S+$");
+            // Слово - это последовательность непробельных символов, 
+            // за которой может следовать ОДИН пробел в конце строки
+            var lastWordMatch = System.Text.RegularExpressions.Regex.Match(capturedText, @"\S+\s?$");
             if (!lastWordMatch.Success)
             {
                 if (before.snapshot is not null) await _clip.RestoreAsync(before.snapshot);
@@ -84,10 +85,15 @@ public sealed class ConvertLayoutUseCase
             }
 
             string prefix = capturedText.Substring(0, lastWordMatch.Index);
-            string lastWord = lastWordMatch.Value;
+            string matchValue = lastWordMatch.Value;
+            
+            // Если в конце есть пробел, отделяем его, чтобы не конвертировать
+            string lastWord = matchValue.TrimEnd(' ');
+            string suffix = matchValue.Length > lastWord.Length ? " " : "";
+
             string converted = _converter.Convert(lastWord, fromLayout, toLayout);
             
-            resultString = prefix + converted;
+            resultString = prefix + converted + suffix;
         }
         else
         {

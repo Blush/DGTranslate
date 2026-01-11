@@ -53,6 +53,8 @@ public class LayoutConversionServiceTests
     [TestCase("прювет", RuLayout, EnLayout, "gh.dtn")]
     [TestCase("ыуф", RuLayout, EnLayout, "sea")]
     [TestCase("Rjvgm/nth", EnLayout, RuLayout, "Компь.тер")]
+    [TestCase("ghbdtn ", EnLayout, RuLayout, "привет ")]
+    [TestCase("ghbdtn  ", EnLayout, RuLayout, "привет  ")]
     [TestCase("!", EnLayout, RuLayout, "!")] // Символ без маппинга
     [TestCase(" ", EnLayout, RuLayout, " ")]
     [TestCase("", EnLayout, RuLayout, "")]
