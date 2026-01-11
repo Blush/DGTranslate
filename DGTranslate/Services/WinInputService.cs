@@ -62,6 +62,14 @@ public sealed class WinInputService : IInputService
         KeyUp(VK_BACK);
     }
 
+    public void SendBackspace(int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            SendBackspace();
+        }
+    }
+
     public void SendSelectWord()
     {
         // Ctrl+Shift+Left
@@ -80,6 +88,12 @@ public sealed class WinInputService : IInputService
         KeyDown(VK_HOME);
         KeyUp(VK_HOME);
         KeyUp(VK_SHIFT);
+    }
+
+    public void SendRight()
+    {
+        KeyDown(VK_RIGHT);
+        KeyUp(VK_RIGHT);
     }
 
     public void SendReleaseModifiers()

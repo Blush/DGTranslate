@@ -1,3 +1,5 @@
+using System;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Core;
 using TextCopy;
@@ -42,4 +44,71 @@ public class WinClipboardService : IClipboardService
             await WriteTextAsync(text);
         }
     }
+
+    public bool IsHtmlFormatAvailable()
+    {
+        uint htmlFormat = RegisterClipboardFormat("HTML Format");
+        return IsClipboardFormatAvailable(htmlFormat);
+    }
+
+    public async Task<string?> GetHtmlTextAsync()
+    {
+        if (!OpenClipboard(IntPtr.Zero)) return null;
+        try
+        {
+            uint htmlFormat = RegisterClipboardFormat("HTML Format");
+            IntPtr hGlobal = GetClipboardData(htmlFormat);
+            if (hGlobal == IntPtr.Zero) return null;
+
+            IntPtr pData = GlobalLock(hGlobal);
+            if (pData == IntPtr.Zero) return null;
+
+            try
+            {
+                // HTML данные в буфере обычно закодированы в UTF-8
+                int size = (int)GlobalSize(hGlobal);
+                byte[] data = new byte[size];
+                Marshal.Copy(pData, data, 0, size);
+                
+                // Находим конец строки (null-terminator)
+                int length = Array.IndexOf(data, (byte)0);
+                if (length == -1) length = size;
+
+                return System.Text.Encoding.UTF8.GetString(data, 0, length);
+            }
+            finally
+            {
+                GlobalUnlock(hGlobal);
+            }
+        }
+        finally
+        {
+            CloseClipboard();
+        }
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool IsClipboardFormatAvailable(uint format);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint RegisterClipboardFormat(string lpszFormat);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool OpenClipboard(IntPtr hWndNewOwner);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool CloseClipboard();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr GetClipboardData(uint uFormat);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr GlobalLock(IntPtr hMem);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GlobalUnlock(IntPtr hMem);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern UIntPtr GlobalSize(IntPtr hMem);
 }

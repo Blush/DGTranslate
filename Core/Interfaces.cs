@@ -13,14 +13,18 @@ public interface IClipboardService
     Task<(bool ok, string? text, object? snapshot)> ReadTextAsync();
     Task<bool> WriteTextAsync(string text);
     Task RestoreAsync(object? snapshot);
+    bool IsHtmlFormatAvailable();
+    Task<string?> GetHtmlTextAsync();
 }
 public interface IInputService 
 { 
     void SendCtrlC(); 
     void SendCtrlV();
     void SendBackspace();
+    void SendBackspace(int count);
     void SendSelectWord(); // Ctrl+Shift+Left
     void SendSelectToHome(); // Shift+Home
+    void SendRight();
     void SendReleaseModifiers(); // Отпустить Ctrl, Shift, Alt, Win
     void SendText(string text);
 }

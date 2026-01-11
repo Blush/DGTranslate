@@ -71,43 +71,72 @@ public sealed class ConvertLayoutUseCase
         bool isLeftLanguage = fromLayout.EndsWith(_options.LeftCtrlLanguage.Substring(_options.LeftCtrlLanguage.Length - 4), System.StringComparison.OrdinalIgnoreCase);
         var toLayout = isLeftLanguage ? _options.RightCtrlLanguage : _options.LeftCtrlLanguage;
 
-        string resultString;
-        if (autoSelect)
+        // 5. Заменяем текст
+        bool hasHtml = _clip.IsHtmlFormatAvailable();
+
+        if (autoSelect && hasHtml)
         {
-            // Ищем последнее слово в захваченной строке (включая спецсимволы)
-            // Слово - это последовательность непробельных символов, 
-            // за которой может следовать ОДИН пробел в конце строки
+            // РЕЖИМ С ФОРМАТИРОВАНИЕМ (Facebook и др.)
+            // Чтобы не испортить ссылки в начале строки, мы не заменяем всю строку,
+            // а удаляем только последнее слово и вводим его заново.
+            
+            // 1. Отменяем выделение всей строки (возвращаем курсор в конец)
+            _input.SendRight();
+            await Task.Delay(50, ct);
+
+            // 2. Определяем, что именно нужно удалить
             var lastWordMatch = System.Text.RegularExpressions.Regex.Match(capturedText, @"\S+\s?$");
-            if (!lastWordMatch.Success)
+            if (lastWordMatch.Success)
             {
-                if (before.snapshot is not null) await _clip.RestoreAsync(before.snapshot);
-                return;
+                string matchValue = lastWordMatch.Value;
+                string lastWord = matchValue.TrimEnd(' ');
+                string suffix = matchValue.Length > lastWord.Length ? " " : "";
+
+                // Удаляем длину всего совпадения (слово + возможный пробел)
+                _input.SendBackspace(matchValue.Length);
+                await Task.Delay(50, ct);
+
+                // Конвертируем только само слово
+                string converted = _converter.Convert(lastWord, fromLayout, toLayout);
+                
+                // Печатаем сконвертированное слово и возвращаем пробел
+                _input.SendText(converted + suffix);
             }
-
-            string prefix = capturedText.Substring(0, lastWordMatch.Index);
-            string matchValue = lastWordMatch.Value;
-            
-            // Если в конце есть пробел, отделяем его, чтобы не конвертировать
-            string lastWord = matchValue.TrimEnd(' ');
-            string suffix = matchValue.Length > lastWord.Length ? " " : "";
-
-            string converted = _converter.Convert(lastWord, fromLayout, toLayout);
-            
-            resultString = prefix + converted + suffix;
         }
         else
         {
-            // Для ручного выделения конвертируем весь захваченный фрагмент
-            resultString = _converter.Convert(capturedText, fromLayout, toLayout);
+            // ОБЫЧНЫЙ РЕЖИМ (Блокнот и простые поля) или ручное выделение
+            // Используем быстрый метод замены через буфер обмена.
+            
+            string resultString;
+            if (autoSelect)
+            {
+                var lastWordMatch = System.Text.RegularExpressions.Regex.Match(capturedText, @"\S+\s?$");
+                if (!lastWordMatch.Success)
+                {
+                    if (before.snapshot is not null) await _clip.RestoreAsync(before.snapshot);
+                    return;
+                }
+
+                string prefix = capturedText.Substring(0, lastWordMatch.Index);
+                string matchValue = lastWordMatch.Value;
+                string lastWord = matchValue.TrimEnd(' ');
+                string suffix = matchValue.Length > lastWord.Length ? " " : "";
+
+                string converted = _converter.Convert(lastWord, fromLayout, toLayout);
+                resultString = prefix + converted + suffix;
+            }
+            else
+            {
+                resultString = _converter.Convert(capturedText, fromLayout, toLayout);
+            }
+
+            await _clip.WriteTextAsync(resultString);
+            await Task.Delay(50, ct);
+            
+            _input.SendCtrlV();
         }
 
-        // 5. Заменяем текст
-        // Так как текст от начала строки до курсора всё еще выделен (или выделен вручную),
-        // вставка новой версии строки просто заменит старую.
-        await _clip.WriteTextAsync(resultString);
-        await Task.Delay(50, ct);
-        
-        _input.SendCtrlV();
         await Task.Delay(50, ct);
 
         // 6. Переключаем раскладку клавиатуры
