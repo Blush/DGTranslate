@@ -5,6 +5,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using Core;
 using Core.Input;
@@ -63,6 +65,7 @@ public partial class App : Application
 
         // 2) Окно (стартуем скрыто, покажем по хоткею)
         _window = new MainWindow();
+        _window.Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://DGTranslate/Assets/app-icon.png")));
         desktop.MainWindow = _window;
 
         // 3) Регистрируем глобальный триггер (Double Ctrl)

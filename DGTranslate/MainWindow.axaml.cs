@@ -39,7 +39,7 @@ public partial class MainWindow : Window
     private void OnHelpClick(object? sender, RoutedEventArgs e)
     {
         var helpWindow = new HelpWindow();
-        helpWindow.ShowDialog(this);
+        helpWindow.Show(this);
     }
 
     private void OnFavoriteToggleClick(object? sender, RoutedEventArgs e)
