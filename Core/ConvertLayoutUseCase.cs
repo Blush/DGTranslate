@@ -85,22 +85,18 @@ public sealed class ConvertLayoutUseCase
             await Task.Delay(50, ct);
 
             // 2. Определяем, что именно нужно удалить
-            var lastWordMatch = System.Text.RegularExpressions.Regex.Match(capturedText, @"\S+\s?$");
-            if (lastWordMatch.Success)
+            var context = GetLastWordContext(capturedText);
+            if (context.HasValue)
             {
-                string matchValue = lastWordMatch.Value;
-                string lastWord = matchValue.TrimEnd(' ');
-                string suffix = matchValue.Length > lastWord.Length ? " " : "";
-
                 // Удаляем длину всего совпадения (слово + возможный пробел)
-                _input.SendBackspace(matchValue.Length);
+                _input.SendBackspace(context.Value.FullMatchLength);
                 await Task.Delay(50, ct);
 
                 // Конвертируем только само слово
-                string converted = _converter.Convert(lastWord, fromLayout, toLayout);
+                string converted = _converter.Convert(context.Value.LastWord, fromLayout, toLayout);
                 
                 // Печатаем сконвертированное слово и возвращаем пробел
-                _input.SendText(converted + suffix);
+                _input.SendText(converted + context.Value.Suffix);
             }
         }
         else
@@ -111,20 +107,15 @@ public sealed class ConvertLayoutUseCase
             string resultString;
             if (autoSelect)
             {
-                var lastWordMatch = System.Text.RegularExpressions.Regex.Match(capturedText, @"\S+\s?$");
-                if (!lastWordMatch.Success)
+                var context = GetLastWordContext(capturedText);
+                if (!context.HasValue)
                 {
                     if (before.snapshot is not null) await _clip.RestoreAsync(before.snapshot);
                     return;
                 }
 
-                string prefix = capturedText.Substring(0, lastWordMatch.Index);
-                string matchValue = lastWordMatch.Value;
-                string lastWord = matchValue.TrimEnd(' ');
-                string suffix = matchValue.Length > lastWord.Length ? " " : "";
-
-                string converted = _converter.Convert(lastWord, fromLayout, toLayout);
-                resultString = prefix + converted + suffix;
+                string converted = _converter.Convert(context.Value.LastWord, fromLayout, toLayout);
+                resultString = context.Value.Prefix + converted + context.Value.Suffix;
             }
             else
             {
@@ -147,5 +138,20 @@ public sealed class ConvertLayoutUseCase
         {
             await _clip.RestoreAsync(before.snapshot);
         }
+    }
+
+    private record struct WordContext(string Prefix, string LastWord, string Suffix, int FullMatchLength);
+
+    private static WordContext? GetLastWordContext(string text)
+    {
+        var lastWordMatch = System.Text.RegularExpressions.Regex.Match(text, @"\S+\s?$");
+        if (!lastWordMatch.Success) return null;
+
+        string prefix = text.Substring(0, lastWordMatch.Index);
+        string matchValue = lastWordMatch.Value;
+        string lastWord = matchValue.TrimEnd(' ');
+        string suffix = matchValue.Length > lastWord.Length ? " " : "";
+
+        return new WordContext(prefix, lastWord, suffix, matchValue.Length);
     }
 }
