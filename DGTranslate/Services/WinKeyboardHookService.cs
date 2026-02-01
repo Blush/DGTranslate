@@ -164,8 +164,11 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
                 }
                 else
                 {
-                    if (isLCtrl) _focusService.SwitchLanguage(_options.LeftCtrlLanguage);
-                    else if (isRCtrl) _focusService.SwitchLanguage(_options.RightCtrlLanguage);
+                    if (_options.AllowSwitchLanguage)
+                    {
+                        if (isLCtrl) _focusService.SwitchLanguage(_options.LeftCtrlLanguage);
+                        else if (isRCtrl) _focusService.SwitchLanguage(_options.RightCtrlLanguage);
+                    }
 
                     _ctrlWaiting = true;
                     _lastCtrlPress = now;
