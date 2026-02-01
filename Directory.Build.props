@@ -1,0 +1,72 @@
+<Project>
+
+  <!-- ========================= -->
+  <!-- 1. БАЗОВАЯ ВЕРСИЯ (SemVer) -->
+  <!-- ========================= -->
+  <PropertyGroup>
+    <!-- Меняешь вручную на релизе -->
+    <Version>0.7.7</Version>
+  </PropertyGroup>
+
+  <!-- =================================== -->
+  <!-- 2. CLR / WINDOWS VERSIONING -->
+  <!-- =================================== -->
+  <PropertyGroup>
+    <!-- CLR binding version (менять редко) -->
+    <AssemblyVersion>0.7.7.0</AssemblyVersion>
+
+    <!-- Windows file version (менять на каждый релиз) -->
+    <FileVersion>0.7.7.0</FileVersion>
+  </PropertyGroup>
+
+  <!-- =================================== -->
+  <!-- 3. BUILD / CI DETECTION -->
+  <!-- =================================== -->
+  <PropertyGroup>
+    <!-- GitHub Actions -->
+    <BuildNumber Condition="'$(GITHUB_RUN_NUMBER)' != ''">
+      $(GITHUB_RUN_NUMBER)
+    </BuildNumber>
+
+    <!-- Azure DevOps -->
+    <BuildNumber Condition="'$(BUILD_BUILDID)' != ''">
+      $(BUILD_BUILDID)
+    </BuildNumber>
+
+    <!-- Локальный билд без CI -->
+    <BuildNumber Condition="'$(BuildNumber)' == ''">
+      local
+    </BuildNumber>
+  </PropertyGroup>
+
+  <!-- =================================== -->
+  <!-- 4. INFORMATIVE VERSION -->
+  <!-- =================================== -->
+  <PropertyGroup>
+    <!-- База -->
+    <InformationalVersion>$(Version)</InformationalVersion>
+
+    <!-- Version + build -->
+    <InformationalVersion Condition="'$(BuildNumber)' != ''">
+      $(Version)+build.$(BuildNumber)
+    </InformationalVersion>
+
+    <!-- Version + build + commit -->
+    <InformationalVersion Condition="'$(SourceRevisionId)' != ''">
+      $(Version)+build.$(BuildNumber).commit.$(SourceRevisionId)
+    </InformationalVersion>
+  </PropertyGroup>
+
+  <!-- =================================== -->
+  <!-- 5. PRODUCT METADATA -->
+  <!-- =================================== -->
+  <PropertyGroup>
+    <Product>DGTranslate</Product>
+    <Authors>Dmitry Gavrilov</Authors>
+    <Company>Dmitry Gavrilov</Company>
+    <Copyright>
+      © Dmitry Gavrilov 2026
+    </Copyright>
+  </PropertyGroup>
+
+</Project>
