@@ -157,7 +157,7 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
                     _lastCtrlPress = DateTime.MinValue;
                     _lastCtrlVk = 0;
 
-                    if (_doubleCtrlCallback != null)
+                    if (_options.AllowQuickTranslate && _doubleCtrlCallback != null)
                     {
                         Dispatcher.UIThread.Post(() => _doubleCtrlCallback());
                     }
@@ -214,7 +214,7 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     private static extern bool UnhookWindowsHookEx(IntPtr hhk);
 
     [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-    private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+        private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
     private static extern IntPtr GetModuleHandle(string lpModuleName);

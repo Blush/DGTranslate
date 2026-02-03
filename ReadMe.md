@@ -58,6 +58,20 @@ DGTranslate создавался как легковесный инструме�
 - `0000081A` — Serbian Latin
 - `00000C1A` — Serbian Cyrillic
 
+
+### AllowQuickTranslate
+
+```json
+{
+  "AllowQuickTranslate": true
+}
+```
+
+- `true` — быстрый вызов перевода включен 
+- `false` — отключено
+
+---
+
 ### AllowSwitchLanguage
 
 ```json
