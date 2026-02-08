@@ -9,6 +9,7 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
 {
     private const int MIN_DOUBLE_DIFF = 50;
     private static DateTime _lastCtrlPress = DateTime.MinValue;
+    private static uint _lastKeyCodePressed;
     private readonly KeyboardOptions _options;
     public HotkeyHandlerDoubleControl(KeyboardOptions options, Action? action) : base(action)
     {
@@ -31,7 +32,7 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
         var diff = (DateTime.UtcNow - _lastCtrlPress).TotalMilliseconds;  
         if (isCtrl)
         {
-            if (diff > MIN_DOUBLE_DIFF && diff < _options.DoubleCtrlDelayMs)
+            if (_lastKeyCodePressed == kbd.vkCode && diff > MIN_DOUBLE_DIFF && diff < _options.DoubleCtrlDelayMs)
             {
                 return true;
             }
@@ -45,6 +46,7 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
         if (CheckReadyToGo(mods, kbd))
         {
             _lastCtrlPress = DateTime.MinValue;
+            _lastKeyCodePressed = 0;
             action?.Invoke();
             return true;
         }
@@ -52,6 +54,7 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
         if (IsClearControl(mods, kbd))
         {
             _lastCtrlPress = DateTime.UtcNow;
+            _lastKeyCodePressed = kbd.vkCode;
         }
 
         return false;
