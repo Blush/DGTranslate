@@ -5,23 +5,19 @@ namespace DGTranslate.Services.HotkeyHandlers;
 
 public abstract class HotkeyHandlerBase
 {
-    protected HotkeyModifiers mods;
-    protected KBDLLHOOKSTRUCT kbd;
     protected Action? action;
     
-    protected HotkeyHandlerBase(HotkeyModifiers mods, Action? action, KBDLLHOOKSTRUCT kbd)
+    protected HotkeyHandlerBase(Action? action)
     {
-        this.mods = mods;
         this.action = action;
-        this.kbd = kbd;
     }
 
-    protected bool IsGenerated =>  (kbd.flags & 0x10) != 0;
-    protected abstract bool ReadyToGo { get; }
+    protected bool IsGenerated (KBDLLHOOKSTRUCT kbd) =>  (kbd.flags & 0x10) != 0;
+    protected abstract bool ReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd);
 
-    public virtual void Handle()
+    public virtual void Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
     {
-        if (!ReadyToGo) return;
+        if (!ReadyToGo(mods, kbd)) return;
         action?.Invoke();
     }
 }

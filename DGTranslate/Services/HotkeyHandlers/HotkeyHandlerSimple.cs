@@ -6,15 +6,12 @@ namespace DGTranslate.Services.HotkeyHandlers;
 public class HotkeyHandlerSimple: HotkeyHandlerBase
 {
     private readonly Hotkey _hotkey;
-    public HotkeyHandlerSimple(HotkeyModifiers mods, Hotkey hotkey, Action? action, KBDLLHOOKSTRUCT kbd) : 
-        base(mods, action, kbd)
+    public HotkeyHandlerSimple(Hotkey hotkey, Action? action) : base(action)
     {
         _hotkey = hotkey;
-        
-        Console.WriteLine($"HotkeyHandlerSimple ({_hotkey}) is ready {ReadyToGo} when {kbd.vkCode} with {mods}");
     }
 
-    protected override bool ReadyToGo => 
+    protected override bool ReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd) => 
         _hotkey.KeyCode == kbd.vkCode && 
-        _hotkey.Modifiers == mods && !IsGenerated;
+        _hotkey.Modifiers == mods && !IsGenerated(kbd);
 }
