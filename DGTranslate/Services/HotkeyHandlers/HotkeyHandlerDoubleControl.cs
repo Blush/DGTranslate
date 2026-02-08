@@ -24,7 +24,7 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
         return isLCtrl || isRCtrl || vkCode == KeyboardConstants.VK_CONTROL;
     }
     
-    protected override bool ReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
+    protected override bool CheckReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
     {
         if (IsGenerated(kbd)) return false;
         var isCtrl = IsClearControl(mods, kbd);
@@ -39,16 +39,21 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
         return false;
     }
 
-    public override void Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
+    // перерпределяем ради установки _lastCtrlPress не в CheckReadyToGo
+    public override bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
     {
-        if (ReadyToGo(mods, kbd))
+        if (CheckReadyToGo(mods, kbd))
         {
             _lastCtrlPress = DateTime.MinValue;
             action?.Invoke();
+            return true;
         }
-        else if (IsClearControl(mods, kbd))
+        
+        if (IsClearControl(mods, kbd))
         {
             _lastCtrlPress = DateTime.UtcNow;
         }
+
+        return false;
     }
 }

@@ -13,11 +13,12 @@ public abstract class HotkeyHandlerBase
     }
 
     protected bool IsGenerated (KBDLLHOOKSTRUCT kbd) =>  (kbd.flags & 0x10) != 0;
-    protected abstract bool ReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd);
+    protected abstract bool CheckReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd);
 
-    public virtual void Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
+    public virtual bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
     {
-        if (!ReadyToGo(mods, kbd)) return;
+        if (!CheckReadyToGo(mods, kbd)) return false;
         action?.Invoke();
+        return true;
     }
 }

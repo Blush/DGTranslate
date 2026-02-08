@@ -7,7 +7,7 @@ public class HotkeyHandlerControl: HotkeyHandlerBase
 {
     public HotkeyHandlerControl(Action? action) : base(action) { }
 
-    protected override bool ReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
+    protected override bool CheckReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
     {
         if (IsGenerated(kbd)) return false;
         int vkCode = (int)kbd.vkCode;

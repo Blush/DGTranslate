@@ -7,6 +7,6 @@ public class HotkeyHandlerBreak: HotkeyHandlerBase
 {
     public HotkeyHandlerBreak(Action? action) : base(action) { }
 
-    protected override bool ReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd) 
+    protected override bool CheckReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd) 
         => kbd.vkCode == KeyboardConstants.VK_PAUSE && mods == HotkeyModifiers.None && !IsGenerated(kbd);
 }

@@ -131,11 +131,7 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
         {
             var kbd = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
             var mods = GetCurrentModifiers();
-            var handlers = _registeredHotkeys.Select(hotkey =>
-                new HotkeyHandlerSimple(hotkey.Hotkey, hotkey.Callback))
-                .OfType<HotkeyHandlerBase>()
-                .ToList(); 
-            handlers.Add(new HotkeyHandlerBreak(_breakCallback));
+            List<HotkeyHandlerBase> handlers = new (0);
             if (_options.AllowSwitchLanguage && _doubleCtrlCallback != null)
             {
                 handlers.Add(new HotkeyHandlerDoubleControl(_options, 
@@ -167,10 +163,16 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
                     }
                 }
             }
+            handlers.AddRange(_registeredHotkeys.Select(hotkey =>
+                new HotkeyHandlerSimple(hotkey.Hotkey, hotkey.Callback)));
+            handlers.Add(new HotkeyHandlerBreak(_breakCallback));
             
+            // handle
             foreach (var handler in handlers)
             {
-                handler.Handle(mods, kbd);
+                // расположим более сложные хендлеры выше простых, что-бы выполнялся только какой то один
+                if (handler.Handle(mods, kbd))
+                    break;
             }
         }
 

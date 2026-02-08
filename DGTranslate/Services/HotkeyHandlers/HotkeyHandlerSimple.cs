@@ -11,7 +11,7 @@ public class HotkeyHandlerSimple: HotkeyHandlerBase
         _hotkey = hotkey;
     }
 
-    protected override bool ReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd) => 
+    protected override bool CheckReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd) => 
         _hotkey.KeyCode == kbd.vkCode && 
         _hotkey.Modifiers == mods && !IsGenerated(kbd);
 }
