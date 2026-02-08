@@ -131,14 +131,6 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
         if (nCode >= 0 && (wParam == (IntPtr)KeyboardConstants.WM_KEYDOWN || wParam == (IntPtr)KeyboardConstants.WM_SYSKEYDOWN))
         {
             var kbd = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
-            int vkCode = (int)kbd.vkCode;
-            bool isRepeat = (kbd.flags & 0x10) != 0;
-            bool isLAlt = vkCode == KeyboardConstants.VK_LMENU;
-            bool isRAlt = vkCode == KeyboardConstants.VK_RMENU;
-            bool isLCtrl = vkCode == KeyboardConstants.VK_LCONTROL;
-            bool isRCtrl = vkCode == KeyboardConstants.VK_RCONTROL;
-            bool isCtrl = isLCtrl || isRCtrl || vkCode == KeyboardConstants.VK_CONTROL;
-            
             var mods = GetCurrentModifiers();
             var handlers = _registeredHotkeys.Select(hotkey =>
                 new HotkeyHandlerSimple(mods, hotkey.Hotkey, hotkey.Callback, kbd))
