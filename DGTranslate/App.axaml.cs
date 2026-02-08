@@ -94,13 +94,13 @@ public partial class App : Application
         hotkeys.Register(default, captureAction);
 
         // Break для конвертации раскладки последнего слова
-        hotkeys.Register(new Hotkey(HotkeyModifiers.None, KeyCode.Pause), async () =>
+        hotkeys.Register(new Hotkey(HotkeyModifiers.None, KeyboardConstants.VK_PAUSE), async () =>
         {
             await convertLayout.RunAsync(true, CancellationToken.None);
         });
 
         // Shift + Break для конвертации произвольного выделения
-        hotkeys.Register(new Hotkey(HotkeyModifiers.Shift, KeyCode.Pause), async () =>
+        hotkeys.Register(new Hotkey(HotkeyModifiers.Shift, KeyboardConstants.VK_PAUSE), async () =>
         {
             await convertLayout.RunAsync(false, CancellationToken.None);
         });

@@ -10,19 +10,9 @@ public enum HotkeyModifiers
     Win = 8
 }
 
-// Берём значения, совпадающие с Windows VK (удобно маппить на WinAPI).
-public enum KeyCode : ushort
+public readonly record struct Hotkey(HotkeyModifiers Modifiers, int KeyCode)
 {
-    A = 0x41, B = 0x42, Z = 0x5A,
-    D0 = 0x30, D1 = 0x31, D9 = 0x39,
-    F1 = 0x70, F2 = 0x71, F24 = 0x87,
-    Pause = 0x13, // VK_PAUSE он же Break
-    // Добавите по мере надобности: Tab=0x09, Escape=0x1B, etc.
-}
-
-public readonly record struct Hotkey(HotkeyModifiers Modifiers, KeyCode Key)
-{
-    public override string ToString() => $"{Modifiers}+{Key}";
+    public override string ToString() => $"{Modifiers}+{KeyCode}";
     // public static Hotkey Parse(string s) => /* опционально: парсер "Ctrl+Shift+T" */;
 }
 

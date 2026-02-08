@@ -1,34 +1,39 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Options;
 using Avalonia.Threading;
 using Core;
 using Core.Input;
+using DGTranslate.Services.HotkeyHandlers;
 
 namespace DGTranslate.Services;
 
+public static class KeyboardConstants
+{
+    public const int WH_KEYBOARD_LL = 13;        // 13
+    public const int WM_KEYDOWN = 0x0100;        // 256
+    public const int WM_SYSKEYDOWN = 0x0104;     // 260
+    public const int VK_LCONTROL = 0xA2;         // 162
+    public const int VK_RCONTROL = 0xA3;         // 163
+    public const int VK_CONTROL = 0x11;          // 17
+    public const int VK_LSHIFT = 0xA0;           // 160
+    public const int VK_RSHIFT = 0xA1;           // 161
+    public const int VK_SHIFT = 0x10;            // 16
+    public const int VK_PAUSE = 0x13;            // 19
+    public const int VK_LMENU = 0xA4;             // 164 (Alt)
+    public const int VK_RMENU = 0xA5;             // 165 (Alt)
+    public const int VK_LWIN = 0x5B;              // 91
+    public const int VK_RWIN = 0x5C;              // 92
+    
+    public const int WM_INPUTLANGCHANGEREQUEST = 0x0050;
+    public const int KLF_ACTIVATE = 0x00000001;
+}
+
 public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 {
-    private const int WH_KEYBOARD_LL = 13;
-    private const int WM_KEYDOWN = 0x0100;
-    private const int WM_SYSKEYDOWN = 0x0104;
-    private const int VK_LCONTROL = 0xA2;
-    private const int VK_RCONTROL = 0xA3;
-    private const int VK_CONTROL = 0x11;
-    private const int VK_LSHIFT = 0xA0;
-    private const int VK_RSHIFT = 0xA1;
-    private const int VK_SHIFT = 0x10;
-    private const int VK_PAUSE = 0x13;
-    private const int VK_LMENU = 0xA4; // Alt
-    private const int VK_RMENU = 0xA5;
-    private const int VK_LWIN = 0x5B;
-    private const int VK_RWIN = 0x5C;
-    
-    private const int WM_INPUTLANGCHANGEREQUEST = 0x0050;
-    private const int KLF_ACTIVATE = 0x00000001;
-
     private readonly LowLevelKeyboardProc _proc;
     private IntPtr _hookId = IntPtr.Zero;
     private readonly List<(Hotkey Hotkey, Action Callback)> _registeredHotkeys = new();
@@ -52,11 +57,11 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 
     public void Register(Hotkey key, Action callback)
     {
-        if (key.Key == 0 && key.Modifiers == HotkeyModifiers.None)
+        if (key is { KeyCode: 0, Modifiers: HotkeyModifiers.None })
         {
             _doubleCtrlCallback = callback;
         }
-        else if (key.Key == KeyCode.Pause && key.Modifiers == HotkeyModifiers.None)
+        else if (key is { KeyCode: KeyboardConstants.VK_PAUSE, Modifiers: HotkeyModifiers.None })
         {
             _breakCallback = callback;
         }
@@ -78,7 +83,7 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
         using (Process curProcess = Process.GetCurrentProcess())
         using (ProcessModule curModule = curProcess.MainModule!)
         {
-            return SetWindowsHookEx(WH_KEYBOARD_LL, proc, GetModuleHandle(curModule.ModuleName), 0);
+            return SetWindowsHookEx(KeyboardConstants.WH_KEYBOARD_LL, proc, GetModuleHandle(curModule.ModuleName), 0);
         }
     }
 
@@ -90,111 +95,104 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     private static HotkeyModifiers GetCurrentModifiers()
     {
         HotkeyModifiers mods = HotkeyModifiers.None;
-        if ((GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0) mods |= HotkeyModifiers.Ctrl;
-        if ((GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0) mods |= HotkeyModifiers.Shift;
-        if ((GetAsyncKeyState(VK_LMENU) & 0x8000) != 0 || (GetAsyncKeyState(VK_RMENU) & 0x8000) != 0) mods |= HotkeyModifiers.Alt;
-        if ((GetAsyncKeyState(VK_LWIN) & 0x8000) != 0 || (GetAsyncKeyState(VK_RWIN) & 0x8000) != 0) mods |= HotkeyModifiers.Win;
+
+        bool lCtrl = (GetAsyncKeyState(KeyboardConstants.VK_LCONTROL) & 0x8000) != 0;
+        bool rCtrl = (GetAsyncKeyState(KeyboardConstants.VK_RCONTROL) & 0x8000) != 0;
+        bool lShift = (GetAsyncKeyState(KeyboardConstants.VK_LSHIFT) & 0x8000) != 0;
+        bool rShift = (GetAsyncKeyState(KeyboardConstants.VK_RSHIFT) & 0x8000) != 0;
+        bool lAlt = (GetAsyncKeyState(KeyboardConstants.VK_LMENU) & 0x8000) != 0;
+        bool rAlt = (GetAsyncKeyState(KeyboardConstants.VK_RMENU) & 0x8000) != 0;
+        bool lWin = (GetAsyncKeyState(KeyboardConstants.VK_LWIN) & 0x8000) != 0;
+        bool rWin = (GetAsyncKeyState(KeyboardConstants.VK_RWIN) & 0x8000) != 0;
+
+        // Ctrl
+        if (lCtrl || rCtrl)
+            mods |= HotkeyModifiers.Ctrl;
+
+        // Shift
+        if (lShift || rShift)
+            mods |= HotkeyModifiers.Shift;
+
+        // Alt (exclude AltGr!)
+        bool isAltGr = rAlt && lCtrl;
+        if ((lAlt || rAlt) && !isAltGr)
+            mods |= HotkeyModifiers.Alt;
+
+        // Win
+        if (lWin || rWin)
+            mods |= HotkeyModifiers.Win;
+
         return mods;
     }
 
+
     private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
     {
-        if (nCode >= 0 && (wParam == (IntPtr)WM_KEYDOWN || wParam == (IntPtr)WM_SYSKEYDOWN))
+        if (nCode >= 0 && (wParam == (IntPtr)KeyboardConstants.WM_KEYDOWN || wParam == (IntPtr)KeyboardConstants.WM_SYSKEYDOWN))
         {
             var kbd = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
             int vkCode = (int)kbd.vkCode;
             bool isRepeat = (kbd.flags & 0x10) != 0;
+            bool isLAlt = vkCode == KeyboardConstants.VK_LMENU;
+            bool isRAlt = vkCode == KeyboardConstants.VK_RMENU;
+            bool isLCtrl = vkCode == KeyboardConstants.VK_LCONTROL;
+            bool isRCtrl = vkCode == KeyboardConstants.VK_RCONTROL;
+            bool isCtrl = isLCtrl || isRCtrl || vkCode == KeyboardConstants.VK_CONTROL;
             
-            bool isLCtrl = vkCode == VK_LCONTROL;
-            bool isRCtrl = vkCode == VK_RCONTROL;
-            bool isCtrl = isLCtrl || isRCtrl || vkCode == VK_CONTROL;
-
-            // 1. Проверяем обычные хоткеи
-            if (!isRepeat)
+            var mods = GetCurrentModifiers();
+            var handlers = _registeredHotkeys.Select(hotkey =>
+                new HotkeyHandlerSimple(mods, hotkey.Hotkey, hotkey.Callback, kbd))
+                .OfType<HotkeyHandlerBase>()
+                .ToList(); 
+            handlers.Add(new HotkeyHandlerBreak(mods, _breakCallback, kbd));
+            if (_options.AllowSwitchLanguage && _doubleCtrlCallback != null)
             {
-                var currentMods = GetCurrentModifiers();
-
-                if (vkCode == VK_PAUSE)
+                handlers.Add(new HotkeyHandlerDoubleControl(_options, mods,
+                    () => { Dispatcher.UIThread.Post(() => _doubleCtrlCallback()); }, kbd));
+            }
+            if (_options.AllowSwitchLanguage)
+            {
+                switch (_options.SwitchLanguageScheme)
                 {
-                    if (currentMods == HotkeyModifiers.None && _breakCallback != null)
+                    case SwitchLanguageScheme.DualControl:
                     {
-                        Dispatcher.UIThread.Post(() => _breakCallback());
-                        return (IntPtr)1; // Блокируем Pause
+                        handlers.Add(new HotkeyHandlerSimple(mods, new Hotkey(HotkeyModifiers.None, KeyboardConstants.VK_LCONTROL),
+                            () => _focusService.SwitchLanguage(_options.LeftKeyLanguage), kbd));
+                        handlers.Add(new HotkeyHandlerSimple(mods, new Hotkey(HotkeyModifiers.None, KeyboardConstants.VK_RCONTROL),
+                            () => _focusService.SwitchLanguage(_options.RightKeyLanguage), kbd));
+                        break;
                     }
-                }
-
-                foreach (var (hotkey, callback) in _registeredHotkeys)
-                {
-                    if ((int)hotkey.Key == vkCode && hotkey.Modifiers == currentMods)
+                    case SwitchLanguageScheme.DualControlShift:
                     {
-                        Dispatcher.UIThread.Post(() => callback());
+                        handlers.Add(new HotkeyHandlerSimple(mods, new Hotkey(HotkeyModifiers.Shift, KeyboardConstants.VK_LCONTROL),
+                            () => _focusService.SwitchLanguage(_options.LeftKeyLanguage), kbd));
+                        handlers.Add(new HotkeyHandlerSimple(mods, new Hotkey(HotkeyModifiers.Shift, KeyboardConstants.VK_RCONTROL),
+                            () => _focusService.SwitchLanguage(_options.RightKeyLanguage), kbd));
+                        handlers.Add(new HotkeyHandlerSimple(mods, new Hotkey(HotkeyModifiers.Ctrl, KeyboardConstants.VK_LSHIFT),
+                            () => _focusService.SwitchLanguage(_options.LeftKeyLanguage), kbd));
+                        handlers.Add(new HotkeyHandlerSimple(mods, new Hotkey(HotkeyModifiers.Ctrl, KeyboardConstants.VK_RSHIFT),
+                            () => _focusService.SwitchLanguage(_options.RightKeyLanguage), kbd));
+                        break;
                     }
                 }
             }
-
-            // 2. Логика переключения языка и Double Ctrl
-            if (isCtrl)
+            
+            foreach (var handler in handlers)
             {
-                if (isRepeat) return CallNextHookEx(_hookId, nCode, wParam, lParam);
-
-                // "Чистое" нажатие: не должны быть нажаты Shift, Alt или Win
-                var mods = GetCurrentModifiers();
-                bool isClean = (mods & ~HotkeyModifiers.Ctrl) == HotkeyModifiers.None;
-
-                if (!isClean)
-                {
-                    _ctrlWaiting = false;
-                    _lastCtrlPress = DateTime.MinValue;
-                    return CallNextHookEx(_hookId, nCode, wParam, lParam);
-                }
-
-                var now = DateTime.UtcNow;
-                double diff = (_lastCtrlPress == DateTime.MinValue) ? 9999 : (now - _lastCtrlPress).TotalMilliseconds;
-                
-                if (diff > 50 && diff < _options.DoubleCtrlDelayMs && _ctrlWaiting && _lastCtrlVk == vkCode)
-                {
-                    _ctrlWaiting = false;
-                    _lastCtrlPress = DateTime.MinValue;
-                    _lastCtrlVk = 0;
-
-                    if (_options.AllowQuickTranslate && _doubleCtrlCallback != null)
-                    {
-                        Dispatcher.UIThread.Post(() => _doubleCtrlCallback());
-                    }
-                }
-                else
-                {
-                    if (_options.AllowSwitchLanguage)
-                    {
-                        if (isLCtrl) _focusService.SwitchLanguage(_options.LeftCtrlLanguage);
-                        else if (isRCtrl) _focusService.SwitchLanguage(_options.RightCtrlLanguage);
-                    }
-
-                    _ctrlWaiting = true;
-                    _lastCtrlPress = now;
-                    _lastCtrlVk = vkCode;
-                }
-            }
-            else
-            {
-                // Если нажата любая другая клавиша, сбрасываем ожидание Double Ctrl
-                _ctrlWaiting = false;
-                _lastCtrlPress = DateTime.MinValue;
-                _lastCtrlVk = 0;
+                handler.Handle();
             }
         }
 
         return CallNextHookEx(_hookId, nCode, wParam, lParam);
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct KBDLLHOOKSTRUCT
+    private void ApplySwitchLanguageScheme(SwitchLanguageScheme scheme, bool isLCtrl, bool isRCtrl)
     {
-        public uint vkCode;
-        public uint scanCode;
-        public uint flags;
-        public uint time;
-        public IntPtr dwExtraInfo;
+        if (_options.AllowSwitchLanguage && _options.SwitchLanguageScheme == scheme)
+        {
+            if (isLCtrl) _focusService.SwitchLanguage(_options.LeftKeyLanguage);
+            else if (isRCtrl) _focusService.SwitchLanguage(_options.RightKeyLanguage);
+        }
     }
 
     public void Dispose()
@@ -218,4 +216,14 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 
     [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
     private static extern IntPtr GetModuleHandle(string lpModuleName);
+}
+
+[StructLayout(LayoutKind.Sequential)]
+public struct KBDLLHOOKSTRUCT
+{
+    public uint vkCode;
+    public uint scanCode;
+    public uint flags;
+    public uint time;
+    public IntPtr dwExtraInfo;
 }

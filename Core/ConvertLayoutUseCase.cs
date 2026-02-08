@@ -68,8 +68,8 @@ public sealed class ConvertLayoutUseCase
         var fromLayout = _focus.GetActiveLayout();
         
         // Сравниваем только младшие 4 символа (Language ID), чтобы избежать проблем с полным HKL
-        bool isLeftLanguage = fromLayout.EndsWith(_options.LeftCtrlLanguage.Substring(_options.LeftCtrlLanguage.Length - 4), System.StringComparison.OrdinalIgnoreCase);
-        var toLayout = isLeftLanguage ? _options.RightCtrlLanguage : _options.LeftCtrlLanguage;
+        bool isLeftLanguage = fromLayout.EndsWith(_options.LeftKeyLanguage.Substring(_options.LeftKeyLanguage.Length - 4), System.StringComparison.OrdinalIgnoreCase);
+        var toLayout = isLeftLanguage ? _options.RightKeyLanguage : _options.LeftKeyLanguage;
 
         // 5. Заменяем текст
         bool hasHtml = _clip.IsHtmlFormatAvailable();

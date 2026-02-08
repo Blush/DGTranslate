@@ -9,7 +9,7 @@ namespace DGTranslate.Services;
 
 public class JsonLanguageService : ILanguageService
 {
-    private const string FileName = "languages.json";
+    private const string FILE_NAME = "languages.json";
     private readonly List<LanguagePair> _pairs = new();
     private LanguagePair _currentPair;
 
@@ -60,9 +60,9 @@ public class JsonLanguageService : ILanguageService
     {
         try
         {
-            if (File.Exists(FileName))
+            if (File.Exists(FILE_NAME))
             {
-                var json = File.ReadAllText(FileName);
+                var json = File.ReadAllText(FILE_NAME);
                 var loaded = JsonSerializer.Deserialize<List<LanguagePair>>(json);
                 if (loaded != null)
                 {
@@ -82,7 +82,7 @@ public class JsonLanguageService : ILanguageService
         try
         {
             var json = JsonSerializer.Serialize(_pairs, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(FileName, json);
+            File.WriteAllText(FILE_NAME, json);
         }
         catch
         {
