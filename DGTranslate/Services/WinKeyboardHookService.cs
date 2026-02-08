@@ -125,7 +125,6 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
         return mods;
     }
 
-
     private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
     {
         if (nCode >= 0 && (wParam == (IntPtr)KeyboardConstants.WM_KEYDOWN || wParam == (IntPtr)KeyboardConstants.WM_SYSKEYDOWN))
@@ -176,15 +175,6 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
         }
 
         return CallNextHookEx(_hookId, nCode, wParam, lParam);
-    }
-
-    private void ApplySwitchLanguageScheme(SwitchLanguageScheme scheme, bool isLCtrl, bool isRCtrl)
-    {
-        if (_options.AllowSwitchLanguage && _options.SwitchLanguageScheme == scheme)
-        {
-            if (isLCtrl) _focusService.SwitchLanguage(_options.LeftKeyLanguage);
-            else if (isRCtrl) _focusService.SwitchLanguage(_options.RightKeyLanguage);
-        }
     }
 
     public void Dispose()
