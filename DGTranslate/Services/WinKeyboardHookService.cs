@@ -34,6 +34,7 @@ public static class KeyboardConstants
 
 public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 {
+    private List<HotkeyHandlerBase> _handlers;
     private readonly LowLevelKeyboardProc _proc;
     private IntPtr _hookId = IntPtr.Zero;
     private readonly List<(Hotkey Hotkey, Action Callback)> _registeredHotkeys = new();
@@ -53,6 +54,46 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
         _focusService = focusService;
         _proc = HookCallback;
         _hookId = SetHook(_proc);
+    }
+
+    private void InitHandlers()
+    {
+        if ( _handlers != null) return;
+        _handlers = [];
+        if (_options.AllowSwitchLanguage && _doubleCtrlCallback != null)
+        {
+            _handlers.Add(new HotkeyHandlerDoubleControl(_options, 
+                () => { Dispatcher.UIThread.Post(() => _doubleCtrlCallback()); }));
+        }
+        if (_options.AllowSwitchLanguage)
+        {
+            switch (_options.SwitchLanguageScheme)
+            {
+                case SwitchLanguageScheme.DualControl:
+                {
+                    _handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.None, KeyboardConstants.VK_LCONTROL),
+                        () => _focusService.SwitchLanguage(_options.LeftKeyLanguage)));
+                    _handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.None, KeyboardConstants.VK_RCONTROL),
+                        () => _focusService.SwitchLanguage(_options.RightKeyLanguage)));
+                    break;
+                }
+                case SwitchLanguageScheme.DualControlShift:
+                {
+                    _handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.Shift, KeyboardConstants.VK_LCONTROL),
+                        () => _focusService.SwitchLanguage(_options.LeftKeyLanguage)));
+                    _handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.Shift, KeyboardConstants.VK_RCONTROL),
+                        () => _focusService.SwitchLanguage(_options.RightKeyLanguage)));
+                    _handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.Ctrl, KeyboardConstants.VK_LSHIFT),
+                        () => _focusService.SwitchLanguage(_options.LeftKeyLanguage)));
+                    _handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.Ctrl, KeyboardConstants.VK_RSHIFT),
+                        () => _focusService.SwitchLanguage(_options.RightKeyLanguage)));
+                    break;
+                }
+            }
+        }
+        _handlers.AddRange(_registeredHotkeys.Select(hotkey =>
+            new HotkeyHandlerSimple(hotkey.Hotkey, hotkey.Callback)));
+        _handlers.Add(new HotkeyHandlerBreak(_breakCallback));
     }
 
     public void Register(Hotkey key, Action callback)
@@ -127,48 +168,15 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 
     private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
     {
+        InitHandlers();
+        
         if (nCode >= 0 && (wParam == (IntPtr)KeyboardConstants.WM_KEYDOWN || wParam == (IntPtr)KeyboardConstants.WM_SYSKEYDOWN))
         {
             var kbd = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
             var mods = GetCurrentModifiers();
-            List<HotkeyHandlerBase> handlers = new (0);
-            if (_options.AllowSwitchLanguage && _doubleCtrlCallback != null)
-            {
-                handlers.Add(new HotkeyHandlerDoubleControl(_options, 
-                    () => { Dispatcher.UIThread.Post(() => _doubleCtrlCallback()); }));
-            }
-            if (_options.AllowSwitchLanguage)
-            {
-                switch (_options.SwitchLanguageScheme)
-                {
-                    case SwitchLanguageScheme.DualControl:
-                    {
-                        handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.None, KeyboardConstants.VK_LCONTROL),
-                            () => _focusService.SwitchLanguage(_options.LeftKeyLanguage)));
-                        handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.None, KeyboardConstants.VK_RCONTROL),
-                            () => _focusService.SwitchLanguage(_options.RightKeyLanguage)));
-                        break;
-                    }
-                    case SwitchLanguageScheme.DualControlShift:
-                    {
-                        handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.Shift, KeyboardConstants.VK_LCONTROL),
-                            () => _focusService.SwitchLanguage(_options.LeftKeyLanguage)));
-                        handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.Shift, KeyboardConstants.VK_RCONTROL),
-                            () => _focusService.SwitchLanguage(_options.RightKeyLanguage)));
-                        handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.Ctrl, KeyboardConstants.VK_LSHIFT),
-                            () => _focusService.SwitchLanguage(_options.LeftKeyLanguage)));
-                        handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.Ctrl, KeyboardConstants.VK_RSHIFT),
-                            () => _focusService.SwitchLanguage(_options.RightKeyLanguage)));
-                        break;
-                    }
-                }
-            }
-            handlers.AddRange(_registeredHotkeys.Select(hotkey =>
-                new HotkeyHandlerSimple(hotkey.Hotkey, hotkey.Callback)));
-            handlers.Add(new HotkeyHandlerBreak(_breakCallback));
             
             // handle
-            foreach (var handler in handlers)
+            foreach (var handler in _handlers)
             {
                 // расположим более сложные хендлеры выше простых, что-бы выполнялся только какой то один
                 if (handler.Handle(mods, kbd))

@@ -5,7 +5,7 @@
   <!-- ========================= -->
   <PropertyGroup>
     <!-- Меняешь вручную на релизе -->
-    <Version>0.7.8</Version>
+    <Version>0.8.0</Version>
   </PropertyGroup>
 
   <!-- =================================== -->
@@ -13,10 +13,10 @@
   <!-- =================================== -->
   <PropertyGroup>
     <!-- CLR binding version (менять редко) -->
-    <AssemblyVersion>0.7.8.0</AssemblyVersion>
+    <AssemblyVersion>0.8.0.0</AssemblyVersion>
 
     <!-- Windows file version (менять на каждый релиз) -->
-    <FileVersion>0.7.8.0</FileVersion>
+    <FileVersion>0.8.0.0</FileVersion>
   </PropertyGroup>
 
   <!-- =================================== -->
