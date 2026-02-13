@@ -33,6 +33,7 @@ public partial class App : Application
 
         // Предотвращаем полное закрытие приложения при закрытии окна
         desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
+        desktop.Exit += DesktopOnExit;
 
         // 1) DI/Host (коротко и без HostedService)
         _host = Host.CreateDefaultBuilder()
@@ -61,7 +62,6 @@ public partial class App : Application
             .Build();
 
         _host.Start();
-        _host.Services.GetRequiredService<IHotkeyService>();
 
         // 2) Окно (стартуем скрыто, покажем по хоткею)
         _window = new MainWindow();
@@ -105,6 +105,13 @@ public partial class App : Application
         UpdateAutostartMenu();
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private async void DesktopOnExit(object? sender, ControlledApplicationLifetimeExitEventArgs e)
+    {
+        if (_host == null) return;
+        await _host.StopAsync();
+        _host.Dispose();
     }
 
     private void UpdateAutostartMenu()

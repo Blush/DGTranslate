@@ -17,7 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IHotkeyHandlerFactory, WinHotkeyHandlerFactory>();
         services.AddSingleton<IHotkeyProvider, KeyboardOptionsHotkeyProvider>();
         services.AddSingleton<IHotkeyProvider, AppHotkeyProvider>();
-        services.AddSingleton<IHotkeyService, WinKeyboardHookService>();
+        services.AddHostedService<WinKeyboardHookService>();
         services.AddSingleton<CaptureUseCase>();
         services.AddSingleton<IClipboardService, WinClipboardService>();
         services.AddSingleton<ILanguageService, JsonLanguageService>();

@@ -5,6 +5,9 @@ using System.Runtime.InteropServices;
 using Core;
 using Core.Input;
 using DGTranslate.Services.HotkeyHandlers;
+using Microsoft.Extensions.Hosting;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace DGTranslate.Services;
 
@@ -29,7 +32,7 @@ public static class KeyboardConstants
     public const int KLF_ACTIVATE = 0x00000001;
 }
 
-public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
+public sealed class WinKeyboardHookService : IHostedService, IDisposable
 {
     private readonly List<HotkeyHandlerBase> _handlers = new();
     private bool _handlersInitialized;
@@ -37,7 +40,6 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     private IntPtr _hookId = IntPtr.Zero;
     private readonly IHotkeyHandlerFactory _handlerFactory;
     private readonly IEnumerable<IHotkeyProvider> _providers;
-    private readonly List<HotkeyRegistration> _registrations = new();
 
     public WinKeyboardHookService(
         IHotkeyHandlerFactory handlerFactory,
@@ -46,7 +48,6 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
         _handlerFactory = handlerFactory;
         _providers = providers;
         _proc = HookCallback;
-        _hookId = SetHook(_proc);
     }
 
     private void InitHandlers()
@@ -56,33 +57,14 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 
         foreach (var provider in _providers)
             AddRegistrations(provider.GetHotkeys());
-
-        AddRegistrations(_registrations);
     }
 
-    public void Register(HotkeyTrigger trigger, Action callback)
-    {
-        var registration = new HotkeyRegistration(trigger, callback);
-        _registrations.Add(registration);
-
-        if (_handlersInitialized)
-            AddRegistrations([registration]);
-    }
-
-    public void UnregisterAll()
-    {
-        _handlers.Clear();
-        _handlersInitialized = false;
-        _registrations.Clear();
-    }
 
     private IntPtr SetHook(LowLevelKeyboardProc proc)
     {
-        using (Process curProcess = Process.GetCurrentProcess())
-        using (ProcessModule curModule = curProcess.MainModule!)
-        {
-            return SetWindowsHookEx(KeyboardConstants.WH_KEYBOARD_LL, proc, GetModuleHandle(curModule.ModuleName), 0);
-        }
+        using var curProcess = Process.GetCurrentProcess();
+        using var curModule = curProcess.MainModule!;
+        return SetWindowsHookEx(KeyboardConstants.WH_KEYBOARD_LL, proc, GetModuleHandle(curModule.ModuleName), 0);
     }
 
     private delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
@@ -158,6 +140,19 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
             if (handler != null)
                 AddHandler(handler);
         }
+    }
+
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        if (_hookId == IntPtr.Zero)
+            _hookId = SetHook(_proc);
+        return Task.CompletedTask;
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken)
+    {
+        Dispose();
+        return Task.CompletedTask;
     }
 
     public void Dispose()

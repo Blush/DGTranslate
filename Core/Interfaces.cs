@@ -3,12 +3,6 @@ using Core.Input;
 namespace Core;
 
 // Контракты
-public interface IHotkeyService
-{
-    void Register(HotkeyTrigger trigger, Action callback);
-    void UnregisterAll();
-}
-
 public interface IHotkeyProvider
 {
     IEnumerable<HotkeyRegistration> GetHotkeys();
