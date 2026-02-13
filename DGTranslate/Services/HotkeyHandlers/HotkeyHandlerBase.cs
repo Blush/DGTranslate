@@ -12,6 +12,8 @@ public abstract class HotkeyHandlerBase
         this.action = action;
     }
 
+    public virtual int Priority => 0;
+
     protected bool IsGenerated (KBDLLHOOKSTRUCT kbd) =>  (kbd.flags & 0x10) != 0;
     protected abstract bool CheckReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd);
 

@@ -91,16 +91,16 @@ public partial class App : Application
         };
 
         // Передаем пустой хоткей, так как WinKeyboardHookService ловит Double Ctrl внутри себя
-        hotkeys.Register(default, captureAction);
+        hotkeys.Register(HotkeyTrigger.DoubleCtrl, captureAction);
 
         // Break для конвертации раскладки последнего слова
-        hotkeys.Register(new Hotkey(HotkeyModifiers.None, KeyboardConstants.VK_PAUSE), async () =>
+        hotkeys.Register(HotkeyTrigger.FromHotkey(new Hotkey(HotkeyModifiers.None, KeyboardConstants.VK_PAUSE)), async () =>
         {
             await convertLayout.RunAsync(true, CancellationToken.None);
         });
 
         // Shift + Break для конвертации произвольного выделения
-        hotkeys.Register(new Hotkey(HotkeyModifiers.Shift, KeyboardConstants.VK_PAUSE), async () =>
+        hotkeys.Register(HotkeyTrigger.FromHotkey(new Hotkey(HotkeyModifiers.Shift, KeyboardConstants.VK_PAUSE)), async () =>
         {
             await convertLayout.RunAsync(false, CancellationToken.None);
         });

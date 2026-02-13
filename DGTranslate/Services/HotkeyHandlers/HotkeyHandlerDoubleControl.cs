@@ -16,6 +16,8 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
         _options = options;
     }
 
+    public override int Priority => 100;
+
     private bool IsClearControl(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
     {
         if (mods != HotkeyModifiers.None) return false;

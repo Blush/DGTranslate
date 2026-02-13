@@ -34,17 +34,11 @@ public static class KeyboardConstants
 
 public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 {
-    private List<HotkeyHandlerBase> _handlers;
+    private readonly List<HotkeyHandlerBase> _handlers = new();
+    private bool _handlersInitialized;
     private readonly LowLevelKeyboardProc _proc;
     private IntPtr _hookId = IntPtr.Zero;
-    private readonly List<(Hotkey Hotkey, Action Callback)> _registeredHotkeys = new();
-    private Action? _doubleCtrlCallback;
-    private Action? _breakCallback;
     private readonly KeyboardOptions _options;
-
-    private DateTime _lastCtrlPress = DateTime.MinValue;
-    private int _lastCtrlVk = 0;
-    private bool _ctrlWaiting = false;
 
     private readonly IFocusService _focusService;
 
@@ -58,13 +52,8 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
 
     private void InitHandlers()
     {
-        if ( _handlers != null) return;
-        _handlers = [];
-        if (_options.AllowSwitchLanguage && _doubleCtrlCallback != null)
-        {
-            _handlers.Add(new HotkeyHandlerDoubleControl(_options, 
-                () => { Dispatcher.UIThread.Post(() => _doubleCtrlCallback()); }));
-        }
+        if (_handlersInitialized) return;
+        _handlersInitialized = true;
         if (_options.AllowSwitchLanguage)
         {
             switch (_options.SwitchLanguageScheme)
@@ -91,32 +80,29 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
                 }
             }
         }
-        _handlers.AddRange(_registeredHotkeys.Select(hotkey =>
-            new HotkeyHandlerSimple(hotkey.Hotkey, hotkey.Callback)));
-        _handlers.Add(new HotkeyHandlerBreak(_breakCallback));
     }
 
-    public void Register(Hotkey key, Action callback)
+    public void Register(HotkeyTrigger trigger, Action callback)
     {
-        if (key is { KeyCode: 0, Modifiers: HotkeyModifiers.None })
+        InitHandlers();
+
+        HotkeyHandlerBase? handler = trigger.Kind switch
         {
-            _doubleCtrlCallback = callback;
-        }
-        else if (key is { KeyCode: KeyboardConstants.VK_PAUSE, Modifiers: HotkeyModifiers.None })
-        {
-            _breakCallback = callback;
-        }
-        else
-        {
-            _registeredHotkeys.Add((key, callback));
-        }
+            HotkeyTriggerKind.DoubleCtrl when _options.AllowQuickTranslate =>
+                new HotkeyHandlerDoubleControl(_options, () => { Dispatcher.UIThread.Post(callback); }),
+            HotkeyTriggerKind.Hotkey =>
+                new HotkeyHandlerSimple(trigger.Hotkey, callback),
+            _ => null
+        };
+
+        if (handler != null)
+            AddHandler(handler);
     }
 
     public void UnregisterAll()
     {
-        _doubleCtrlCallback = null;
-        _breakCallback = null;
-        _registeredHotkeys.Clear();
+        _handlers.Clear();
+        _handlersInitialized = false;
     }
 
     private IntPtr SetHook(LowLevelKeyboardProc proc)
@@ -187,6 +173,12 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
         return CallNextHookEx(_hookId, nCode, wParam, lParam);
     }
 
+    private void AddHandler(HotkeyHandlerBase handler)
+    {
+        _handlers.Add(handler);
+        _handlers.Sort((a, b) => b.Priority.CompareTo(a.Priority));
+    }
+
     public void Dispose()
     {
         if (_hookId != IntPtr.Zero)
@@ -204,7 +196,7 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     private static extern bool UnhookWindowsHookEx(IntPtr hhk);
 
     [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-        private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+    private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
     private static extern IntPtr GetModuleHandle(string lpModuleName);

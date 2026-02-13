@@ -5,7 +5,7 @@ namespace Core;
 // Контракты
 public interface IHotkeyService
 {
-    void Register(Hotkey key, Action callback); 
+    void Register(HotkeyTrigger trigger, Action callback);
     void UnregisterAll();
 }
 public interface IClipboardService
