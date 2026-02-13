@@ -8,8 +8,8 @@ namespace DGTranslate.Services.HotkeyHandlers;
 public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
 {
     private const int MIN_DOUBLE_DIFF = 50;
-    private static DateTime _lastCtrlPress = DateTime.MinValue;
-    private static uint _lastKeyCodePressed;
+    private DateTime _lastCtrlPress = DateTime.MinValue;
+    private uint _lastKeyCodePressed;
     private readonly KeyboardOptions _options;
     public HotkeyHandlerDoubleControl(KeyboardOptions options, Action? action) : base(action)
     {
