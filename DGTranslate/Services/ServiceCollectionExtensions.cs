@@ -1,8 +1,10 @@
 // DGTranslate/Services/ServiceCollectionExtensions.cs
 
 using Core;
-using Core.Input;
+using DGTranslate.Services.HotkeyHandlers;
+using DGTranslate.Services.HotkeyProviders;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace DGTranslate.Services;
 
@@ -10,6 +12,11 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddWindowsPlatformServices(this IServiceCollection services)
     {
+        services.AddSingleton<HotkeyActions>();
+        services.AddSingleton(sp => sp.GetRequiredService<IOptions<KeyboardOptions>>().Value);
+        services.AddSingleton<IHotkeyHandlerFactory, WinHotkeyHandlerFactory>();
+        services.AddSingleton<IHotkeyProvider, KeyboardOptionsHotkeyProvider>();
+        services.AddSingleton<IHotkeyProvider, AppHotkeyProvider>();
         services.AddSingleton<IHotkeyService, WinKeyboardHookService>();
         services.AddSingleton<CaptureUseCase>();
         services.AddSingleton<IClipboardService, WinClipboardService>();

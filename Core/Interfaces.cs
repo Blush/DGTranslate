@@ -8,6 +8,11 @@ public interface IHotkeyService
     void Register(HotkeyTrigger trigger, Action callback);
     void UnregisterAll();
 }
+
+public interface IHotkeyProvider
+{
+    IEnumerable<HotkeyRegistration> GetHotkeys();
+}
 public interface IClipboardService
 {
     Task<(bool ok, string? text, object? snapshot)> ReadTextAsync();

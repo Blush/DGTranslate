@@ -1,10 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System.Runtime.InteropServices;
-using Microsoft.Extensions.Options;
-using Avalonia.Threading;
 using Core;
 using Core.Input;
 using DGTranslate.Services.HotkeyHandlers;
@@ -38,14 +35,16 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     private bool _handlersInitialized;
     private readonly LowLevelKeyboardProc _proc;
     private IntPtr _hookId = IntPtr.Zero;
-    private readonly KeyboardOptions _options;
+    private readonly IHotkeyHandlerFactory _handlerFactory;
+    private readonly IEnumerable<IHotkeyProvider> _providers;
+    private readonly List<HotkeyRegistration> _registrations = new();
 
-    private readonly IFocusService _focusService;
-
-    public WinKeyboardHookService(IOptions<KeyboardOptions> options, IFocusService focusService)
+    public WinKeyboardHookService(
+        IHotkeyHandlerFactory handlerFactory,
+        IEnumerable<IHotkeyProvider> providers)
     {
-        _options = options.Value;
-        _focusService = focusService;
+        _handlerFactory = handlerFactory;
+        _providers = providers;
         _proc = HookCallback;
         _hookId = SetHook(_proc);
     }
@@ -54,55 +53,27 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     {
         if (_handlersInitialized) return;
         _handlersInitialized = true;
-        if (_options.AllowSwitchLanguage)
-        {
-            switch (_options.SwitchLanguageScheme)
-            {
-                case SwitchLanguageScheme.DualControl:
-                {
-                    _handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.None, KeyboardConstants.VK_LCONTROL),
-                        () => _focusService.SwitchLanguage(_options.LeftKeyLanguage)));
-                    _handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.None, KeyboardConstants.VK_RCONTROL),
-                        () => _focusService.SwitchLanguage(_options.RightKeyLanguage)));
-                    break;
-                }
-                case SwitchLanguageScheme.DualControlShift:
-                {
-                    _handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.Shift, KeyboardConstants.VK_LCONTROL),
-                        () => _focusService.SwitchLanguage(_options.LeftKeyLanguage)));
-                    _handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.Shift, KeyboardConstants.VK_RCONTROL),
-                        () => _focusService.SwitchLanguage(_options.RightKeyLanguage)));
-                    _handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.Ctrl, KeyboardConstants.VK_LSHIFT),
-                        () => _focusService.SwitchLanguage(_options.LeftKeyLanguage)));
-                    _handlers.Add(new HotkeyHandlerSimple(new Hotkey(HotkeyModifiers.Ctrl, KeyboardConstants.VK_RSHIFT),
-                        () => _focusService.SwitchLanguage(_options.RightKeyLanguage)));
-                    break;
-                }
-            }
-        }
+
+        foreach (var provider in _providers)
+            AddRegistrations(provider.GetHotkeys());
+
+        AddRegistrations(_registrations);
     }
 
     public void Register(HotkeyTrigger trigger, Action callback)
     {
-        InitHandlers();
+        var registration = new HotkeyRegistration(trigger, callback);
+        _registrations.Add(registration);
 
-        HotkeyHandlerBase? handler = trigger.Kind switch
-        {
-            HotkeyTriggerKind.DoubleCtrl when _options.AllowQuickTranslate =>
-                new HotkeyHandlerDoubleControl(_options, () => { Dispatcher.UIThread.Post(callback); }),
-            HotkeyTriggerKind.Hotkey =>
-                new HotkeyHandlerSimple(trigger.Hotkey, callback),
-            _ => null
-        };
-
-        if (handler != null)
-            AddHandler(handler);
+        if (_handlersInitialized)
+            AddRegistrations([registration]);
     }
 
     public void UnregisterAll()
     {
         _handlers.Clear();
         _handlersInitialized = false;
+        _registrations.Clear();
     }
 
     private IntPtr SetHook(LowLevelKeyboardProc proc)
@@ -177,6 +148,16 @@ public sealed class WinKeyboardHookService : IHotkeyService, IDisposable
     {
         _handlers.Add(handler);
         _handlers.Sort((a, b) => b.Priority.CompareTo(a.Priority));
+    }
+
+    private void AddRegistrations(IEnumerable<HotkeyRegistration> registrations)
+    {
+        foreach (var registration in registrations)
+        {
+            var handler = _handlerFactory.Create(registration.Trigger, registration.Callback);
+            if (handler != null)
+                AddHandler(handler);
+        }
     }
 
     public void Dispose()

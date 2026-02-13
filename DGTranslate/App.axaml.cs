@@ -9,7 +9,6 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Core;
-using Core.Input;
 using DGTranslate.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -62,14 +61,15 @@ public partial class App : Application
             .Build();
 
         _host.Start();
+        _host.Services.GetRequiredService<IHotkeyService>();
 
         // 2) Окно (стартуем скрыто, покажем по хоткею)
         _window = new MainWindow();
         _window.Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://DGTranslate/Assets/app-icon.png")));
         desktop.MainWindow = _window;
 
-        // 3) Регистрируем глобальный триггер (Double Ctrl)
-        var hotkeys = _host.Services.GetRequiredService<IHotkeyService>();
+        // 3) Связываем UI-экшены с хоткеями
+        var hotkeyActions = _host.Services.GetRequiredService<HotkeyActions>();
         var capture = _host.Services.GetRequiredService<CaptureUseCase>();
         var convertLayout = _host.Services.GetRequiredService<ConvertLayoutUseCase>();
 
@@ -90,20 +90,15 @@ public partial class App : Application
             });
         };
 
-        // Передаем пустой хоткей, так как WinKeyboardHookService ловит Double Ctrl внутри себя
-        hotkeys.Register(HotkeyTrigger.DoubleCtrl, captureAction);
-
-        // Break для конвертации раскладки последнего слова
-        hotkeys.Register(HotkeyTrigger.FromHotkey(new Hotkey(HotkeyModifiers.None, KeyboardConstants.VK_PAUSE)), async () =>
+        hotkeyActions.Capture = captureAction;
+        hotkeyActions.ConvertLastWord = async () =>
         {
             await convertLayout.RunAsync(true, CancellationToken.None);
-        });
-
-        // Shift + Break для конвертации произвольного выделения
-        hotkeys.Register(HotkeyTrigger.FromHotkey(new Hotkey(HotkeyModifiers.Shift, KeyboardConstants.VK_PAUSE)), async () =>
+        };
+        hotkeyActions.ConvertSelection = async () =>
         {
             await convertLayout.RunAsync(false, CancellationToken.None);
-        });
+        };
 
         // 4) Esc -> Hide внутри окна (см. MainWindow.cs)
 
