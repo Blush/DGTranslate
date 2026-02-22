@@ -1,0 +1,93 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading;
+using System.Threading.Tasks;
+using Core;
+using Microsoft.Extensions.Configuration;
+
+namespace DGTranslate.Services;
+
+public sealed class AppSettingsStore : IAppSettingsStore
+{
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    private static readonly Encoding Utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+    private readonly string _localSettingsPath;
+    private readonly IConfiguration? _configuration;
+    private readonly KeyboardOptions _liveKeyboardOptions;
+
+    public AppSettingsStore(IConfiguration configuration, KeyboardOptions liveKeyboardOptions)
+    {
+        _configuration = configuration;
+        _liveKeyboardOptions = liveKeyboardOptions;
+        _localSettingsPath = Path.Combine(AppContext.BaseDirectory, "appsettings.Local.json");
+    }
+
+    public Task UpdateKeyboardOptionsAsync(KeyboardOptions options, CancellationToken ct = default)
+        => UpdateSectionAsync("Keyboard", options, ct);
+
+    public Task UpdateSectionAsync<T>(string sectionName, T value, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(sectionName))
+            throw new ArgumentException("Section name is required.", nameof(sectionName));
+
+        ct.ThrowIfCancellationRequested();
+
+        JsonObject root = LoadRoot();
+        root[sectionName] = JsonSerializer.SerializeToNode(value, JsonOptions);
+
+        WriteAtomic(root);
+        TryReloadConfiguration();
+
+        if (sectionName.Equals("Keyboard", StringComparison.OrdinalIgnoreCase) && value is KeyboardOptions options)
+        {
+            CopyKeyboardOptions(_liveKeyboardOptions, options);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private JsonObject LoadRoot()
+    {
+        if (!File.Exists(_localSettingsPath))
+            return new JsonObject();
+
+        string json = File.ReadAllText(_localSettingsPath, Utf8NoBom);
+        var node = JsonNode.Parse(json);
+        return node as JsonObject ?? new JsonObject();
+    }
+
+    private void WriteAtomic(JsonObject root)
+    {
+        string dir = Path.GetDirectoryName(_localSettingsPath) ?? AppContext.BaseDirectory;
+        string tmp = Path.Combine(dir, Path.GetRandomFileName());
+        string json = root.ToJsonString(JsonOptions);
+
+        File.WriteAllText(tmp, json, Utf8NoBom);
+
+        if (File.Exists(_localSettingsPath))
+            File.Replace(tmp, _localSettingsPath, null);
+        else
+            File.Move(tmp, _localSettingsPath);
+    }
+
+    private void TryReloadConfiguration()
+    {
+        if (_configuration is IConfigurationRoot root)
+        {
+            root.Reload();
+        }
+    }
+
+    private static void CopyKeyboardOptions(KeyboardOptions target, KeyboardOptions source)
+    {
+        target.SwitchLanguageScheme = source.SwitchLanguageScheme;
+        target.AllowQuickTranslate = source.AllowQuickTranslate;
+        target.AllowSwitchLanguage = source.AllowSwitchLanguage;
+        target.LeftKeyLanguage = source.LeftKeyLanguage;
+        target.RightKeyLanguage = source.RightKeyLanguage;
+        target.DoubleCtrlDelayMs = source.DoubleCtrlDelayMs;
+    }
+}
