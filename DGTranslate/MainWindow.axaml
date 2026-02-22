@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="DGTranslate.MainWindow"
         Width="900" Height="520"
-        Title="DGTranslate"
+        Title="{DynamicResource MainWindow_Title}"
         Icon="/Assets/app-icon.png">
     <Window.Styles>
         <Style Selector="ComboBox#LanguageSelector">
@@ -44,7 +44,7 @@
                                 <Grid RowDefinitions="Auto,*">
                                     <TextBox Name="LanguageSearchBox" 
                                              Margin="4" 
-                                             Watermark="Фильтр/Add" />
+                                             Watermark="{DynamicResource MainWindow_LanguageFilterWatermark}" />
                                     <ScrollViewer Grid.Row="1" MaxHeight="{TemplateBinding MaxDropDownHeight}">
                                         <ItemsPresenter Name="PART_ItemsPresenter"
                                                         ItemsPanel="{TemplateBinding ItemsPanel}" />
@@ -61,7 +61,7 @@
     <Grid RowDefinitions="Auto,*" ColumnDefinitions="*">
         <Grid Margin="12">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Content="?" Click="OnHelpClick" VerticalAlignment="Center" />
+                <Button Content="{DynamicResource MainWindow_HelpButton}" Click="OnHelpClick" VerticalAlignment="Center" />
 
                 <ComboBox x:Name="LangPairsCombo" Width="200" VerticalAlignment="Center"
                           ItemsSource="{Binding LanguagePairs}"
@@ -71,19 +71,19 @@
                           ItemsSource="{Binding LanguagesFrom}"
                           SelectedItem="{Binding SelectedLangFrom}" />
 
-                <Button x:Name="SwapLanguagesButton" Content="⇄" VerticalAlignment="Center" Command="{Binding SwapLanguages}" />
+                <Button x:Name="SwapLanguagesButton" Content="{DynamicResource MainWindow_SwapButton}" VerticalAlignment="Center" Command="{Binding SwapLanguages}" />
 
                 <ComboBox x:Name="LangToCombo" Width="150" VerticalAlignment="Center"
                           ItemsSource="{Binding LanguagesTo}"
                           SelectedItem="{Binding SelectedLangTo}" />
 
-                <ToggleButton x:Name="FavoriteToggle" Content="★" VerticalAlignment="Center" 
+                <ToggleButton x:Name="FavoriteToggle" Content="{DynamicResource MainWindow_FavoriteButton}" VerticalAlignment="Center" 
                               IsChecked="{Binding IsFavorite, Mode=TwoWay}"
                               IsEnabled="{Binding IsFavoriteEnabled}"
                               Click="OnFavoriteToggleClick" />
             </StackPanel>
             
-            <Button Content="Перевести" Command="{Binding TriggerTranslation}" VerticalAlignment="Center" HorizontalAlignment="Right" />
+            <Button Content="{DynamicResource MainWindow_TranslateButton}" Command="{Binding TriggerTranslation}" VerticalAlignment="Center" HorizontalAlignment="Right" />
         </Grid>
         <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="12">
             <TextBox x:Name="OriginalBox" AcceptsReturn="True" TextWrapping="Wrap" 

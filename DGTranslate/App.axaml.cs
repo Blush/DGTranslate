@@ -9,6 +9,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Core;
+using DGTranslate.Resources;
 using DGTranslate.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -120,9 +121,12 @@ public partial class App : Application
         var isEnabled = autostart.IsAutostartEnabled();
         
         var trayIcon = TrayIcon.GetIcons(this).FirstOrDefault();
-        if (trayIcon?.Menu?.Items.FirstOrDefault(i => i is NativeMenuItem n && n.Header?.ToString()?.Contains("Автостарт") == true) is NativeMenuItem menuItem)
+        var autostartLabel = AppResources.GetString("TrayMenu_Autostart", "Autostart");
+        if (trayIcon?.Menu?.Items.FirstOrDefault(i => i is NativeMenuItem n && n.Header?.ToString()?.Contains(autostartLabel) == true) is NativeMenuItem menuItem)
         {
-            menuItem.Header = isEnabled ? "✓ Автостарт" : "Автостарт";
+            menuItem.Header = isEnabled
+                ? AppResources.GetString("TrayMenu_AutostartChecked", "✓ Autostart")
+                : autostartLabel;
         }
     }
 

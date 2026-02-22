@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using DGTranslate.Resources;
 
 namespace DGTranslate;
 
@@ -16,8 +17,10 @@ public static class DialogExtensions
     }
 
     public static async Task<bool> ShowConfirmAsync(this Window owner, string title, string message, string? details = null,
-                                                    string okText = "ОК", string cancelText = "Отмена")
+                                                    string? okText = null, string? cancelText = null)
     {
+        okText ??= AppResources.GetString("Dialog_Ok", "OK");
+        cancelText ??= AppResources.GetString("Dialog_Cancel", "Cancel");
         var dlg = BuildDialogWindow(title, message, details, DialogButtons.OkCancel, okText, cancelText);
         var result = await dlg.ShowDialog<bool?>(owner);
         return result == true;
@@ -29,8 +32,10 @@ public static class DialogExtensions
     private enum DialogButtons { Ok, OkCancel }
 
     private static Window BuildDialogWindow(string title, string message, string? details, DialogButtons buttons,
-                                            string okText = "ОК", string cancelText = "Отмена")
+                                            string? okText = null, string? cancelText = null)
     {
+        okText ??= AppResources.GetString("Dialog_Ok", "OK");
+        cancelText ??= AppResources.GetString("Dialog_Cancel", "Cancel");
         var dlg = new Window
         {
             Title = title,
@@ -50,7 +55,7 @@ public static class DialogExtensions
 
         if (!string.IsNullOrWhiteSpace(details))
         {
-            var expander = new Expander { Header = "Подробности", IsExpanded = false };
+            var expander = new Expander { Header = AppResources.GetString("Dialog_Details", "Details"), IsExpanded = false };
             expander.Content = new ScrollViewer
             {
                 Height = 180,

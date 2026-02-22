@@ -1,0 +1,45 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Main window -->
+  <x:String x:Key="MainWindow_Title">DGTranslate</x:String>
+  <x:String x:Key="MainWindow_TranslateButton">Перевести</x:String>
+  <x:String x:Key="MainWindow_LanguageFilterWatermark">Фильтр</x:String>
+  <x:String x:Key="MainWindow_HelpButton">?</x:String>
+  <x:String x:Key="MainWindow_SwapButton">⇄</x:String>
+  <x:String x:Key="MainWindow_FavoriteButton">★</x:String>
+
+  <!-- Help window -->
+  <x:String x:Key="HelpWindow_Title">Справка</x:String>
+  <x:String x:Key="HelpWindow_HotkeysHeader">Горячие клавиши:</x:String>
+  <x:String x:Key="HelpWindow_EscLabel">Esc</x:String>
+  <x:String x:Key="HelpWindow_EscDesc">— закрыть справку / свернуть окно</x:String>
+  <x:String x:Key="HelpWindow_DoubleCtrlLabel">Ctrl, Ctrl</x:String>
+  <x:String x:Key="HelpWindow_DoubleCtrlDesc">— перевести выделенный текст</x:String>
+  <x:String x:Key="HelpWindow_PauseLabel">Pause/Break</x:String>
+  <x:String x:Key="HelpWindow_PauseDesc">— исправить раскладку последнего слова</x:String>
+  <x:String x:Key="HelpWindow_ShiftBreakLabel">Shift+Break</x:String>
+  <x:String x:Key="HelpWindow_ShiftBreakDesc">— исправить раскладку выделения</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlLabel">Left Ctrl</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlDesc">— включить английскую раскладку</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlLabel">Right Ctrl</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlDesc">— включить русскую раскладку</x:String>
+  <x:String x:Key="HelpWindow_F1Label">F1</x:String>
+  <x:String x:Key="HelpWindow_F1Desc">— открыть эту справку</x:String>
+  <x:String x:Key="HelpWindow_CloseButton">Закрыть</x:String>
+
+  <!-- Tray menu -->
+  <x:String x:Key="TrayMenu_Expand">Развернуть</x:String>
+  <x:String x:Key="TrayMenu_Autostart">Автостарт</x:String>
+  <x:String x:Key="TrayMenu_AutostartChecked">✓ Автостарт</x:String>
+  <x:String x:Key="TrayMenu_Exit">Закрыть</x:String>
+
+  <!-- Dialogs -->
+  <x:String x:Key="Dialog_Ok">ОК</x:String>
+  <x:String x:Key="Dialog_Cancel">Отмена</x:String>
+  <x:String x:Key="Dialog_Yes">Да</x:String>
+  <x:String x:Key="Dialog_No">Нет</x:String>
+  <x:String x:Key="Dialog_Details">Подробности</x:String>
+
+  <!-- Language UI -->
+  <x:String x:Key="Lang_Auto">авто</x:String>
+</ResourceDictionary>

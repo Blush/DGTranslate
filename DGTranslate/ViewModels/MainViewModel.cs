@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Core;
 using DGTranslate.Models;
+using DGTranslate.Resources;
 
 namespace DGTranslate.ViewModels;
 
@@ -189,7 +190,7 @@ public class MainViewModel : INotifyPropertyChanged
             .ThenBy(l => l.Name)
             .ToList();
 
-        var fromLanguages = new List<LanguageItem> { new("", "авто") };
+        var fromLanguages = new List<LanguageItem> { new("", AppResources.GetString("Lang_Auto", "auto")) };
         fromLanguages.AddRange(sortedLanguages);
 
         var toLanguages = new List<LanguageItem> { new("", "") };

@@ -8,16 +8,24 @@
         <FluentTheme />
     </Application.Styles>
 
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://DGTranslate/Resources/Strings.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
     <TrayIcon.Icons>
         <TrayIcons>
             <TrayIcon Icon="/Assets/app-icon.png" 
-                      ToolTipText="DGTranslate"
+                      ToolTipText="{DynamicResource MainWindow_Title}"
                       Clicked="TrayIcon_OnClicked">
                 <TrayIcon.Menu>
                     <NativeMenu>
-                        <NativeMenuItem Header="Развернуть" Click="MenuExpand_OnClick" />
-                        <NativeMenuItem Header="Автостарт" Click="MenuAutostart_OnClick" />
-                        <NativeMenuItem Header="Закрыть" Click="MenuExit_OnClick" />
+                        <NativeMenuItem Header="{DynamicResource TrayMenu_Expand}" Click="MenuExpand_OnClick" />
+                        <NativeMenuItem Header="{DynamicResource TrayMenu_Autostart}" Click="MenuAutostart_OnClick" />
+                        <NativeMenuItem Header="{DynamicResource TrayMenu_Exit}" Click="MenuExit_OnClick" />
                     </NativeMenu>
                 </TrayIcon.Menu>
             </TrayIcon>

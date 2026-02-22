@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using DGTranslate.Resources;
 
 namespace DGTranslate;
 
@@ -29,8 +30,8 @@ public static class DialogHelper
                         Spacing = 10,
                         Children =
                         {
-                            new Button { Content = "Да", Tag = true },
-                            new Button { Content = "Нет", Tag = false }
+                            new Button { Content = AppResources.GetString("Dialog_Yes", "Yes"), Tag = true },
+                            new Button { Content = AppResources.GetString("Dialog_No", "No"), Tag = false }
                         }
                     }
                 }
@@ -68,10 +69,10 @@ public static class DialogHelper
                 Children =
                 {
                     new TextBlock { Text = message, TextWrapping = Avalonia.Media.TextWrapping.Wrap },
-                    new Button 
-                    { 
-                        Content = "OK", 
-                        HorizontalAlignment = HorizontalAlignment.Right 
+                    new Button
+                    {
+                        Content = AppResources.GetString("Dialog_Ok", "OK"),
+                        HorizontalAlignment = HorizontalAlignment.Right
                     }
                 }
             }
