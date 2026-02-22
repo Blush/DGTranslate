@@ -18,8 +18,9 @@ public class WinClipboardService : IClipboardService
             // Save the current text as a snapshot so it can be restored later
             return (true, text, text);
         }
-        catch
+        catch (Exception ex)
         {
+            Console.Error.WriteLine(ex);
             return (false, null, null);
         }
     }
@@ -31,8 +32,9 @@ public class WinClipboardService : IClipboardService
             await _clipboard.SetTextAsync(text);
             return true;
         }
-        catch
+        catch (Exception ex)
         {
+            Console.Error.WriteLine(ex);
             return false;
         }
     }

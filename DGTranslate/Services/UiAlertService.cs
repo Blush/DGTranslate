@@ -8,7 +8,7 @@ namespace DGTranslate.Services;
 
 public sealed class UiAlertService : IUiAlertService
 {
-    public void ShowError(string title, string message, Exception? exception = null)
+    public void ShowError(string title, string message, string? details = null, Exception? exception = null)
     {
         Dispatcher.UIThread.Post(async () =>
         {
@@ -18,8 +18,8 @@ public sealed class UiAlertService : IUiAlertService
             var owner = desktop.MainWindow;
             if (owner is null) return;
 
-            string? details = exception?.ToString();
-            await owner.ShowMessageAsync(title, message, details);
+            string? effectiveDetails = details ?? exception?.ToString();
+            await owner.ShowMessageAsync(title, message, effectiveDetails);
         });
     }
 }

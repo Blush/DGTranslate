@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using Core;
 using Core.Input;
 using DGTranslate.Services.HotkeyHandlers;
+using DGTranslate.Resources;
 using Microsoft.Extensions.Hosting;
 using System.Threading;
 using System.Threading.Tasks;
@@ -40,13 +41,16 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable
     private IntPtr _hookId = IntPtr.Zero;
     private readonly IHotkeyHandlerFactory _handlerFactory;
     private readonly IEnumerable<IHotkeyProvider> _providers;
+    private readonly IUiAlertService _alertService;
 
     public WinKeyboardHookService(
         IHotkeyHandlerFactory handlerFactory,
-        IEnumerable<IHotkeyProvider> providers)
+        IEnumerable<IHotkeyProvider> providers,
+        IUiAlertService alertService)
     {
         _handlerFactory = handlerFactory;
         _providers = providers;
+        _alertService = alertService;
         _proc = HookCallback;
     }
 
@@ -146,6 +150,12 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable
     {
         if (_hookId == IntPtr.Zero)
             _hookId = SetHook(_proc);
+        if (_hookId == IntPtr.Zero)
+        {
+            _alertService.ShowError(
+                AppResources.GetString("Alert_KeyboardHookTitle", "Keyboard Hook Error"),
+                AppResources.GetString("Alert_KeyboardHookMessage", "Failed to register global hotkeys."));
+        }
         return Task.CompletedTask;
     }
 

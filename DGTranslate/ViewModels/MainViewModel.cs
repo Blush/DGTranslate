@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Core;
 using DGTranslate.Models;
 using DGTranslate.Resources;
+using DGTranslate.Services;
 
 namespace DGTranslate.ViewModels;
 
@@ -15,6 +16,7 @@ public class MainViewModel : INotifyPropertyChanged
 {
     private readonly ITranslator _translator;
     private readonly ILanguageService _languageService;
+    private readonly IUiAlertService _alertService;
 
     private string _originalText = string.Empty;
     private string _translatedText = string.Empty;
@@ -28,6 +30,7 @@ public class MainViewModel : INotifyPropertyChanged
     private List<LangPairItem> _languagePairs = new();
 
     private CancellationTokenSource? _translateCts;
+    private bool _translationTriggeredByText;
     private string? _lastDetectedSourceLanguage;
     private bool _isUpdating;
     private string _prevSource = "";
@@ -35,10 +38,11 @@ public class MainViewModel : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public MainViewModel(ITranslator translator, ILanguageService languageService)
+    public MainViewModel(ITranslator translator, ILanguageService languageService, IUiAlertService alertService)
     {
         _translator = translator;
         _languageService = languageService;
+        _alertService = alertService;
         Init();
     }
 
@@ -49,7 +53,7 @@ public class MainViewModel : INotifyPropertyChanged
         {
             if (SetField(ref _originalText, value))
             {
-                TriggerTranslation();
+                TriggerTranslation(fromTextChange: true);
             }
         }
     }
@@ -281,7 +285,7 @@ public class MainViewModel : INotifyPropertyChanged
         _isUpdating = false;
         
         UpdateFavoriteButton();
-        TriggerTranslation();
+        TriggerTranslation(fromTextChange: false);
     }
 
     public void SwapLanguages()
@@ -382,7 +386,7 @@ public class MainViewModel : INotifyPropertyChanged
         _isUpdating = false;
 
         UpdateFavoriteButton();
-        TriggerTranslation();
+        TriggerTranslation(fromTextChange: false);
     }
 
     private void UpdateFavoriteButton()
@@ -427,6 +431,12 @@ public class MainViewModel : INotifyPropertyChanged
 
     public void TriggerTranslation()
     {
+        TriggerTranslation(fromTextChange: false);
+    }
+
+    private void TriggerTranslation(bool fromTextChange)
+    {
+        _translationTriggeredByText = fromTextChange;
         PerformTranslation();
     }
 
@@ -466,12 +476,28 @@ public class MainViewModel : INotifyPropertyChanged
                     _lastDetectedSourceLanguage = matched?.Code;
                 }
             }
+
+            if (_translationTriggeredByText && IsTranslationError(result.Text))
+            {
+                _alertService.ShowError(
+                    AppResources.GetString("Alert_TranslationErrorTitle", "Translation Error"),
+                    AppResources.GetString("Alert_TranslationErrorMessage", "Failed to translate the text."),
+                    result.Text);
+            }
         }
         catch (TaskCanceledException) { }
         catch (Exception ex)
         {
+            Console.Error.WriteLine(ex);
             TranslatedText = $"[Error: {ex.Message}]";
         }
+    }
+
+    private static bool IsTranslationError(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        return text.StartsWith("[DeepL Error:", StringComparison.OrdinalIgnoreCase)
+               || text.StartsWith("[Error:", StringComparison.OrdinalIgnoreCase);
     }
 
     protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)

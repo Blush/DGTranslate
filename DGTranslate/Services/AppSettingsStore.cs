@@ -36,15 +36,23 @@ public sealed class AppSettingsStore : IAppSettingsStore
 
         ct.ThrowIfCancellationRequested();
 
-        JsonObject root = LoadRoot();
-        root[sectionName] = JsonSerializer.SerializeToNode(value, JsonOptions);
-
-        WriteAtomic(root);
-        TryReloadConfiguration();
-
-        if (sectionName.Equals("Keyboard", StringComparison.OrdinalIgnoreCase) && value is KeyboardOptions options)
+        try
         {
-            CopyKeyboardOptions(_liveKeyboardOptions, options);
+            JsonObject root = LoadRoot();
+            root[sectionName] = JsonSerializer.SerializeToNode(value, JsonOptions);
+
+            WriteAtomic(root);
+            TryReloadConfiguration();
+
+            if (sectionName.Equals("Keyboard", StringComparison.OrdinalIgnoreCase) && value is KeyboardOptions options)
+            {
+                CopyKeyboardOptions(_liveKeyboardOptions, options);
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex);
+            throw;
         }
 
         return Task.CompletedTask;

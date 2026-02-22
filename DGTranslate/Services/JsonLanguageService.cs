@@ -84,6 +84,7 @@ public class JsonLanguageService : ILanguageService
             _alertService.ShowError(
                 AppResources.GetString("Alert_SettingsReadTitle", "Settings Load Error"),
                 AppResources.GetString("Alert_SettingsReadMessage", "Failed to load settings. Defaults will be used."),
+                ex.ToString(),
                 ex);
         }
     }
@@ -100,6 +101,7 @@ public class JsonLanguageService : ILanguageService
             _alertService.ShowError(
                 AppResources.GetString("Alert_SettingsWriteTitle", "Settings Save Error"),
                 AppResources.GetString("Alert_SettingsWriteMessage", "Failed to save settings."),
+                ex.ToString(),
                 ex);
         }
     }

@@ -3,6 +3,7 @@ using NUnit.Framework;
 using DGTranslate.ViewModels;
 using Core;
 using DGTranslate.Models;
+using DGTranslate.Services;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -13,6 +14,7 @@ public class MainViewModelTests
 {
     private Mock<ITranslator> _translatorMock;
     private Mock<ILanguageService> _languageServiceMock;
+    private Mock<IUiAlertService> _alertServiceMock;
     private MainViewModel _viewModel;
 
     [SetUp]
@@ -20,9 +22,10 @@ public class MainViewModelTests
     {
         _translatorMock = new Mock<ITranslator>();
         _languageServiceMock = new Mock<ILanguageService>();
+        _alertServiceMock = new Mock<IUiAlertService>();
         _languageServiceMock.Setup(l => l.GetPairs()).Returns(new List<LanguagePair>());
         
-        _viewModel = new MainViewModel(_translatorMock.Object, _languageServiceMock.Object);
+        _viewModel = new MainViewModel(_translatorMock.Object, _languageServiceMock.Object, _alertServiceMock.Object);
     }
 
     [Test]
@@ -71,7 +74,7 @@ public class MainViewModelTests
         var pair = new LanguagePair("EN-US", "RU");
         _languageServiceMock.Setup(l => l.GetPairs()).Returns(new List<LanguagePair> { pair });
         
-        var vm = new MainViewModel(_translatorMock.Object, _languageServiceMock.Object);
+        var vm = new MainViewModel(_translatorMock.Object, _languageServiceMock.Object, _alertServiceMock.Object);
         
         // Ensure that the languages are set
         Assert.That(vm.SelectedLangFrom?.Code, Is.EqualTo("EN-US"));
@@ -98,7 +101,7 @@ public class MainViewModelTests
         // UpdateLangPairsList(null); <-- Inside Init or other places
         
         // Try creating a new VM with the configured mock
-        var vm = new MainViewModel(_translatorMock.Object, _languageServiceMock.Object);
+        var vm = new MainViewModel(_translatorMock.Object, _languageServiceMock.Object, _alertServiceMock.Object);
 
         // Find the item in LanguagePairs.
         var pairItem = vm.LanguagePairs.FirstOrDefault(p => p.Pair != null && p.Pair.Source == "DE" && p.Pair.Target == "FR");
