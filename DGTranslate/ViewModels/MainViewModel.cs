@@ -290,22 +290,22 @@ public class MainViewModel : INotifyPropertyChanged
         var originalText = OriginalText;
         var translatedText = TranslatedText;
 
-        // Определяем, что на что менять. 
-        // Если мы пришли сюда из OnLangFromChanged, то 'source' уже новый, а '_prevSource' старый.
-        // Если из кнопки, то 'source' и '_prevSource' одинаковые (обычно).
+        // Decide what to swap with what.
+        // If we came here from OnLangFromChanged, then 'source' is already new and '_prevSource' is old.
+        // If from the button, then 'source' and '_prevSource' are the same (usually).
         
         string newSource;
         string newTarget;
 
         if (source == target && !string.IsNullOrEmpty(target))
         {
-            // Случай дубликата при изменении одного из списков
+            // Duplicate case when changing one of the lists
             newSource = _prevTarget;
             newTarget = _prevSource;
         }
         else
         {
-            // Обычный своп по кнопке
+            // Normal swap via the button
             var effectiveSource = source;
             if (string.IsNullOrEmpty(source))
             {

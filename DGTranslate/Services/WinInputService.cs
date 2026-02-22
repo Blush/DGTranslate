@@ -6,11 +6,11 @@ using Core;
 namespace DGTranslate.Services;
 
 /// <summary>
-/// Эмуляция нажатий клавиш. В MVP нам нужен только Ctrl+C для копирования.
+/// Emulates key presses. In the MVP we only need Ctrl+C for copying.
 /// </summary>
 public sealed class WinInputService : IInputService
 {
-    // VK_* коды
+    // VK_* codes
     private const ushort VK_CONTROL = 0x11;
     private const ushort VK_SHIFT = 0x10;
     private const ushort VK_LEFT = 0x25;
@@ -140,7 +140,7 @@ public sealed class WinInputService : IInputService
         SendInput(2, new[] { inputDown, inputUp }, Marshal.SizeOf<INPUT>());
     }
 
-    // --- низкоуровневые помощники ---
+    // --- low-level helpers ---
 
     private static void KeyDown(ushort vk) => SendKey(vk, keyUp: false);
     private static void KeyUp(ushort vk) => SendKey(vk, keyUp: true);
@@ -166,7 +166,7 @@ public sealed class WinInputService : IInputService
             }
         };
 
-        // Небольшая задержка для стабильности
+        // Small delay for stability
         Thread.Sleep(1);
 
         int size = Marshal.SizeOf<INPUT>();

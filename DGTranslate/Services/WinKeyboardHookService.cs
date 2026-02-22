@@ -117,7 +117,7 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable
             // handle
             foreach (var handler in _handlers)
             {
-                // расположим более сложные хендлеры выше простых, что-бы выполнялся только какой то один
+                // Place more complex handlers above simpler ones so only one runs
                 if (handler.Handle(mods, kbd))
                     break;
             }

@@ -15,7 +15,7 @@ public class WinClipboardService : IClipboardService
         try
         {
             var text = await _clipboard.GetTextAsync();
-            // В качестве snapshot сохраняем текущий текст, чтобы потом можно было его восстановить
+            // Save the current text as a snapshot so it can be restored later
             return (true, text, text);
         }
         catch
@@ -65,12 +65,12 @@ public class WinClipboardService : IClipboardService
 
             try
             {
-                // HTML данные в буфере обычно закодированы в UTF-8
+                // HTML data in the clipboard is usually UTF-8 encoded
                 int size = (int)GlobalSize(hGlobal);
                 byte[] data = new byte[size];
                 Marshal.Copy(pData, data, 0, size);
                 
-                // Находим конец строки (null-terminator)
+                // Find the string terminator (null-terminator)
                 int length = Array.IndexOf(data, (byte)0);
                 if (length == -1) length = size;
 

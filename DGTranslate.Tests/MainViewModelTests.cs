@@ -53,10 +53,10 @@ public class MainViewModelTests
         _viewModel.OriginalText = "Hello";
         _viewModel.TranslatedText = "Привет";
 
-        // Act - попытка поставить RU в источник, когда RU уже в цели
+        // Act - try to set RU as source when RU is already the target
         _viewModel.SelectedLangFrom = _viewModel.LanguagesFrom.FirstOrDefault(l => l.Code == "RU");
 
-        // Assert - должен произойти автоматический своп
+        // Assert - an automatic swap should occur
         Assert.That(_viewModel.SelectedLangFrom?.Code, Is.EqualTo("RU"));
         Assert.That(_viewModel.SelectedLangTo?.Code, Is.EqualTo("EN-US"));
         Assert.That(_viewModel.OriginalText, Is.EqualTo("Привет"));
@@ -67,13 +67,13 @@ public class MainViewModelTests
     public void ToggleFavorite_UpdatesLanguageServiceAndLists()
     {
         // Arrange
-        // Настраиваем мок так, чтобы пара EN-US - RU уже была в избранном.
+        // Configure the mock so EN-US - RU is already in favorites.
         var pair = new LanguagePair("EN-US", "RU");
         _languageServiceMock.Setup(l => l.GetPairs()).Returns(new List<LanguagePair> { pair });
         
         var vm = new MainViewModel(_translatorMock.Object, _languageServiceMock.Object);
         
-        // Убеждаемся, что языки установились
+        // Ensure that the languages are set
         Assert.That(vm.SelectedLangFrom?.Code, Is.EqualTo("EN-US"));
         Assert.That(vm.SelectedLangTo?.Code, Is.EqualTo("RU"));
         Assert.That(vm.IsFavorite, Is.True);
@@ -92,15 +92,15 @@ public class MainViewModelTests
         var pair = new LanguagePair("DE", "FR");
         _languageServiceMock.Setup(l => l.GetPairs()).Returns(new List<LanguagePair> { pair });
         
-        // В VM при UpdateLanguageLists:
+        // In VM during UpdateLanguageLists:
         // var favoritePairs = _languageService.GetPairs();
         // ...
-        // UpdateLangPairsList(null); <-- Внутри Init или других мест
+        // UpdateLangPairsList(null); <-- Inside Init or other places
         
-        // Попробуем просто создать новую VM уже с настроенным моком
+        // Try creating a new VM with the configured mock
         var vm = new MainViewModel(_translatorMock.Object, _languageServiceMock.Object);
 
-        // Ищем элемент в LanguagePairs.
+        // Find the item in LanguagePairs.
         var pairItem = vm.LanguagePairs.FirstOrDefault(p => p.Pair != null && p.Pair.Source == "DE" && p.Pair.Target == "FR");
         Assert.That(pairItem, Is.Not.Null, "Pair item with DE-FR should be present in LanguagePairs");
 

@@ -20,7 +20,7 @@ public partial class App : Application
 {
     private IHost? _host;
     private MainWindow? _window;
-    public IServiceProvider Services => _host!.Services; // аккуратно: после _host.Start()
+    public IServiceProvider Services => _host!.Services; // careful: after _host.Start()
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -31,11 +31,11 @@ public partial class App : Application
         if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
             throw new InvalidOperationException("Classic desktop lifetime is required.");
 
-        // Предотвращаем полное закрытие приложения при закрытии окна
+        // Prevent full application shutdown when the window closes
         desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
         desktop.Exit += DesktopOnExit;
 
-        // 1) DI/Host (коротко и без HostedService)
+        // 1) DI/Host (short and without HostedService)
         _host = Host.CreateDefaultBuilder()
             .ConfigureAppConfiguration((hostingContext, config) =>
             {
@@ -45,43 +45,43 @@ public partial class App : Application
             })
             .ConfigureServices((hostContext, services) =>
             {
-                // Конфигурация
+                // Configuration
                 services.Configure<TranslatorOptions>(hostContext.Configuration.GetSection("Translator"));
                 services.Configure<KeyboardOptions>(hostContext.Configuration.GetSection("Keyboard"));
 
-                // Реализации платформенных интерфейсов (Windows)
+                // Platform interface implementations (Windows)
                 services.AddWindowsPlatformServices();
 
-                // Интеграции (заглушки/реальные)
+                // Integrations (stubs/real)
                 // services.AddSingleton<ITranslator, HttpTranslator>();            // TODO
                 // services.AddSingleton<IExamplesSink, HttpExamplesSink>();        // TODO
 
-                // Юзкейсы
+                // Use cases
                 services.AddSingleton<CaptureUseCase>();
             })
             .Build();
 
         _host.Start();
 
-        // 2) Окно (стартуем скрыто, покажем по хоткею)
+        // 2) Window (start hidden, show via hotkey)
         _window = new MainWindow();
         _window.Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://DGTranslate/Assets/app-icon.png")));
         desktop.MainWindow = _window;
 
-        // 3) Связываем UI-экшены с хоткеями
+        // 3) Wire UI actions to hotkeys
         var hotkeyActions = _host.Services.GetRequiredService<HotkeyActions>();
         var capture = _host.Services.GetRequiredService<CaptureUseCase>();
         var convertLayout = _host.Services.GetRequiredService<ConvertLayoutUseCase>();
 
-        // Обработчик захвата текста (общий для всех триггеров)
+        // Text capture handler (shared for all triggers)
         Action captureAction = async () =>
         {
-            // Вызов юзкейса – скопировать выделение
+            // Run the use case: copy the selection
             var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             var text = await capture.RunAsync(cts.Token);
             if (text is null) return;
 
-            // Обновить UI и показать окно
+            // Update UI and show the window
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 _window!.SetOriginalText(text);
@@ -100,7 +100,7 @@ public partial class App : Application
             await convertLayout.RunAsync(false, CancellationToken.None);
         };
 
-        // 4) Esc -> Hide внутри окна (см. MainWindow.cs)
+        // 4) Esc -> Hide inside the window (see MainWindow.cs)
 
         UpdateAutostartMenu();
 

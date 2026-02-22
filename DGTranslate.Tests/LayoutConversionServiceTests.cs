@@ -55,7 +55,7 @@ public class LayoutConversionServiceTests
     [TestCase("Rjvgm/nth", EnLayout, RuLayout, "Компь.тер")]
     [TestCase("ghbdtn ", EnLayout, RuLayout, "привет ")]
     [TestCase("ghbdtn  ", EnLayout, RuLayout, "привет  ")]
-    [TestCase("!", EnLayout, RuLayout, "!")] // Символ без маппинга
+    [TestCase("!", EnLayout, RuLayout, "!")] // Symbol without mapping
     [TestCase(" ", EnLayout, RuLayout, " ")]
     [TestCase("", EnLayout, RuLayout, "")]
     public void Convert_ReturnsCorrectResult(string input, string from, string to, string expected)
@@ -100,14 +100,14 @@ public class LayoutConversionServiceTests
     [Test]
     public void Convert_HandlingDifferentLayoutFormats()
     {
-        // Проверка того, что сервис корректно обрабатывает полные HKL (например, с префиксом F001)
+        // Verify that the service correctly handles full HKL values (e.g., with F001 prefix)
         var fullRuLayout = "F0010419";
         
         // Act
         var result = _service.Convert("ghbdtn", EnLayout, fullRuLayout);
 
         // Assert
-        // Логика внутри сервиса использует EndsWith("0419"), поэтому должно работать
+        // The service logic uses EndsWith("0419"), so this should work
         Assert.That(result, Is.EqualTo("привет"));
     }
 }

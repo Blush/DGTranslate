@@ -1,10 +1,10 @@
 <Project>
 
   <!-- ========================= -->
-  <!-- 1. БАЗОВАЯ ВЕРСИЯ (SemVer) -->
+  <!-- 1. BASE VERSION (SemVer) -->
   <!-- ========================= -->
   <PropertyGroup>
-    <!-- Меняешь вручную на релизе -->
+    <!-- Update manually for a release -->
     <Version>0.8.0</Version>
   </PropertyGroup>
 
@@ -12,10 +12,10 @@
   <!-- 2. CLR / WINDOWS VERSIONING -->
   <!-- =================================== -->
   <PropertyGroup>
-    <!-- CLR binding version (менять редко) -->
+    <!-- CLR binding version (change rarely) -->
     <AssemblyVersion>0.8.0.0</AssemblyVersion>
 
-    <!-- Windows file version (менять на каждый релиз) -->
+    <!-- Windows file version (update each release) -->
     <FileVersion>0.8.0.0</FileVersion>
   </PropertyGroup>
 
@@ -33,7 +33,7 @@
       $(BUILD_BUILDID)
     </BuildNumber>
 
-    <!-- Локальный билд без CI -->
+    <!-- Local build without CI -->
     <BuildNumber Condition="'$(BuildNumber)' == ''">
       local
     </BuildNumber>
@@ -43,7 +43,7 @@
   <!-- 4. INFORMATIVE VERSION -->
   <!-- =================================== -->
   <PropertyGroup>
-    <!-- База -->
+    <!-- Base -->
     <InformationalVersion>$(Version)</InformationalVersion>
 
     <!-- Version + build -->

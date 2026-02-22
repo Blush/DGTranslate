@@ -37,7 +37,7 @@ public sealed class WinFocusService : IFocusService
         
         if (foregroundWindow == IntPtr.Zero) return;
 
-        // Используем SendMessage вместо PostMessage для более надежного переключения
+        // Use SendMessage instead of PostMessage for a more reliable switch
         SendMessage(foregroundWindow, 0x0050 /* WM_INPUTLANGCHANGEREQUEST */, IntPtr.Zero, hkl);
     }
 

@@ -13,7 +13,7 @@ public partial class HelpWindow : Window
             if (e.Key == Avalonia.Input.Key.Escape) Close();
         };
 
-        // Закрываем при потере фокуса (клик мимо)
+        // Close when focus is lost (click outside)
         Deactivated += (s, e) =>
         {
             if (IsVisible)
@@ -22,9 +22,8 @@ public partial class HelpWindow : Window
             }
         };
 
-        // При закрытии принудительно возвращаем фокус владельцу.
-        // Используем Dispatcher.Post, чтобы активация произошла после того, 
-        // как ОС обработает закрытие текущего окна.
+        // On close, force focus back to the owner.
+        // Use Dispatcher.Post so activation happens after the OS processes the close.
         Closed += (s, e) =>
         {
             if (Owner is Window owner)

@@ -42,7 +42,7 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
         return false;
     }
 
-    // перерпределяем ради установки _lastCtrlPress не в CheckReadyToGo
+    // Override to set _lastCtrlPress outside CheckReadyToGo
     public override bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
     {
         if (CheckReadyToGo(mods, kbd))

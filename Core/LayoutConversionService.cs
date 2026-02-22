@@ -24,11 +24,11 @@ public class LayoutConversionService : ILayoutConversionService
         var fromMap = _layoutProvider.GetLayoutMap(fromLayout);
         var toMap = _layoutProvider.GetLayoutMap(toLayout);
 
-        // Нам нужно создать прямой маппинг из одной раскладки в другую.
-        // Поскольку обе карты строятся относительно US раскладки (Key -> Char),
-        // мы можем использовать US символы как промежуточное звено.
+        // We need a direct mapping from one layout to another.
+        // Since both maps are built relative to the US layout (Key -> Char),
+        // we can use US characters as an intermediate step.
         
-        // Создаем обратную карту для исходной раскладки (Char -> US Key)
+        // Build a reverse map for the source layout (Char -> US Key)
         var reverseFromMap = new Dictionary<char, char>();
         foreach (var pair in fromMap)
         {

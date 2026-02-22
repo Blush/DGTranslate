@@ -27,7 +27,7 @@ public sealed class ConvertLayoutUseCase
 
     public async Task RunAsync(bool autoSelect, CancellationToken ct)
     {
-        // 1. Сбрасываем модификаторы и очищаем буфер
+        // 1. Release modifiers and clear the clipboard
         _input.SendReleaseModifiers();
         await Task.Delay(50, ct);
         
@@ -35,17 +35,17 @@ public sealed class ConvertLayoutUseCase
         await _clip.WriteTextAsync(string.Empty);
         await Task.Delay(50, ct);
 
-        // 2. Выделяем текст (если нужно) и копируем
+        // 2. Select text (if needed) and copy
         if (autoSelect)
         {
-            // Выделяем всё от начала строки до текущей позиции
+            // Select everything from the start of the line to the current position
             _input.SendSelectToHome();
             await Task.Delay(50, ct);
         }
         
         _input.SendCtrlC();
         
-        // 3. Ожидаем появления текста
+        // 3. Wait for text to appear
         string? capturedText = null;
         for (int i = 1; i <= 20; i++)
         {
@@ -64,45 +64,45 @@ public sealed class ConvertLayoutUseCase
             return;
         }
 
-        // 4. Анализ и конвертация
+        // 4. Analyze and convert
         var fromLayout = _focus.GetActiveLayout();
         
-        // Сравниваем только младшие 4 символа (Language ID), чтобы избежать проблем с полным HKL
+        // Compare only the last 4 characters (Language ID) to avoid issues with full HKL
         bool isLeftLanguage = fromLayout.EndsWith(_options.LeftKeyLanguage.Substring(_options.LeftKeyLanguage.Length - 4), System.StringComparison.OrdinalIgnoreCase);
         var toLayout = isLeftLanguage ? _options.RightKeyLanguage : _options.LeftKeyLanguage;
 
-        // 5. Заменяем текст
+        // 5. Replace text
         bool hasHtml = _clip.IsHtmlFormatAvailable();
 
         if (autoSelect && hasHtml)
         {
-            // РЕЖИМ С ФОРМАТИРОВАНИЕМ (Facebook и др.)
-            // Чтобы не испортить ссылки в начале строки, мы не заменяем всю строку,
-            // а удаляем только последнее слово и вводим его заново.
+            // FORMATTED MODE (Facebook, etc.)
+            // To avoid breaking links at the start of the line, we do not replace the whole line.
+            // Instead, we delete only the last word and retype it.
             
-            // 1. Отменяем выделение всей строки (возвращаем курсор в конец)
+            // 1. Cancel full-line selection (move caret to the end)
             _input.SendRight();
             await Task.Delay(50, ct);
 
-            // 2. Определяем, что именно нужно удалить
+            // 2. Determine what exactly to delete
             var context = GetLastWordContext(capturedText);
             if (context.HasValue)
             {
-                // Удаляем длину всего совпадения (слово + возможный пробел)
+                // Delete the full match length (word + optional trailing space)
                 _input.SendBackspace(context.Value.FullMatchLength);
                 await Task.Delay(50, ct);
 
-                // Конвертируем только само слово
+                // Convert only the word itself
                 string converted = _converter.Convert(context.Value.LastWord, fromLayout, toLayout);
                 
-                // Печатаем сконвертированное слово и возвращаем пробел
+                // Type the converted word and restore the trailing space
                 _input.SendText(converted + context.Value.Suffix);
             }
         }
         else
         {
-            // ОБЫЧНЫЙ РЕЖИМ (Блокнот и простые поля) или ручное выделение
-            // Используем быстрый метод замены через буфер обмена.
+            // NORMAL MODE (Notepad and simple fields) or manual selection
+            // Use the fast clipboard-based replacement method.
             
             string resultString;
             if (autoSelect)
@@ -130,10 +130,10 @@ public sealed class ConvertLayoutUseCase
 
         await Task.Delay(50, ct);
 
-        // 6. Переключаем раскладку клавиатуры
+        // 6. Switch keyboard layout
         _focus.SwitchLanguage(toLayout);
 
-        // 7. Восстанавливаем буфер
+        // 7. Restore clipboard
         if (before.snapshot is not null)
         {
             await _clip.RestoreAsync(before.snapshot);

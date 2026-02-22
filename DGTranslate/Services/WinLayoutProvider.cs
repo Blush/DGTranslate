@@ -23,20 +23,20 @@ public sealed class WinLayoutProvider : ILayoutProvider
     {
         var map = new Dictionary<char, char>();
         
-        // Нормализуем hklString. Windows ожидает KLID (8 символов, обычно 0000XXXX)
-        // Если пришел полный HKL (например 04190419), пробуем использовать его последние 4 знака
+        // Normalize hklString. Windows expects a KLID (8 chars, usually 0000XXXX)
+        // If a full HKL is provided (e.g., 04190419), try using its last 4 digits
         string klid = hklString;
         if (klid.Length > 8) klid = klid.Substring(klid.Length - 8);
         if (klid.Length == 8 && !klid.StartsWith("0000") && klid[0] != 'F') 
         {
-            // Если это формат типа 04190419, превращаем в 00000419
+            // If it's a format like 04190419, convert to 00000419
             klid = "0000" + klid.Substring(4);
         }
 
         IntPtr hkl = LoadKeyboardLayout(klid, 1);
         if (hkl == IntPtr.Zero) 
         {
-            // Последняя попытка - использовать hklString как есть, если LoadKeyboardLayout это переварит
+            // Last attempt: use hklString as-is if LoadKeyboardLayout accepts it
             hkl = LoadKeyboardLayout(hklString, 1);
             if (hkl == IntPtr.Zero) return map;
         }
@@ -44,12 +44,12 @@ public sealed class WinLayoutProvider : ILayoutProvider
         IntPtr usHkl = LoadKeyboardLayout("00000409", 1);
         if (usHkl == IntPtr.Zero) usHkl = (IntPtr)0x04090409;
 
-        // Список VK кодов, которые обычно имеют символьное представление
+        // List of VK codes that usually have printable characters
         var vks = new List<ushort>();
         for (ushort vk = 0x30; vk <= 0x39; vk++) vks.Add(vk); // 0-9
         for (ushort vk = 0x41; vk <= 0x5A; vk++) vks.Add(vk); // A-Z
         
-        // Знаки препинания и прочее
+        // Punctuation and other symbols
         vks.AddRange(new ushort[] {
             0xBA, // ;:
             0xBB, // =+
@@ -66,7 +66,7 @@ public sealed class WinLayoutProvider : ILayoutProvider
 
         foreach (var vk in vks)
         {
-            // Без Shift
+            // Without Shift
             char c = ToUnicode(vk, 0, hkl);
             if (c != '\0')
             {
@@ -77,7 +77,7 @@ public sealed class WinLayoutProvider : ILayoutProvider
                 }
             }
 
-            // С Shift
+            // With Shift
             char cShift = ToUnicode(vk, 0x80, hkl);
             if (cShift != '\0')
             {
@@ -101,8 +101,8 @@ public sealed class WinLayoutProvider : ILayoutProvider
         }
 
         StringBuilder sb = new StringBuilder(10);
-        // Очищаем состояние мертвых клавиш перед каждым вызовом, 
-        // так как ToUnicodeEx сохраняет его внутри системы.
+        // Clear dead-key state before each call,
+        // because ToUnicodeEx keeps it inside the system.
         ClearKeyboardState(hkl);
 
         int result = ToUnicodeEx(vk, 0, keyState, sb, sb.Capacity, 0, hkl);
@@ -115,7 +115,7 @@ public sealed class WinLayoutProvider : ILayoutProvider
     {
         byte[] keyState = new byte[256];
         StringBuilder sb = new StringBuilder(10);
-        // Вызов с VK_SPACE очищает состояние мертвых клавиш
+        // A call with VK_SPACE clears dead-key state
         ToUnicodeEx(0x20, 0, keyState, sb, sb.Capacity, 0, hkl);
     }
 

@@ -2,7 +2,7 @@ using Core.Input;
 
 namespace Core;
 
-// Контракты
+// Contracts
 public interface IHotkeyProvider
 {
     IEnumerable<HotkeyRegistration> GetHotkeys();
@@ -24,14 +24,14 @@ public interface IInputService
     void SendSelectWord(); // Ctrl+Shift+Left
     void SendSelectToHome(); // Shift+Home
     void SendRight();
-    void SendReleaseModifiers(); // Отпустить Ctrl, Shift, Alt, Win
+    void SendReleaseModifiers(); // Release Ctrl, Shift, Alt, Win
     void SendText(string text);
 }
 public interface IFocusService 
 { 
     nint GetForegroundWindow(); 
     void ReturnFocus(nint hwnd); 
-    string GetActiveLayout(); // Возвращает HKL как строку
+    string GetActiveLayout(); // Returns HKL as a string
     void SwitchLanguage(string hklString);
 }
 public interface ILanguageService

@@ -27,7 +27,7 @@ public class WinTranslator : Core.ITranslator
         {
             using var client = new DeepLClient(_options.ApiKey);
             
-            // Если fromLang "auto", передаем null в DeepL
+            // If fromLang is "auto", pass null to DeepL
             string? source = (string.Equals(fromLang, "auto", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(fromLang)) 
                 ? null 
                 : NormalizeSourceLanguage(fromLang);

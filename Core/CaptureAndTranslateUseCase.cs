@@ -1,6 +1,6 @@
 namespace Core;
 
-// Юзкейс
+// Use case
 public sealed class CaptureUseCase
 {
     private readonly IClipboardService _clip;
@@ -11,7 +11,7 @@ public sealed class CaptureUseCase
 
     public async Task<string?> RunAsync(CancellationToken ct)
     {
-        // Сбрасываем модификаторы (например, Ctrl, который вызвал этот юзкейс)
+        // Release modifiers (e.g., Ctrl that triggered this use case)
         _input.SendReleaseModifiers();
         await Task.Delay(20, ct);
 
@@ -21,7 +21,7 @@ public sealed class CaptureUseCase
         
         _input.SendCtrlC();
 
-        // Ожидаем появления текста в буфере обмена (до 400мс)
+        // Wait for text to appear in the clipboard (up to 400ms)
         string? capturedText = null;
         for (int i = 1; i <= 20; i++)
         {
@@ -35,14 +35,14 @@ public sealed class CaptureUseCase
             }
         }
 
-        // Если текст не поймали, пробуем восстановить буфер и выходим
+        // If no text was captured, try to restore the clipboard and exit
         if (string.IsNullOrWhiteSpace(capturedText))
         {
             if (before.snapshot is not null) await _clip.RestoreAsync(before.snapshot);
             return null;
         }
 
-        // Восстанавливаем буфер перед возвратом результата
+        // Restore clipboard before returning the result
         if (before.snapshot is not null) 
         {
             await _clip.RestoreAsync(before.snapshot);
