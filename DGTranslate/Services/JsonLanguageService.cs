@@ -1,20 +1,32 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text.Json;
 using Core;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 
 namespace DGTranslate.Services;
 
 public class JsonLanguageService : ILanguageService
 {
-    private const string FILE_NAME = "languages.json";
     private readonly List<LanguagePair> _pairs = new();
     private LanguagePair _currentPair;
+    private readonly IConfiguration _configuration;
+    private readonly IAppSettingsStore _settingsStore;
+    private readonly string _contentRootPath;
+    private readonly string _baseDirectory;
 
-    public JsonLanguageService()
+    private sealed class LanguageSettings
     {
+        public List<LanguagePair> Pairs { get; set; } = new();
+    }
+
+    public JsonLanguageService(IConfiguration configuration, IAppSettingsStore settingsStore, IHostEnvironment environment)
+    {
+        _configuration = configuration;
+        _settingsStore = settingsStore;
+        _contentRootPath = environment.ContentRootPath;
+        _baseDirectory = AppContext.BaseDirectory;
         Load();
         if (_pairs.Count == 0)
         {
@@ -60,15 +72,30 @@ public class JsonLanguageService : ILanguageService
     {
         try
         {
-            if (File.Exists(FILE_NAME))
+            var settings = _configuration.GetSection("Languages").Get<LanguageSettings>();
+            if (settings?.Pairs != null && settings.Pairs.Count > 0)
             {
-                var json = File.ReadAllText(FILE_NAME);
-                var loaded = JsonSerializer.Deserialize<List<LanguagePair>>(json);
-                if (loaded != null)
-                {
-                    _pairs.Clear();
-                    _pairs.AddRange(loaded);
-                }
+                _pairs.Clear();
+                _pairs.AddRange(settings.Pairs);
+                return;
+            }
+
+            var legacy = _configuration.GetSection("Languages").Get<List<LanguagePair>>();
+            if (legacy != null && legacy.Count > 0)
+            {
+                _pairs.Clear();
+                _pairs.AddRange(legacy);
+                Save();
+                return;
+            }
+
+            var legacyFilePairs = TryLoadLegacyFile();
+            if (legacyFilePairs != null && legacyFilePairs.Count > 0)
+            {
+                _pairs.Clear();
+                _pairs.AddRange(legacyFilePairs);
+                Save();
+                TryDeleteLegacyFiles();
             }
         }
         catch
@@ -81,12 +108,59 @@ public class JsonLanguageService : ILanguageService
     {
         try
         {
-            var json = JsonSerializer.Serialize(_pairs, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(FILE_NAME, json);
+            var settings = new LanguageSettings { Pairs = new List<LanguagePair>(_pairs) };
+            _settingsStore.UpdateSectionAsync("Languages", settings).GetAwaiter().GetResult();
         }
         catch
         {
             // Fail silently
         }
+    }
+
+    private List<LanguagePair>? TryLoadLegacyFile()
+    {
+        var paths = GetLegacyPaths();
+        foreach (var path in paths)
+        {
+            if (!System.IO.File.Exists(path)) continue;
+            try
+            {
+                var json = System.IO.File.ReadAllText(path);
+                var loaded = System.Text.Json.JsonSerializer.Deserialize<List<LanguagePair>>(json);
+                if (loaded != null && loaded.Count > 0)
+                    return loaded;
+            }
+            catch
+            {
+                // ignore
+            }
+        }
+
+        return null;
+    }
+
+    private void TryDeleteLegacyFiles()
+    {
+        foreach (var path in GetLegacyPaths())
+        {
+            try
+            {
+                if (System.IO.File.Exists(path))
+                    System.IO.File.Delete(path);
+            }
+            catch
+            {
+                // ignore
+            }
+        }
+    }
+
+    private IEnumerable<string> GetLegacyPaths()
+    {
+        if (!string.IsNullOrWhiteSpace(_contentRootPath))
+            yield return System.IO.Path.Combine(_contentRootPath, "languages.json");
+
+        if (!string.IsNullOrWhiteSpace(_baseDirectory))
+            yield return System.IO.Path.Combine(_baseDirectory, "languages.json");
     }
 }

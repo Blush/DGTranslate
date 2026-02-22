@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Core;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 
 namespace DGTranslate.Services;
 
@@ -18,11 +19,11 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private readonly IConfiguration? _configuration;
     private readonly KeyboardOptions _liveKeyboardOptions;
 
-    public AppSettingsStore(IConfiguration configuration, KeyboardOptions liveKeyboardOptions)
+    public AppSettingsStore(IConfiguration configuration, IHostEnvironment environment, KeyboardOptions liveKeyboardOptions)
     {
         _configuration = configuration;
         _liveKeyboardOptions = liveKeyboardOptions;
-        _localSettingsPath = Path.Combine(AppContext.BaseDirectory, "appsettings.Local.json");
+        _localSettingsPath = ResolveLocalSettingsPath(environment);
     }
 
     public Task UpdateKeyboardOptionsAsync(KeyboardOptions options, CancellationToken ct = default)
@@ -89,5 +90,13 @@ public sealed class AppSettingsStore : IAppSettingsStore
         target.LeftKeyLanguage = source.LeftKeyLanguage;
         target.RightKeyLanguage = source.RightKeyLanguage;
         target.DoubleCtrlDelayMs = source.DoubleCtrlDelayMs;
+    }
+
+    private static string ResolveLocalSettingsPath(IHostEnvironment environment)
+    {
+        if (!string.IsNullOrWhiteSpace(environment.ContentRootPath))
+            return Path.Combine(environment.ContentRootPath, "appsettings.Local.json");
+
+        return Path.Combine(AppContext.BaseDirectory, "appsettings.Local.json");
     }
 }
