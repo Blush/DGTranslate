@@ -40,6 +40,12 @@
   <x:String x:Key="Dialog_No">Нет</x:String>
   <x:String x:Key="Dialog_Details">Подробности</x:String>
 
+  <!-- Alerts -->
+  <x:String x:Key="Alert_SettingsReadTitle">Ошибка загрузки настроек</x:String>
+  <x:String x:Key="Alert_SettingsReadMessage">Не удалось загрузить настройки. Используются значения по умолчанию.</x:String>
+  <x:String x:Key="Alert_SettingsWriteTitle">Ошибка сохранения настроек</x:String>
+  <x:String x:Key="Alert_SettingsWriteMessage">Не удалось сохранить настройки.</x:String>
+
   <!-- Language UI -->
   <x:String x:Key="Lang_Auto">авто</x:String>
 </ResourceDictionary>

@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Core;
+using DGTranslate.Resources;
 using Microsoft.Extensions.Configuration;
+
 namespace DGTranslate.Services;
 
 public class JsonLanguageService : ILanguageService
@@ -11,16 +13,18 @@ public class JsonLanguageService : ILanguageService
     private LanguagePair _currentPair;
     private readonly IConfiguration _configuration;
     private readonly IAppSettingsStore _settingsStore;
+    private readonly IUiAlertService _alertService;
 
     private sealed class LanguageSettings
     {
         public List<LanguagePair> Pairs { get; set; } = new();
     }
 
-    public JsonLanguageService(IConfiguration configuration, IAppSettingsStore settingsStore)
+    public JsonLanguageService(IConfiguration configuration, IAppSettingsStore settingsStore, IUiAlertService alertService)
     {
         _configuration = configuration;
         _settingsStore = settingsStore;
+        _alertService = alertService;
         Load();
         if (_pairs.Count == 0)
         {
@@ -75,9 +79,12 @@ public class JsonLanguageService : ILanguageService
             }
 
         }
-        catch
+        catch (Exception ex)
         {
-            // Fail silently or use defaults
+            _alertService.ShowError(
+                AppResources.GetString("Alert_SettingsReadTitle", "Settings Load Error"),
+                AppResources.GetString("Alert_SettingsReadMessage", "Failed to load settings. Defaults will be used."),
+                ex);
         }
     }
 
@@ -88,9 +95,12 @@ public class JsonLanguageService : ILanguageService
             var settings = new LanguageSettings { Pairs = new List<LanguagePair>(_pairs) };
             _settingsStore.UpdateSectionAsync("Languages", settings).GetAwaiter().GetResult();
         }
-        catch
+        catch (Exception ex)
         {
-            // Fail silently
+            _alertService.ShowError(
+                AppResources.GetString("Alert_SettingsWriteTitle", "Settings Save Error"),
+                AppResources.GetString("Alert_SettingsWriteMessage", "Failed to save settings."),
+                ex);
         }
     }
 
