@@ -26,6 +26,11 @@
   <x:String x:Key="HelpWindow_F1Label">F1</x:String>
   <x:String x:Key="HelpWindow_F1Desc">— otvori ovu pomoć</x:String>
   <x:String x:Key="HelpWindow_CloseButton">Zatvori</x:String>
+  <x:String x:Key="HelpWindow_DisabledQuickTranslate">Brzi prevod je onemogućen u podešavanjima.</x:String>
+  <x:String x:Key="HelpWindow_DisabledSwitchLanguage">Prebacivanje rasporeda je onemogućeno u podešavanjima.</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlLabelShift">Shift + Left Ctrl</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlLabelShift">Shift + Right Ctrl</x:String>
+  <x:String x:Key="HelpWindow_SettingsHint">Otvorite podešavanja preko dugmeta sa zupčanikom.</x:String>
 
   <!-- Tray menu -->
   <x:String x:Key="TrayMenu_Expand">Prikaži</x:String>

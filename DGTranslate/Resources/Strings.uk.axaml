@@ -26,6 +26,11 @@
   <x:String x:Key="HelpWindow_F1Label">F1</x:String>
   <x:String x:Key="HelpWindow_F1Desc">— відкрити цю довідку</x:String>
   <x:String x:Key="HelpWindow_CloseButton">Закрити</x:String>
+  <x:String x:Key="HelpWindow_DisabledQuickTranslate">Швидкий переклад вимкнено в налаштуваннях.</x:String>
+  <x:String x:Key="HelpWindow_DisabledSwitchLanguage">Перемикання розкладки вимкнено в налаштуваннях.</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlLabelShift">Shift + Left Ctrl</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlLabelShift">Shift + Right Ctrl</x:String>
+  <x:String x:Key="HelpWindow_SettingsHint">Відкрийте налаштування кнопкою з шестернею.</x:String>
 
   <!-- Tray menu -->
   <x:String x:Key="TrayMenu_Expand">Показати</x:String>

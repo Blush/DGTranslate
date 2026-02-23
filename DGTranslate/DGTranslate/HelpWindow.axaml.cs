@@ -1,5 +1,9 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Core;
+using DGTranslate.Resources;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DGTranslate;
 
@@ -8,6 +12,7 @@ public partial class HelpWindow : Window
     public HelpWindow()
     {
         InitializeComponent();
+        ApplySettings();
         KeyDown += (s, e) =>
         {
             if (e.Key == Avalonia.Input.Key.Escape) Close();
@@ -35,6 +40,32 @@ public partial class HelpWindow : Window
                 });
             }
         };
+    }
+
+    private void ApplySettings()
+    {
+        var options = ((App)Application.Current!).Services.GetRequiredService<KeyboardOptions>();
+
+        if (!options.AllowQuickTranslate)
+        {
+            DoubleCtrlText.Text = AppResources.GetString("HelpWindow_DisabledQuickTranslate", "Quick translate is disabled in settings.");
+        }
+
+        if (!options.AllowSwitchLanguage)
+        {
+            LeftCtrlText.Text = AppResources.GetString("HelpWindow_DisabledSwitchLanguage", "Layout switching is disabled in settings.");
+            RightCtrlText.Text = AppResources.GetString("HelpWindow_DisabledSwitchLanguage", "Layout switching is disabled in settings.");
+        }
+        else
+        {
+            if (options.SwitchLanguageScheme == SwitchLanguageScheme.DualControlShift)
+            {
+                LeftCtrlLabel.Text = AppResources.GetString("HelpWindow_LeftCtrlLabelShift", "Shift + Left Ctrl");
+                RightCtrlLabel.Text = AppResources.GetString("HelpWindow_RightCtrlLabelShift", "Shift + Right Ctrl");
+            }
+        }
+
+        SettingsHintText.Text = AppResources.GetString("HelpWindow_SettingsHint", "Use the gear button to open settings.");
     }
 
     private void OnCloseClick(object? sender, RoutedEventArgs e)
