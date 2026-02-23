@@ -29,6 +29,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAutostartService, WinAutostartService>();
         services.AddSingleton<IAppSettingsStore, AppSettingsStore>();
         services.AddSingleton<IUiAlertService, UiAlertService>();
+        services.AddSingleton<IKeyboardLayoutService, WinKeyboardLayoutService>();
         services.AddSingleton<ConvertLayoutUseCase>(sp => 
         {
             var options = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<KeyboardOptions>>().Value;

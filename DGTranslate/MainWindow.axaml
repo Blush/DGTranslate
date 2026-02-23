@@ -61,7 +61,16 @@
     <Grid RowDefinitions="Auto,*" ColumnDefinitions="*">
         <Grid Margin="12">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Content="{DynamicResource MainWindow_HelpButton}" Click="OnHelpClick" VerticalAlignment="Center" />
+                <Button Content="{DynamicResource MainWindow_HelpButton}" Click="OnHelpClick" VerticalAlignment="Center" Width="28" Height="28" />
+                <Button Click="OnSettingsClick" VerticalAlignment="Center" Width="28" Height="28"
+                        Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        Background="{DynamicResource ButtonBackground}" 
+                        Foreground="{DynamicResource ButtonForeground}">
+                    <Button.Content>
+                        <TextBlock Text="" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    </Button.Content>
+                </Button>
 
                 <ComboBox x:Name="LangPairsCombo" Width="200" VerticalAlignment="Center"
                           ItemsSource="{Binding LanguagePairs}"

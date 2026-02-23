@@ -42,6 +42,12 @@ public partial class MainWindow : Window
         helpWindow.Show(this);
     }
 
+    private void OnSettingsClick(object? sender, RoutedEventArgs e)
+    {
+        var settingsWindow = new SettingsWindow();
+        settingsWindow.ShowDialog(this);
+    }
+
     private void OnFavoriteToggleClick(object? sender, RoutedEventArgs e)
     {
         (DataContext as MainViewModel)?.ToggleFavorite();
