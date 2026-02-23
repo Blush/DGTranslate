@@ -20,7 +20,9 @@ public partial class SettingsWindow : Window
         _vm = new SettingsViewModel(
             services.GetRequiredService<Core.KeyboardOptions>(),
             services.GetRequiredService<IKeyboardLayoutService>(),
-            services.GetRequiredService<IAppSettingsStore>());
+            services.GetRequiredService<IAppSettingsStore>(),
+            services.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>(),
+            services.GetRequiredService<IUiLocalizationService>());
         DataContext = _vm;
 
         Closing += OnClosing;

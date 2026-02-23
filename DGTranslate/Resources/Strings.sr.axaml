@@ -49,6 +49,8 @@
   <x:String x:Key="Alert_TranslationErrorMessage">Nije moguće prevesti tekst.</x:String>
   <x:String x:Key="Alert_KeyboardHookTitle">Greška prečica</x:String>
   <x:String x:Key="Alert_KeyboardHookMessage">Nije moguće registrovati globalne prečice.</x:String>
+  <x:String x:Key="Alert_LocalizationTitle">Greška lokalizacije</x:String>
+  <x:String x:Key="Alert_LocalizationMessage">Nije moguće učitati jezik interfejsa.</x:String>
 
   <!-- Settings -->
   <x:String x:Key="Settings_Title">Podešavanja</x:String>
@@ -67,6 +69,7 @@
   <x:String x:Key="Settings_DiscardCancel">Otkaži</x:String>
   <x:String x:Key="Settings_Scheme_DualCtrl">Dupli Ctrl</x:String>
   <x:String x:Key="Settings_Scheme_DualCtrlShift">Dupli Ctrl + Shift</x:String>
+  <x:String x:Key="Settings_UiLanguage">Jezik interfejsa</x:String>
 
   <!-- Language UI -->
   <x:String x:Key="Lang_Auto">auto</x:String>

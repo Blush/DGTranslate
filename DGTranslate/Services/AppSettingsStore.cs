@@ -77,9 +77,47 @@ public sealed class AppSettingsStore : IAppSettingsStore
         File.WriteAllText(tmp, json, Utf8NoBom);
 
         if (File.Exists(_localSettingsPath))
-            File.Replace(tmp, _localSettingsPath, null);
+            ReplaceWithRetry(tmp, _localSettingsPath);
         else
-            File.Move(tmp, _localSettingsPath);
+            MoveWithRetry(tmp, _localSettingsPath);
+    }
+
+    private static void ReplaceWithRetry(string source, string destination)
+    {
+        const int maxAttempts = 5;
+        for (int attempt = 1; attempt <= maxAttempts; attempt++)
+        {
+            try
+            {
+                File.Replace(source, destination, null);
+                return;
+            }
+            catch (IOException) when (attempt < maxAttempts)
+            {
+                System.Threading.Thread.Sleep(50 * attempt);
+            }
+        }
+
+        File.Replace(source, destination, null);
+    }
+
+    private static void MoveWithRetry(string source, string destination)
+    {
+        const int maxAttempts = 5;
+        for (int attempt = 1; attempt <= maxAttempts; attempt++)
+        {
+            try
+            {
+                File.Move(source, destination);
+                return;
+            }
+            catch (IOException) when (attempt < maxAttempts)
+            {
+                System.Threading.Thread.Sleep(50 * attempt);
+            }
+        }
+
+        File.Move(source, destination);
     }
 
     private void TryReloadConfiguration()

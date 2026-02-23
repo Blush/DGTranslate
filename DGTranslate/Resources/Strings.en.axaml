@@ -49,6 +49,8 @@
   <x:String x:Key="Alert_TranslationErrorMessage">Failed to translate the text.</x:String>
   <x:String x:Key="Alert_KeyboardHookTitle">Hotkey Error</x:String>
   <x:String x:Key="Alert_KeyboardHookMessage">Failed to register global hotkeys.</x:String>
+  <x:String x:Key="Alert_LocalizationTitle">Localization Error</x:String>
+  <x:String x:Key="Alert_LocalizationMessage">Failed to load UI language.</x:String>
 
   <!-- Settings -->
   <x:String x:Key="Settings_Title">Settings</x:String>
@@ -67,6 +69,7 @@
   <x:String x:Key="Settings_DiscardCancel">Cancel</x:String>
   <x:String x:Key="Settings_Scheme_DualCtrl">Double Ctrl</x:String>
   <x:String x:Key="Settings_Scheme_DualCtrlShift">Double Ctrl + Shift</x:String>
+  <x:String x:Key="Settings_UiLanguage">UI language</x:String>
 
   <!-- Language UI -->
   <x:String x:Key="Lang_Auto">auto</x:String>

@@ -13,6 +13,11 @@
 
         <ScrollViewer Padding="0, 0, 10, 0">
             <StackPanel Spacing="12">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{DynamicResource Settings_UiLanguage}" />
+                    <ComboBox ItemsSource="{Binding UiLanguages}" SelectedItem="{Binding SelectedUiLanguage}" />
+                </StackPanel>
+
                 <TextBlock Text="{DynamicResource Settings_KeyboardHeader}" FontWeight="Bold" FontSize="16" />
 
                 <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Background="{DynamicResource SystemControlBackgroundChromeLowBrush}" BorderThickness="1" CornerRadius="6" Padding="12">

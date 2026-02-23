@@ -49,6 +49,8 @@
   <x:String x:Key="Alert_TranslationErrorMessage">Не вдалося перекласти текст.</x:String>
   <x:String x:Key="Alert_KeyboardHookTitle">Помилка хоткеїв</x:String>
   <x:String x:Key="Alert_KeyboardHookMessage">Не вдалося зареєструвати глобальні хоткеї.</x:String>
+  <x:String x:Key="Alert_LocalizationTitle">Помилка локалізації</x:String>
+  <x:String x:Key="Alert_LocalizationMessage">Не вдалося завантажити мову інтерфейсу.</x:String>
 
   <!-- Settings -->
   <x:String x:Key="Settings_Title">Налаштування</x:String>
@@ -67,6 +69,7 @@
   <x:String x:Key="Settings_DiscardCancel">Скасувати</x:String>
   <x:String x:Key="Settings_Scheme_DualCtrl">Подвійний Ctrl</x:String>
   <x:String x:Key="Settings_Scheme_DualCtrlShift">Подвійний Ctrl + Shift</x:String>
+  <x:String x:Key="Settings_UiLanguage">Мова інтерфейсу</x:String>
 
   <!-- Language UI -->
   <x:String x:Key="Lang_Auto">авто</x:String>

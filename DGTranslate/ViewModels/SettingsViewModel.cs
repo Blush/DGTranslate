@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Core;
 using DGTranslate.Resources;
 using DGTranslate.Services;
+using Microsoft.Extensions.Configuration;
 
 namespace DGTranslate.ViewModels;
 
@@ -14,6 +15,8 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
 {
     private readonly KeyboardOptions _original;
     private readonly IAppSettingsStore _settingsStore;
+    private readonly IUiLocalizationService _uiLocalization;
+    private readonly string _originalUiLanguage;
 
     private bool _allowQuickTranslate;
     private bool _allowSwitchLanguage;
@@ -25,19 +28,27 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
     private KeyboardLayoutItem? _selectedLeftLayout;
     private KeyboardLayoutItem? _selectedRightLayout;
     private EnumOption<SwitchLanguageScheme>? _selectedScheme;
+    private string _selectedUiLanguage = "en";
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public SettingsViewModel(
         KeyboardOptions options,
         IKeyboardLayoutService layoutService,
-        IAppSettingsStore settingsStore)
+        IAppSettingsStore settingsStore,
+        IConfiguration configuration,
+        IUiLocalizationService uiLocalization)
     {
         _original = CloneOptions(options);
         _settingsStore = settingsStore;
+        _uiLocalization = uiLocalization;
 
         Layouts = layoutService.GetInstalledLayouts();
         Schemes = BuildSchemes();
+        UiLanguages = BuildUiLanguages();
+
+        _originalUiLanguage = configuration.GetSection("UI")["Language"] ?? "en";
+        _selectedUiLanguage = _originalUiLanguage;
 
         _allowQuickTranslate = options.AllowQuickTranslate;
         _allowSwitchLanguage = options.AllowSwitchLanguage;
@@ -53,6 +64,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
 
     public IReadOnlyList<KeyboardLayoutItem> Layouts { get; }
     public IReadOnlyList<EnumOption<SwitchLanguageScheme>> Schemes { get; }
+    public IReadOnlyList<string> UiLanguages { get; }
 
     public bool AllowQuickTranslate
     {
@@ -102,12 +114,23 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
         set => SetField(ref _doubleCtrlDelayMs, value);
     }
 
-    public bool HasChanges => !OptionsEqual(_original, BuildOptionsSnapshot());
+    public string SelectedUiLanguage
+    {
+        get => _selectedUiLanguage;
+        set => SetField(ref _selectedUiLanguage, value);
+    }
 
-    public Task SaveAsync()
+    public bool HasChanges => !OptionsEqual(_original, BuildOptionsSnapshot())
+                              || !string.Equals(_originalUiLanguage, _selectedUiLanguage, StringComparison.OrdinalIgnoreCase);
+
+    public async Task SaveAsync()
     {
         var updated = BuildOptionsSnapshot();
-        return _settingsStore.UpdateKeyboardOptionsAsync(updated);
+        await _settingsStore.UpdateKeyboardOptionsAsync(updated);
+
+        var uiSettings = new UiSettings { Language = _selectedUiLanguage };
+        await _settingsStore.UpdateSectionAsync("UI", uiSettings);
+        _uiLocalization.ApplyLanguage(_selectedUiLanguage);
     }
 
     public void Reset()
@@ -115,6 +138,7 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
         AllowQuickTranslate = _original.AllowQuickTranslate;
         AllowSwitchLanguage = _original.AllowSwitchLanguage;
         DoubleCtrlDelayMs = _original.DoubleCtrlDelayMs;
+        SelectedUiLanguage = _originalUiLanguage;
 
         SelectedScheme = Schemes.FirstOrDefault(s => s.Value == _original.SwitchLanguageScheme);
         SelectedLeftLayout = Layouts.FirstOrDefault(l => string.Equals(l.Code, _original.LeftKeyLanguage, StringComparison.OrdinalIgnoreCase));
@@ -158,6 +182,9 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
             new(SwitchLanguageScheme.DualControlShift, AppResources.GetString("Settings_Scheme_DualCtrlShift", "Dual Ctrl + Shift"))
         };
 
+    private static IReadOnlyList<string> BuildUiLanguages()
+        => new List<string> { "en", "ru", "sr", "uk" };
+
     private bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
     {
         if (EqualityComparer<T>.Default.Equals(field, value)) return false;
@@ -170,4 +197,9 @@ public sealed class SettingsViewModel : INotifyPropertyChanged
 public sealed record EnumOption<T>(T Value, string Label)
 {
     public override string ToString() => Label;
+}
+
+public sealed class UiSettings
+{
+    public string Language { get; set; } = "en";
 }

@@ -29,6 +29,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAutostartService, WinAutostartService>();
         services.AddSingleton<IAppSettingsStore, AppSettingsStore>();
         services.AddSingleton<IUiAlertService, UiAlertService>();
+        services.AddSingleton<IUiLocalizationService, UiLocalizationService>();
         services.AddSingleton<IKeyboardLayoutService, WinKeyboardLayoutService>();
         services.AddSingleton<ConvertLayoutUseCase>(sp => 
         {

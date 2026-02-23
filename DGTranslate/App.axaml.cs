@@ -64,6 +64,8 @@ public partial class App : Application
 
         _host.Start();
 
+        ApplyUiLanguage();
+
         // 2) Window (start hidden, show via hotkey)
         _window = new MainWindow();
         _window.Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://DGTranslate/Assets/app-icon.png")));
@@ -164,5 +166,12 @@ public partial class App : Application
             _window.Activate();
             _window.WindowState = Avalonia.Controls.WindowState.Normal;
         }
+    }
+
+    private void ApplyUiLanguage()
+    {
+        var config = _host!.Services.GetRequiredService<IConfiguration>();
+        var uiLanguage = config.GetSection("UI")["Language"] ?? "en";
+        _host!.Services.GetRequiredService<IUiLocalizationService>().ApplyLanguage(uiLanguage);
     }
 }
