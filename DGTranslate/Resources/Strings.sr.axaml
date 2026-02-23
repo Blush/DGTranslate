@@ -1,0 +1,73 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Main window -->
+  <x:String x:Key="MainWindow_Title">DGTranslate</x:String>
+  <x:String x:Key="MainWindow_TranslateButton">Prevedi</x:String>
+  <x:String x:Key="MainWindow_LanguageFilterWatermark">Filter</x:String>
+  <x:String x:Key="MainWindow_HelpButton">?</x:String>
+  <x:String x:Key="MainWindow_SwapButton">⇄</x:String>
+  <x:String x:Key="MainWindow_FavoriteButton">★</x:String>
+
+  <!-- Help window -->
+  <x:String x:Key="HelpWindow_Title">Pomoć</x:String>
+  <x:String x:Key="HelpWindow_HotkeysHeader">Prečice:</x:String>
+  <x:String x:Key="HelpWindow_EscLabel">Esc</x:String>
+  <x:String x:Key="HelpWindow_EscDesc">— zatvori pomoć / sakrij prozor</x:String>
+  <x:String x:Key="HelpWindow_DoubleCtrlLabel">Ctrl, Ctrl</x:String>
+  <x:String x:Key="HelpWindow_DoubleCtrlDesc">— prevedi izabrani tekst</x:String>
+  <x:String x:Key="HelpWindow_PauseLabel">Pause/Break</x:String>
+  <x:String x:Key="HelpWindow_PauseDesc">— ispravi raspored poslednje reči</x:String>
+  <x:String x:Key="HelpWindow_ShiftBreakLabel">Shift+Break</x:String>
+  <x:String x:Key="HelpWindow_ShiftBreakDesc">— ispravi raspored izabranog teksta</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlLabel">Left Ctrl</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlDesc">— uključi engleski raspored</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlLabel">Right Ctrl</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlDesc">— uključi ruski raspored</x:String>
+  <x:String x:Key="HelpWindow_F1Label">F1</x:String>
+  <x:String x:Key="HelpWindow_F1Desc">— otvori ovu pomoć</x:String>
+  <x:String x:Key="HelpWindow_CloseButton">Zatvori</x:String>
+
+  <!-- Tray menu -->
+  <x:String x:Key="TrayMenu_Expand">Prikaži</x:String>
+  <x:String x:Key="TrayMenu_Autostart">Autostart</x:String>
+  <x:String x:Key="TrayMenu_AutostartChecked">✓ Autostart</x:String>
+  <x:String x:Key="TrayMenu_Exit">Izađi</x:String>
+
+  <!-- Dialogs -->
+  <x:String x:Key="Dialog_Ok">OK</x:String>
+  <x:String x:Key="Dialog_Cancel">Otkaži</x:String>
+  <x:String x:Key="Dialog_Yes">Da</x:String>
+  <x:String x:Key="Dialog_No">Ne</x:String>
+  <x:String x:Key="Dialog_Details">Detalji</x:String>
+
+  <!-- Alerts -->
+  <x:String x:Key="Alert_SettingsReadTitle">Greška pri učitavanju podešavanja</x:String>
+  <x:String x:Key="Alert_SettingsReadMessage">Nije moguće učitati podešavanja. Koriste se podrazumevane vrednosti.</x:String>
+  <x:String x:Key="Alert_SettingsWriteTitle">Greška pri čuvanju podešavanja</x:String>
+  <x:String x:Key="Alert_SettingsWriteMessage">Nije moguće sačuvati podešavanja.</x:String>
+  <x:String x:Key="Alert_TranslationErrorTitle">Greška pri prevodu</x:String>
+  <x:String x:Key="Alert_TranslationErrorMessage">Nije moguće prevesti tekst.</x:String>
+  <x:String x:Key="Alert_KeyboardHookTitle">Greška prečica</x:String>
+  <x:String x:Key="Alert_KeyboardHookMessage">Nije moguće registrovati globalne prečice.</x:String>
+
+  <!-- Settings -->
+  <x:String x:Key="Settings_Title">Podešavanja</x:String>
+  <x:String x:Key="Settings_KeyboardHeader">Tastatura</x:String>
+  <x:String x:Key="Settings_AllowQuickTranslate">Brzi prevod (Double Ctrl)</x:String>
+  <x:String x:Key="Settings_AllowSwitchLanguage">Prebacivanje rasporeda preko prečica</x:String>
+  <x:String x:Key="Settings_SwitchLanguageScheme">Šema prebacivanja</x:String>
+  <x:String x:Key="Settings_LeftKeyLanguage">Levi raspored</x:String>
+  <x:String x:Key="Settings_RightKeyLanguage">Desni raspored</x:String>
+  <x:String x:Key="Settings_DoubleCtrlDelay">Pauza za dupli Ctrl (ms)</x:String>
+  <x:String x:Key="Settings_Ok">OK</x:String>
+  <x:String x:Key="Settings_Cancel">Otkaži</x:String>
+  <x:String x:Key="Settings_DiscardTitle">Nesačuvane izmene</x:String>
+  <x:String x:Key="Settings_DiscardMessage">Imate nesačuvane izmene. Zatvoriti bez čuvanja?</x:String>
+  <x:String x:Key="Settings_DiscardOk">Zatvori</x:String>
+  <x:String x:Key="Settings_DiscardCancel">Otkaži</x:String>
+  <x:String x:Key="Settings_Scheme_DualCtrl">Dupli Ctrl</x:String>
+  <x:String x:Key="Settings_Scheme_DualCtrlShift">Dupli Ctrl + Shift</x:String>
+
+  <!-- Language UI -->
+  <x:String x:Key="Lang_Auto">auto</x:String>
+</ResourceDictionary>
