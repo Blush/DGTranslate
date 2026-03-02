@@ -18,6 +18,8 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
 
     public override int Priority => 100;
 
+    protected override HotkeyModifiers ExpectedModifiers => HotkeyModifiers.None;
+
     private bool IsClearControl(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
     {
         if (mods != HotkeyModifiers.None) return false;
@@ -42,9 +44,13 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
         return false;
     }
 
+    protected override bool IsExpectedNonModifierKey(uint vkCode) => IsCtrlKey(vkCode);
+
     // Override to set _lastCtrlPress outside CheckReadyToGo
-    public override bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
+    public override bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd, bool isKeyDown)
     {
+        if (!isKeyDown) return false;
+
         if (CheckReadyToGo(mods, kbd))
         {
             _lastCtrlPress = DateTime.MinValue;

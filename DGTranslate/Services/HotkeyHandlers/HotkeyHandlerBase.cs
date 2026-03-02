@@ -6,6 +6,10 @@ namespace DGTranslate.Services.HotkeyHandlers;
 public abstract class HotkeyHandlerBase
 {
     protected Action? action;
+    private bool _armed;
+    private bool _mainKeyDown;
+    private uint _armedKeyCode;
+    private HotkeyModifiers _expectedModifiers;
     
     protected HotkeyHandlerBase(Action? action)
     {
@@ -14,13 +18,89 @@ public abstract class HotkeyHandlerBase
 
     public virtual int Priority => 0;
 
-    protected bool IsGenerated (KBDLLHOOKSTRUCT kbd) =>  (kbd.flags & 0x10) != 0;
+    protected bool IsGenerated(KBDLLHOOKSTRUCT kbd) => (kbd.flags & 0x10) != 0;
+    protected abstract HotkeyModifiers ExpectedModifiers { get; }
     protected abstract bool CheckReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd);
+    protected abstract bool IsExpectedNonModifierKey(uint vkCode);
 
-    public virtual bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
+    protected static bool IsCtrlKey(uint vkCode) =>
+        vkCode == KeyboardConstants.VK_LCONTROL ||
+        vkCode == KeyboardConstants.VK_RCONTROL ||
+        vkCode == KeyboardConstants.VK_CONTROL;
+
+    protected static bool IsShiftKey(uint vkCode) =>
+        vkCode == KeyboardConstants.VK_LSHIFT ||
+        vkCode == KeyboardConstants.VK_RSHIFT ||
+        vkCode == KeyboardConstants.VK_SHIFT;
+
+    protected static bool IsAltKey(uint vkCode) =>
+        vkCode == KeyboardConstants.VK_LMENU ||
+        vkCode == KeyboardConstants.VK_RMENU ||
+        vkCode == KeyboardConstants.VK_MENU;
+
+    protected static bool IsWinKey(uint vkCode) =>
+        vkCode == KeyboardConstants.VK_LWIN ||
+        vkCode == KeyboardConstants.VK_RWIN;
+
+    private bool IsExpectedModifierKey(uint vkCode)
     {
-        if (!CheckReadyToGo(mods, kbd)) return false;
-        action?.Invoke();
+        if (_expectedModifiers.HasFlag(HotkeyModifiers.Ctrl) && IsCtrlKey(vkCode)) return true;
+        if (_expectedModifiers.HasFlag(HotkeyModifiers.Shift) && IsShiftKey(vkCode)) return true;
+        if (_expectedModifiers.HasFlag(HotkeyModifiers.Alt) && IsAltKey(vkCode)) return true;
+        if (_expectedModifiers.HasFlag(HotkeyModifiers.Win) && IsWinKey(vkCode)) return true;
+        return false;
+    }
+
+    private bool IsExpectedKey(uint vkCode) => IsExpectedNonModifierKey(vkCode) || IsExpectedModifierKey(vkCode);
+
+    private bool AreExpectedModifiersDown(HotkeyModifiers mods) => (mods & _expectedModifiers) != 0;
+
+    private void Reset()
+    {
+        _armed = false;
+        _mainKeyDown = false;
+        _armedKeyCode = 0;
+        _expectedModifiers = HotkeyModifiers.None;
+    }
+
+    public virtual bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd, bool isKeyDown)
+    {
+        if (IsGenerated(kbd)) return false;
+
+        if (isKeyDown)
+        {
+            if (_armed)
+            {
+                if (!IsExpectedKey(kbd.vkCode))
+                {
+                    Reset();
+                    return false;
+                }
+                return true;
+            }
+
+            if (!CheckReadyToGo(mods, kbd)) return false;
+
+            _armed = true;
+            _mainKeyDown = true;
+            _armedKeyCode = kbd.vkCode;
+            _expectedModifiers = ExpectedModifiers;
+            return true;
+        }
+
+        if (!_armed) return false;
+        if (!IsExpectedKey(kbd.vkCode)) return false;
+
+        if (kbd.vkCode == _armedKeyCode)
+            _mainKeyDown = false;
+
+        if (!_mainKeyDown && !AreExpectedModifiersDown(mods))
+        {
+            Reset();
+            action?.Invoke();
+            return true;
+        }
+
         return true;
     }
 }

@@ -17,6 +17,8 @@ public static class KeyboardConstants
     public const int WH_KEYBOARD_LL = 13;        // 13
     public const int WM_KEYDOWN = 0x0100;        // 256
     public const int WM_SYSKEYDOWN = 0x0104;     // 260
+    public const int WM_KEYUP = 0x0101;          // 257
+    public const int WM_SYSKEYUP = 0x0105;       // 261
     public const int VK_LCONTROL = 0xA2;         // 162
     public const int VK_RCONTROL = 0xA3;         // 163
     public const int VK_CONTROL = 0x11;          // 17
@@ -26,6 +28,7 @@ public static class KeyboardConstants
     public const int VK_PAUSE = 0x13;            // 19
     public const int VK_LMENU = 0xA4;             // 164 (Alt)
     public const int VK_RMENU = 0xA5;             // 165 (Alt)
+    public const int VK_MENU = 0x12;              // 18 (Alt)
     public const int VK_LWIN = 0x5B;              // 91
     public const int VK_RWIN = 0x5C;              // 92
     
@@ -113,7 +116,12 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable
     {
         InitHandlers();
         
-        if (nCode >= 0 && (wParam == (IntPtr)KeyboardConstants.WM_KEYDOWN || wParam == (IntPtr)KeyboardConstants.WM_SYSKEYDOWN))
+        bool isKeyDown = wParam == (IntPtr)KeyboardConstants.WM_KEYDOWN ||
+                         wParam == (IntPtr)KeyboardConstants.WM_SYSKEYDOWN;
+        bool isKeyUp = wParam == (IntPtr)KeyboardConstants.WM_KEYUP ||
+                       wParam == (IntPtr)KeyboardConstants.WM_SYSKEYUP;
+
+        if (nCode >= 0 && (isKeyDown || isKeyUp))
         {
             var kbd = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
             var mods = GetCurrentModifiers();
@@ -122,7 +130,7 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable
             foreach (var handler in _handlers)
             {
                 // Place more complex handlers above simpler ones so only one runs
-                if (handler.Handle(mods, kbd))
+                if (handler.Handle(mods, kbd, isKeyDown))
                     break;
             }
         }

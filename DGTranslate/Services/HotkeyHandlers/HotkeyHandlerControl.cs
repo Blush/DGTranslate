@@ -7,6 +7,8 @@ public class HotkeyHandlerControl: HotkeyHandlerBase
 {
     public HotkeyHandlerControl(Action? action) : base(action) { }
 
+    protected override HotkeyModifiers ExpectedModifiers => HotkeyModifiers.None;
+
     protected override bool CheckReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
     {
         if (IsGenerated(kbd)) return false;
@@ -15,4 +17,6 @@ public class HotkeyHandlerControl: HotkeyHandlerBase
         bool isRCtrl = vkCode == KeyboardConstants.VK_RCONTROL;
         return isLCtrl || isRCtrl || vkCode == KeyboardConstants.VK_CONTROL;
     }
+
+    protected override bool IsExpectedNonModifierKey(uint vkCode) => IsCtrlKey(vkCode);
 }
