@@ -14,26 +14,23 @@ namespace DGTranslate.Services;
 
 public static class KeyboardConstants
 {
-    public const int WH_KEYBOARD_LL = 13;        // 13
-    public const int WM_KEYDOWN = 0x0100;        // 256
-    public const int WM_SYSKEYDOWN = 0x0104;     // 260
-    public const int WM_KEYUP = 0x0101;          // 257
-    public const int WM_SYSKEYUP = 0x0105;       // 261
-    public const int VK_LCONTROL = 0xA2;         // 162
-    public const int VK_RCONTROL = 0xA3;         // 163
-    public const int VK_CONTROL = 0x11;          // 17
-    public const int VK_LSHIFT = 0xA0;           // 160
-    public const int VK_RSHIFT = 0xA1;           // 161
-    public const int VK_SHIFT = 0x10;            // 16
-    public const int VK_PAUSE = 0x13;            // 19
-    public const int VK_LMENU = 0xA4;             // 164 (Alt)
-    public const int VK_RMENU = 0xA5;             // 165 (Alt)
+    public const int WH_KEYBOARD_LL = 13;        // 13 (Low-Level Keyboard Hook)
+    public const int WM_KEYDOWN = 0x0100;        // 256 (Key Down)
+    public const int WM_SYSKEYDOWN = 0x0104;     // 260 (System Key Down)
+    public const int WM_KEYUP = 0x0101;          // 257 (Key Up)
+    public const int WM_SYSKEYUP = 0x0105;       // 261 (System Key Up)
+    public const int VK_LCONTROL = 0xA2;         // 162 (Left Ctrl)
+    public const int VK_RCONTROL = 0xA3;         // 163 (Right Ctrl)
+    public const int VK_CONTROL = 0x11;          // 17 (Ctrl)
+    public const int VK_LSHIFT = 0xA0;           // 160 (Left Shift)
+    public const int VK_RSHIFT = 0xA1;           // 161 (Right Shift)
+    public const int VK_SHIFT = 0x10;            // 16 (Shift)
+    public const int VK_PAUSE = 0x13;            // 19 (Pause)
+    public const int VK_LMENU = 0xA4;             // 164 (Left Alt)
+    public const int VK_RMENU = 0xA5;             // 165 (Right Alt)
     public const int VK_MENU = 0x12;              // 18 (Alt)
-    public const int VK_LWIN = 0x5B;              // 91
-    public const int VK_RWIN = 0x5C;              // 92
-    
-    public const int WM_INPUTLANGCHANGEREQUEST = 0x0050;
-    public const int KLF_ACTIVATE = 0x00000001;
+    public const int VK_LWIN = 0x5B;              // 91 (Left Win)
+    public const int VK_RWIN = 0x5C;              // 92 (Right Win)
 }
 
 public sealed class WinKeyboardHookService : IHostedService, IDisposable, IHotkeyHandlerReloader
