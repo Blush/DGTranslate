@@ -57,7 +57,7 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
     public override bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd, bool isKeyDown, bool isCharacterKey, IReadOnlySet<uint> pressedKeys)
     {
         if (!isKeyDown) return false;
-        if (HasUnexpectedPressedKeys(pressedKeys))
+        if (HasUnexpectedPressedKeys(pressedKeys, ExpectedModifiers))
         {
             ResetState();
             return false;

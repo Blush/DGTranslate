@@ -43,24 +43,27 @@ public abstract class HotkeyHandlerBase
         vkCode == KeyboardConstants.VK_LWIN ||
         vkCode == KeyboardConstants.VK_RWIN;
 
-    private bool IsExpectedModifierKey(uint vkCode)
+    private static bool IsExpectedModifierKey(uint vkCode, HotkeyModifiers expectedModifiers)
     {
-        if (_expectedModifiers.HasFlag(HotkeyModifiers.Ctrl) && IsCtrlKey(vkCode)) return true;
-        if (_expectedModifiers.HasFlag(HotkeyModifiers.Shift) && IsShiftKey(vkCode)) return true;
-        if (_expectedModifiers.HasFlag(HotkeyModifiers.Alt) && IsAltKey(vkCode)) return true;
-        if (_expectedModifiers.HasFlag(HotkeyModifiers.Win) && IsWinKey(vkCode)) return true;
+        if (expectedModifiers.HasFlag(HotkeyModifiers.Ctrl) && IsCtrlKey(vkCode)) return true;
+        if (expectedModifiers.HasFlag(HotkeyModifiers.Shift) && IsShiftKey(vkCode)) return true;
+        if (expectedModifiers.HasFlag(HotkeyModifiers.Alt) && IsAltKey(vkCode)) return true;
+        if (expectedModifiers.HasFlag(HotkeyModifiers.Win) && IsWinKey(vkCode)) return true;
         return false;
     }
 
-    private bool IsExpectedKey(uint vkCode) => IsExpectedNonModifierKey(vkCode) || IsExpectedModifierKey(vkCode);
+    private bool IsExpectedKey(uint vkCode, HotkeyModifiers expectedModifiers) =>
+        IsExpectedNonModifierKey(vkCode) || IsExpectedModifierKey(vkCode, expectedModifiers);
+
+    private bool IsExpectedKey(uint vkCode) => IsExpectedKey(vkCode, _expectedModifiers);
 
     private bool AreExpectedModifiersDown(HotkeyModifiers mods) => (mods & _expectedModifiers) != 0;
 
-    protected bool HasUnexpectedPressedKeys(IReadOnlySet<uint> pressedKeys)
+    protected bool HasUnexpectedPressedKeys(IReadOnlySet<uint> pressedKeys, HotkeyModifiers expectedModifiers)
     {
         foreach (var key in pressedKeys)
         {
-            if (!IsExpectedKey(key))
+            if (!IsExpectedKey(key, expectedModifiers))
                 return true;
         }
         return false;
@@ -91,12 +94,13 @@ public abstract class HotkeyHandlerBase
             }
 
             if (!CheckReadyToGo(mods, kbd)) return false;
-            if (HasUnexpectedPressedKeys(pressedKeys)) return false;
+            var expectedModifiers = ExpectedModifiers;
+            if (HasUnexpectedPressedKeys(pressedKeys, expectedModifiers)) return false;
 
             _armed = true;
             _mainKeyDown = true;
             _armedKeyCode = kbd.vkCode;
-            _expectedModifiers = ExpectedModifiers;
+            _expectedModifiers = expectedModifiers;
             return true;
         }
 

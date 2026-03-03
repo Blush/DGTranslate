@@ -129,6 +129,19 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable, IHotke
         return mods;
     }
 
+    internal static HotkeyModifiers NormalizeModifiersForEvent(HotkeyModifiers mods, uint vkCode, bool isKeyDown)
+    {
+        if (vkCode == KeyboardConstants.VK_LCONTROL || vkCode == KeyboardConstants.VK_RCONTROL || vkCode == KeyboardConstants.VK_CONTROL)
+            return mods & ~HotkeyModifiers.Ctrl;
+        if (vkCode == KeyboardConstants.VK_LSHIFT || vkCode == KeyboardConstants.VK_RSHIFT || vkCode == KeyboardConstants.VK_SHIFT)
+            return mods & ~HotkeyModifiers.Shift;
+        if (vkCode == KeyboardConstants.VK_LMENU || vkCode == KeyboardConstants.VK_RMENU || vkCode == KeyboardConstants.VK_MENU)
+            return mods & ~HotkeyModifiers.Alt;
+        if (vkCode == KeyboardConstants.VK_LWIN || vkCode == KeyboardConstants.VK_RWIN)
+            return mods & ~HotkeyModifiers.Win;
+        return mods;
+    }
+
     private static bool IsCharacterKey(uint vkCode)
     {
         return (vkCode >= 0x30 && vkCode <= 0x39) ||   // 0-9
@@ -156,7 +169,7 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable, IHotke
         if (nCode >= 0 && (isKeyDown || isKeyUp))
         {
             var kbd = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
-            var mods = GetCurrentModifiers();
+            var mods = NormalizeModifiersForEvent(GetCurrentModifiers(), kbd.vkCode, isKeyDown);
             var isCharacterKey = IsCharacterKey(kbd.vkCode);
 
             if (isKeyDown)
