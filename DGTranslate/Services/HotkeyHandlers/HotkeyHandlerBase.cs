@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Core.Input;
 
 namespace DGTranslate.Services.HotkeyHandlers;
@@ -55,6 +56,16 @@ public abstract class HotkeyHandlerBase
 
     private bool AreExpectedModifiersDown(HotkeyModifiers mods) => (mods & _expectedModifiers) != 0;
 
+    protected bool HasUnexpectedPressedKeys(IReadOnlySet<uint> pressedKeys)
+    {
+        foreach (var key in pressedKeys)
+        {
+            if (!IsExpectedKey(key))
+                return true;
+        }
+        return false;
+    }
+
     private void Reset()
     {
         _armed = false;
@@ -63,7 +74,7 @@ public abstract class HotkeyHandlerBase
         _expectedModifiers = HotkeyModifiers.None;
     }
 
-    public virtual bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd, bool isKeyDown)
+    public virtual bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd, bool isKeyDown, IReadOnlySet<uint> pressedKeys)
     {
         if (IsGenerated(kbd)) return false;
 
@@ -80,6 +91,7 @@ public abstract class HotkeyHandlerBase
             }
 
             if (!CheckReadyToGo(mods, kbd)) return false;
+            if (HasUnexpectedPressedKeys(pressedKeys)) return false;
 
             _armed = true;
             _mainKeyDown = true;

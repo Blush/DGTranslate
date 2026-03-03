@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Core;
 using Core.Input;
 using Microsoft.Extensions.Options;
@@ -46,15 +47,31 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
 
     protected override bool IsExpectedNonModifierKey(uint vkCode) => IsCtrlKey(vkCode);
 
+    private void ResetState()
+    {
+        _lastCtrlPress = DateTime.MinValue;
+        _lastKeyCodePressed = 0;
+    }
+
     // Override to set _lastCtrlPress outside CheckReadyToGo
-    public override bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd, bool isKeyDown)
+    public override bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd, bool isKeyDown, IReadOnlySet<uint> pressedKeys)
     {
         if (!isKeyDown) return false;
+        if (HasUnexpectedPressedKeys(pressedKeys))
+        {
+            ResetState();
+            return false;
+        }
+
+        if (!IsClearControl(mods, kbd) && _lastCtrlPress != DateTime.MinValue)
+        {
+            ResetState();
+            return false;
+        }
 
         if (CheckReadyToGo(mods, kbd))
         {
-            _lastCtrlPress = DateTime.MinValue;
-            _lastKeyCodePressed = 0;
+            ResetState();
             action?.Invoke();
             return true;
         }

@@ -42,6 +42,7 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable
     private bool _handlersInitialized;
     private readonly LowLevelKeyboardProc _proc;
     private IntPtr _hookId = IntPtr.Zero;
+    private readonly HashSet<uint> _pressedKeys = new();
     private readonly IHotkeyHandlerFactory _handlerFactory;
     private readonly IEnumerable<IHotkeyProvider> _providers;
     private readonly IUiAlertService _alertService;
@@ -125,12 +126,17 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable
         {
             var kbd = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
             var mods = GetCurrentModifiers();
+
+            if (isKeyDown)
+                _pressedKeys.Add(kbd.vkCode);
+            else
+                _pressedKeys.Remove(kbd.vkCode);
             
             // handle
             foreach (var handler in _handlers)
             {
                 // Place more complex handlers above simpler ones so only one runs
-                if (handler.Handle(mods, kbd, isKeyDown))
+                if (handler.Handle(mods, kbd, isKeyDown, _pressedKeys))
                     break;
             }
         }
