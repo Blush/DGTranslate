@@ -18,11 +18,17 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private readonly string _localSettingsPath;
     private readonly IConfiguration? _configuration;
     private readonly KeyboardOptions _liveKeyboardOptions;
+    private readonly IHotkeyHandlerReloader _hotkeyHandlerReloader;
 
-    public AppSettingsStore(IConfiguration configuration, IHostEnvironment environment, KeyboardOptions liveKeyboardOptions)
+    public AppSettingsStore(
+        IConfiguration configuration,
+        IHostEnvironment environment,
+        KeyboardOptions liveKeyboardOptions,
+        IHotkeyHandlerReloader hotkeyHandlerReloader)
     {
         _configuration = configuration;
         _liveKeyboardOptions = liveKeyboardOptions;
+        _hotkeyHandlerReloader = hotkeyHandlerReloader;
         _localSettingsPath = ResolveLocalSettingsPath(environment);
     }
 
@@ -47,6 +53,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
             if (sectionName.Equals("Keyboard", StringComparison.OrdinalIgnoreCase) && value is KeyboardOptions options)
             {
                 CopyKeyboardOptions(_liveKeyboardOptions, options);
+                _hotkeyHandlerReloader.ReloadHandlers();
             }
         }
         catch (Exception ex)

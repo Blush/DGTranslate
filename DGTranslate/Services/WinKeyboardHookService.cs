@@ -36,9 +36,9 @@ public static class KeyboardConstants
     public const int KLF_ACTIVATE = 0x00000001;
 }
 
-public sealed class WinKeyboardHookService : IHostedService, IDisposable
+public sealed class WinKeyboardHookService : IHostedService, IDisposable, IHotkeyHandlerReloader
 {
-    private readonly List<HotkeyHandlerBase> _handlers = new();
+    private List<HotkeyHandlerBase> _handlers = new();
     private bool _handlersInitialized;
     private readonly LowLevelKeyboardProc _proc;
     private IntPtr _hookId = IntPtr.Zero;
@@ -65,6 +65,22 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable
 
         foreach (var provider in _providers)
             AddRegistrations(provider.GetHotkeys());
+    }
+
+    public void ReloadHandlers()
+    {
+        var handlers = new List<HotkeyHandlerBase>();
+        foreach (var provider in _providers)
+        {
+            foreach (var registration in provider.GetHotkeys())
+            {
+                var handler = _handlerFactory.Create(registration.Trigger, registration.Callback);
+                if (handler != null)
+                    handlers.Add(handler);
+            }
+        }
+        handlers.Sort((a, b) => b.Priority.CompareTo(a.Priority));
+        _handlers = handlers;
     }
 
 
