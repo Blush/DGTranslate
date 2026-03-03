@@ -54,7 +54,7 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
     }
 
     // Override to set _lastCtrlPress outside CheckReadyToGo
-    public override bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd, bool isKeyDown, IReadOnlySet<uint> pressedKeys)
+    public override bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd, bool isKeyDown, bool isCharacterKey, IReadOnlySet<uint> pressedKeys)
     {
         if (!isKeyDown) return false;
         if (HasUnexpectedPressedKeys(pressedKeys))

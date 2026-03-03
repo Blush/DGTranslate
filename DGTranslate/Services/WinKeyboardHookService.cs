@@ -113,6 +113,21 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable
         return mods;
     }
 
+    private static bool IsCharacterKey(uint vkCode)
+    {
+        return (vkCode >= 0x30 && vkCode <= 0x39) ||   // 0-9
+               (vkCode >= 0x41 && vkCode <= 0x5A) ||   // A-Z
+               (vkCode >= 0x60 && vkCode <= 0x69) ||   // Numpad 0-9
+               vkCode == 0x6A ||                       // Numpad *
+               vkCode == 0x6B ||                       // Numpad +
+               vkCode == 0x6D ||                       // Numpad -
+               vkCode == 0x6E ||                       // Numpad .
+               vkCode == 0x6F ||                       // Numpad /
+               (vkCode >= 0xBA && vkCode <= 0xC0) ||   // OEM 1-7
+               (vkCode >= 0xDB && vkCode <= 0xDF) ||   // OEM 4-8
+               vkCode == 0x20;                         // Space
+    }
+
     private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
     {
         InitHandlers();
@@ -126,17 +141,23 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable
         {
             var kbd = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
             var mods = GetCurrentModifiers();
+            var isCharacterKey = IsCharacterKey(kbd.vkCode);
 
             if (isKeyDown)
-                _pressedKeys.Add(kbd.vkCode);
+            {
+                if (!isCharacterKey)
+                    _pressedKeys.Add(kbd.vkCode);
+            }
             else
+            {
                 _pressedKeys.Remove(kbd.vkCode);
+            }
             
             // handle
             foreach (var handler in _handlers)
             {
                 // Place more complex handlers above simpler ones so only one runs
-                if (handler.Handle(mods, kbd, isKeyDown, _pressedKeys))
+                if (handler.Handle(mods, kbd, isKeyDown, isCharacterKey, _pressedKeys))
                     break;
             }
         }

@@ -74,7 +74,7 @@ public abstract class HotkeyHandlerBase
         _expectedModifiers = HotkeyModifiers.None;
     }
 
-    public virtual bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd, bool isKeyDown, IReadOnlySet<uint> pressedKeys)
+    public virtual bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd, bool isKeyDown, bool isCharacterKey, IReadOnlySet<uint> pressedKeys)
     {
         if (IsGenerated(kbd)) return false;
 
