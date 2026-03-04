@@ -33,6 +33,7 @@ DGTranslate создавался как легковесный инструме�
 - **Shift + Break (Pause)** — конвертация раскладки выделенного фрагмента текста.
 
 ### Переключение раскладки клавиатуры
+(В настройках доступен выбор схемы управяющих комбинаций)
 - **Left Ctrl** — English (US)
 - **Right Ctrl** — Russian (RU)
 
@@ -119,6 +120,6 @@ DGTranslate создавался как легковесный инструме�
 
 ---
 
-## Лицензия
+## License
 
-Не определена.
+This project is licensed under the MIT License — see the LICENSE file for details.
