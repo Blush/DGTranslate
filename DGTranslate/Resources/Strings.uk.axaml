@@ -1,4 +1,4 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Main window -->
   <x:String x:Key="MainWindow_Title">DGTranslate</x:String>
@@ -78,4 +78,42 @@
 
   <!-- Language UI -->
   <x:String x:Key="Lang_Auto">авто</x:String>
+  <x:String x:Key="Lang_AR">Арабська</x:String>
+  <x:String x:Key="Lang_BG">Болгарська</x:String>
+  <x:String x:Key="Lang_CS">Чеська</x:String>
+  <x:String x:Key="Lang_DA">Данська</x:String>
+  <x:String x:Key="Lang_DE">Німецька</x:String>
+  <x:String x:Key="Lang_EL">Грецька</x:String>
+  <x:String x:Key="Lang_EN-GB">Англійська (британська)</x:String>
+  <x:String x:Key="Lang_EN-US">Англійська (американська)</x:String>
+  <x:String x:Key="Lang_ES">Іспанська</x:String>
+  <x:String x:Key="Lang_ES-419">Іспанська (Латинська Америка)</x:String>
+  <x:String x:Key="Lang_ET">Естонська</x:String>
+  <x:String x:Key="Lang_FI">Фінська</x:String>
+  <x:String x:Key="Lang_FR">Французька</x:String>
+  <x:String x:Key="Lang_HE">Іврит</x:String>
+  <x:String x:Key="Lang_HU">Угорська</x:String>
+  <x:String x:Key="Lang_ID">Індонезійська</x:String>
+  <x:String x:Key="Lang_IT">Італійська</x:String>
+  <x:String x:Key="Lang_JA">Японська</x:String>
+  <x:String x:Key="Lang_KO">Корейська</x:String>
+  <x:String x:Key="Lang_LT">Литовська</x:String>
+  <x:String x:Key="Lang_LV">Латвійська</x:String>
+  <x:String x:Key="Lang_NB">Норвезька (букмол)</x:String>
+  <x:String x:Key="Lang_NL">Нідерландська</x:String>
+  <x:String x:Key="Lang_PL">Польська</x:String>
+  <x:String x:Key="Lang_PT-BR">Португальська (Бразилія)</x:String>
+  <x:String x:Key="Lang_PT-PT">Португальська (Португалія)</x:String>
+  <x:String x:Key="Lang_RO">Румунська</x:String>
+  <x:String x:Key="Lang_RU">Російська</x:String>
+  <x:String x:Key="Lang_SK">Словацька</x:String>
+  <x:String x:Key="Lang_SL">Словенська</x:String>
+  <x:String x:Key="Lang_SV">Шведська</x:String>
+  <x:String x:Key="Lang_TH">Тайська</x:String>
+  <x:String x:Key="Lang_TR">Турецька</x:String>
+  <x:String x:Key="Lang_UK">Українська</x:String>
+  <x:String x:Key="Lang_VI">В'єтнамська</x:String>
+  <x:String x:Key="Lang_ZH-HANS">Китайська (спрощена)</x:String>
+  <x:String x:Key="Lang_ZH-HANT">Китайська (традиційна)</x:String>
+  <x:String x:Key="Lang_SR">Сербська</x:String>
 </ResourceDictionary>

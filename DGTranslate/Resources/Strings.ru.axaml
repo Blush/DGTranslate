@@ -1,4 +1,4 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui"
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Main window -->
   <x:String x:Key="MainWindow_Title">DGTranslate</x:String>
@@ -78,4 +78,42 @@
 
   <!-- Language UI -->
   <x:String x:Key="Lang_Auto">авто</x:String>
+  <x:String x:Key="Lang_AR">Арабский</x:String>
+  <x:String x:Key="Lang_BG">Болгарский</x:String>
+  <x:String x:Key="Lang_CS">Чешский</x:String>
+  <x:String x:Key="Lang_DA">Датский</x:String>
+  <x:String x:Key="Lang_DE">Немецкий</x:String>
+  <x:String x:Key="Lang_EL">Греческий</x:String>
+  <x:String x:Key="Lang_EN-GB">Английский (британский)</x:String>
+  <x:String x:Key="Lang_EN-US">Английский (американский)</x:String>
+  <x:String x:Key="Lang_ES">Испанский</x:String>
+  <x:String x:Key="Lang_ES-419">Испанский (Латинская Америка)</x:String>
+  <x:String x:Key="Lang_ET">Эстонский</x:String>
+  <x:String x:Key="Lang_FI">Финский</x:String>
+  <x:String x:Key="Lang_FR">Французский</x:String>
+  <x:String x:Key="Lang_HE">Иврит</x:String>
+  <x:String x:Key="Lang_HU">Венгерский</x:String>
+  <x:String x:Key="Lang_ID">Индонезийский</x:String>
+  <x:String x:Key="Lang_IT">Итальянский</x:String>
+  <x:String x:Key="Lang_JA">Японский</x:String>
+  <x:String x:Key="Lang_KO">Корейский</x:String>
+  <x:String x:Key="Lang_LT">Литовский</x:String>
+  <x:String x:Key="Lang_LV">Латышский</x:String>
+  <x:String x:Key="Lang_NB">Норвежский (букмол)</x:String>
+  <x:String x:Key="Lang_NL">Нидерландский</x:String>
+  <x:String x:Key="Lang_PL">Польский</x:String>
+  <x:String x:Key="Lang_PT-BR">Португальский (Бразилия)</x:String>
+  <x:String x:Key="Lang_PT-PT">Португальский (Португалия)</x:String>
+  <x:String x:Key="Lang_RO">Румынский</x:String>
+  <x:String x:Key="Lang_RU">Русский</x:String>
+  <x:String x:Key="Lang_SK">Словацкий</x:String>
+  <x:String x:Key="Lang_SL">Словенский</x:String>
+  <x:String x:Key="Lang_SV">Шведский</x:String>
+  <x:String x:Key="Lang_TH">Тайский</x:String>
+  <x:String x:Key="Lang_TR">Турецкий</x:String>
+  <x:String x:Key="Lang_UK">Украинский</x:String>
+  <x:String x:Key="Lang_VI">Вьетнамский</x:String>
+  <x:String x:Key="Lang_ZH-HANS">Китайский (упрощённый)</x:String>
+  <x:String x:Key="Lang_ZH-HANT">Китайский (традиционный)</x:String>
+  <x:String x:Key="Lang_SR">Сербский</x:String>
 </ResourceDictionary>

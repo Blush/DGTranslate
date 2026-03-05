@@ -14,6 +14,8 @@ public sealed class UiLocalizationService : IUiLocalizationService
     private readonly IUiAlertService _alertService;
     private ResourceDictionary? _currentDictionary;
 
+    public event Action<string> LanguageChanged = delegate { };
+
     public UiLocalizationService(IUiAlertService alertService)
     {
         _alertService = alertService;
@@ -45,6 +47,7 @@ public sealed class UiLocalizationService : IUiLocalizationService
             var loaded = (ResourceDictionary)AvaloniaXamlLoader.Load(targetUri);
             merged.Add(loaded);
             _currentDictionary = loaded;
+            LanguageChanged(lang);
         }
         catch (Exception ex)
         {

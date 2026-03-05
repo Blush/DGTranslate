@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -17,6 +17,7 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly ITranslator _translator;
     private readonly ILanguageService _languageService;
     private readonly IUiAlertService _alertService;
+    private readonly IUiLocalizationService _uiLocalization;
 
     private string _originalText = string.Empty;
     private string _translatedText = string.Empty;
@@ -38,11 +39,17 @@ public class MainViewModel : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public MainViewModel(ITranslator translator, ILanguageService languageService, IUiAlertService alertService)
+    public MainViewModel(
+        ITranslator translator,
+        ILanguageService languageService,
+        IUiAlertService alertService,
+        IUiLocalizationService uiLocalization)
     {
         _translator = translator;
         _languageService = languageService;
         _alertService = alertService;
+        _uiLocalization = uiLocalization;
+        _uiLocalization.LanguageChanged += OnUiLanguageChanged;
         Init();
     }
 
@@ -183,7 +190,7 @@ public class MainViewModel : INotifyPropertyChanged
         var targetCode = SelectedLangTo?.Code;
 
         var allLanguages = SupportedLanguages.Languages
-            .Select(kv => new LanguageItem(kv.Key, kv.Value))
+            .Select(kv => new LanguageItem(kv.Key, AppResources.GetString(kv.Value, kv.Key)))
             .OrderBy(l => l.Name)
             .ToList();
 
@@ -212,6 +219,12 @@ public class MainViewModel : INotifyPropertyChanged
         }
 
         _isUpdating = oldUpdating;
+    }
+
+    private void OnUiLanguageChanged(string _)
+    {
+        UpdateLanguageLists();
+        UpdateLangPairsList(SelectedLangPair?.Pair);
     }
 
     private void UpdateLangPairsList(LanguagePair? currentPair)
@@ -513,3 +526,4 @@ public class MainViewModel : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }
+
