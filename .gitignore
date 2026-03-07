@@ -8,6 +8,8 @@ riderModule.iml
 *.user
 *.lock
 .output.txt
+artifacts/
+releases/
 
 # Configuration
 appsettings.Local.json
