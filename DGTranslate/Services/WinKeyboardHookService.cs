@@ -36,11 +36,12 @@ public static class KeyboardConstants
 
 public sealed class WinKeyboardHookService : IHostedService, IDisposable, IHotkeyHandlerReloader
 {
+    private static readonly TimeSpan PressedKeyTtl = TimeSpan.FromSeconds(2);
     private List<HotkeyHandlerBase> _handlers = new();
     private bool _handlersInitialized;
     private readonly LowLevelKeyboardProc _proc;
     private IntPtr _hookId = IntPtr.Zero;
-    private readonly HashSet<uint> _pressedKeys = new();
+    private readonly Dictionary<uint, DateTime> _pressedKeys = new();
     private readonly IHotkeyHandlerFactory _handlerFactory;
     private readonly IEnumerable<IHotkeyProvider> _providers;
     private readonly IUiAlertService _alertService;
@@ -158,6 +159,28 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable, IHotke
                vkCode == 0x20;                         // Space
     }
 
+    private void PurgeExpiredPressedKeys(DateTime now)
+    {
+        if (_pressedKeys.Count == 0) return;
+        var expired = new List<uint>();
+        foreach (var item in _pressedKeys)
+        {
+            if (item.Value <= now)
+            {
+                _logger.LogDebug("Purging expired pressed key {VkCode}", item.Key);
+                expired.Add(item.Key);
+            }
+        }
+        foreach (var key in expired)
+            _pressedKeys.Remove(key);
+    }
+
+    private IReadOnlySet<uint> GetActivePressedKeys(DateTime now)
+    {
+        PurgeExpiredPressedKeys(now);
+        return _pressedKeys.Count == 0 ? new HashSet<uint>() : new HashSet<uint>(_pressedKeys.Keys);
+    }
+
     private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
     {
         InitHandlers();
@@ -172,24 +195,27 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable, IHotke
             var kbd = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
             var mods = NormalizeModifiersForEvent(GetCurrentModifiers(), kbd.vkCode, isKeyDown);
             var isCharacterKey = IsCharacterKey(kbd.vkCode);
+            var now = DateTime.UtcNow;
 
             if (isKeyDown)
             {
                 if (!isCharacterKey)
-                    _pressedKeys.Add(kbd.vkCode);
+                    _pressedKeys[kbd.vkCode] = now.Add(PressedKeyTtl);
             }
             else
             {
                 _pressedKeys.Remove(kbd.vkCode);
             }
-            
+
+            var pressedKeysSnapshot = GetActivePressedKeys(now);
+
             // handle
             foreach (var handler in _handlers)
             {
                 // Place more complex handlers above simpler ones so only one runs
                 try
                 {
-                    if (handler.Handle(mods, kbd, isKeyDown, isCharacterKey, _pressedKeys))
+                    if (handler.Handle(mods, kbd, isKeyDown, isCharacterKey, pressedKeysSnapshot))
                     {
                         _logger.LogDebug("Hotkey handler handled by {HandlerType}", handler.GetType().Name);
                         break;
