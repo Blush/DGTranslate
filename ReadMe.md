@@ -1,79 +1,79 @@
-﻿# DGTranslate
+# DGTranslate
 
-DGTranslate — настольная утилита для Windows, предназначенная для быстрого перевода текста и конвертации раскладки ввода с помощью глобальных горячих клавиш.  
-Проект ориентирован на пользователей, которым необходимы функции, схожие с QTranslate и Punto Switcher.
+DGTranslate is a Windows desktop utility for fast text translation and keyboard layout conversion via global hotkeys.  
+The project targets users who need functionality similar to QTranslate and Punto Switcher.
 
-**Автор:** Dmitrii Gavrilov  
-**Год:** 2026  
-**Место разработки:** Novi Sad, Serbia
-
----
-
-## Назначение проекта
-
-DGTranslate создавался как легковесный инструмент для повседневной работы с текстом:
-- быстрый перевод выделенных фрагментов текста по двойному нажатию Ctrl;
-- конвертация раскладки последнего введённого слова или выделенного текста;
-- быстрое переключение активной раскладки клавиатуры;
-
-Отличие от Punto Switcher заключается в отсутствии постоянного прослушивания и фиксации в памяти потока ввода.
-
-Особенности работы: 
-- Используется глобальное отслеживание нажатых клавиш.
-- Программа не ведёт лога нажатий символов и не сохраняет историю ввода в памяти, или как либо ещё.
-- По умолчанию, программа ведёт логирование ошибок по пути "%LOCALAPPDATA%\DGTranslate\logs", а так-же, при Debug сборке, фактов обработки нажатий и очистки коллекции зажатых клавиш по времени жизни (символы в данную коллекцию не попадают). 
-- Обработка комбинаций клавиш учитывает как нажатие, так и отпускание, как и отсутствие нажатий других клавиш непосредственно перед началом комбинации или в её процессе. Это минимизирует ложные срабатывания.
-- Срабатывание комбинации клавиш не препятствует дальнейшей обработке события прочими программами глобально отслеживающими комбинации клавиш.
+**Author:** Dmitrii Gavrilov  
+**Year:** 2026  
+**Location:** Novi Sad, Serbia
 
 ---
 
-## Основные возможности
+## Project Purpose
 
-### Перевод текста
-- **Double Ctrl** — перевод выделенного фрагмента текста.
+DGTranslate was built as a lightweight tool for everyday text work:
+- fast translation of selected text via Double Ctrl;
+- layout conversion of the last typed word or selected text;
+- quick switching of the active keyboard layout;
 
-### Конвертация раскладки
-- **Break (Pause)** — конвертация раскладки последнего введённого слова.
-- **Shift + Break (Pause)** — конвертация раскладки выделенного фрагмента текста.
+Compared to Punto Switcher, it does not continuously listen to or store the input stream in memory.
 
-### Переключение раскладки клавиатуры
-(В настройках доступен выбор схемы управяющих комбинаций)
-- **Left Ctrl** — English (US)
-- **Right Ctrl** — Russian (RU)
-
----
-
-## Настройки
-
-Окно настроек вызывается кнопкой с иконкой шестерёнки в главном окне.
-
-В настройках доступны:
-- включение/отключение быстрого перевода (Double Ctrl);
-- задержка двойного Ctrl;
-- включение/отключение переключения раскладки по хоткеям;
-- схема переключения;
-- выбор левой/правой раскладки из списка установленных в системе;
-- язык интерфейса (en, ru, sr, uk).
+Operational details:
+- Uses global keyboard event tracking.
+- The app does not log typed characters and does not store input history in memory or elsewhere.
+- By default, the app logs errors to "%LOCALAPPDATA%\DGTranslate\logs", and in Debug builds also logs key processing events and cleanup of the pressed-keys collection by TTL (characters are not recorded in this collection).
+- Hotkey recognition accounts for both key press and key release, and for the absence of other key presses immediately before or during the combination. This minimizes false positives.
+- Triggering a hotkey does not prevent other globally tracking applications from handling the same key event.
 
 ---
 
-## Автозапуск
+## Key Features
 
-Приложение может быть свернуто в системный трей.  
-Автозапуск включается через контекстное меню иконки в трее.
+### Text Translation
+- **Double Ctrl** � translate selected text.
+
+### Layout Conversion
+- **Break (Pause)** � convert the layout of the last typed word.
+- **Shift + Break (Pause)** � convert the layout of selected text.
+
+### Keyboard Layout Switching
+(The hotkey scheme can be selected in Settings.)
+- **Left Ctrl** � English (US)
+- **Right Ctrl** � Russian (RU)
 
 ---
 
-## Конфигурация
+## Settings
 
-### Файлы
+Open Settings via the gear icon in the main window.
+
+Available options:
+- enable/disable quick translate (Double Ctrl);
+- Double Ctrl delay;
+- enable/disable layout switching via hotkeys;
+- switching scheme;
+- select left/right layouts from the list installed in the system;
+- UI language (en, ru, sr, uk).
+
+---
+
+## Auto-Start
+
+The app can be minimized to the system tray.  
+Auto-start is enabled via the tray icon context menu.
+
+---
+
+## Configuration
+
+### Files
 - `appsettings.json`
 - `appsettings.Local.json`
 
-### Ключи API
+### API Key
 
-Для перевода используется внешний API. Ключ следует задавать в `appsettings.Local.json`,
-чтобы не хранить его в репозитории.
+Translation uses an external API. Set the key in `appsettings.Local.json`
+so it is not stored in the repository.
 
 ```json
 {
@@ -85,7 +85,7 @@ DGTranslate создавался как легковесный инструме�
 
 ### DoubleCtrlDelayMs
 
-Задержка (в миллисекундах) между двумя нажатиями Ctrl, при которой распознаётся Double Ctrl.
+Delay (in milliseconds) between two Ctrl presses that is recognized as Double Ctrl.
 
 ```json
 {
@@ -95,12 +95,12 @@ DGTranslate создавался как легковесный инструме�
 }
 ```
 
-### HKL-коды раскладок
+### HKL Layout Codes
 
-- `00000419` — Russian
-- `00000409` — English (US)
-- `0000081A` — Serbian Latin
-- `00000C1A` — Serbian Cyrillic
+- `00000419` � Russian
+- `00000409` � English (US)
+- `0000081A` � Serbian Latin
+- `00000C1A` � Serbian Cyrillic
 
 ### UI Language
 
@@ -112,8 +112,8 @@ DGTranslate создавался как легковесный инструме�
 }
 ```
 
-Доступные значения: `en`, `ru`, `sr`, `uk`.  
-По умолчанию используется `en`.
+Available values: `en`, `ru`, `sr`, `uk`.  
+Default is `en`.
 
 ---
 
@@ -125,8 +125,8 @@ DGTranslate создавался как легковесный инструме�
 }
 ```
 
-- `true` — быстрый вызов перевода включен 
-- `false` — отключено
+- `true` � quick translate is enabled
+- `false` � disabled
 
 ---
 
@@ -138,45 +138,45 @@ DGTranslate создавался как легковесный инструме�
 }
 ```
 
-- `true` — переключение по Ctrl включено
-- `false` — отключено
+- `true` � Ctrl-based switching is enabled
+- `false` � disabled
 
 ---
 
-## Статус проекта
+## Project Status
 
-Бета-версия. Интерфейсы и настройки могут изменяться.
+Beta. UI and settings may change.
 
 ---
 
 ## Requirements
 
 - Windows 10/11
-- .NET SDK 9.0 (для сборки из исходников)
+- .NET SDK 9.0 (for building from source)
 
 ---
 
-## Roadmap / Known issues
+## Roadmap / Known Issues
 
-- Нужны более стабильные метрики/логирование для диагностики редких проблем с глобальными хоткеями.
-- Возможны редкие периоды неработоспособности шорткатов, до 2с, связанные с потерей событий отпускания клавиш.
-- Продолжительное удерживание Ctrl при выделенном тексте вызывает ошибочное срабатывание перевода текста.
-- Пока поддерживается только Windows (завязка на Win API для хука и переключения раскладки). Доработка для Linux в планах.
+- More stable metrics/logging are needed to diagnose rare global hotkey issues.
+- Rare periods (up to 2s) where shortcuts do not work may occur due to missed key-release events.
+- Holding Ctrl for a long time with selected text can trigger an unintended translation.
+- Only Windows is supported for now (WinAPI hook and layout switching). Linux support is planned.
 
 ---
 
 ## License
 
-This project is licensed under the MIT License — see the LICENSE file for details.
+This project is licensed under the MIT License � see the LICENSE file for details.
 
 ---
 
 ## Changelog
 
 ### 0.10.0
-- Переработан механизм обработки комбинаций клавиш: срабатывание по отпусканию, сброс после посторонних клавиш.
-- Перезагрузка хэндлеров при смене настроек (без перезапуска приложения).
-- Уточнена логика приватности: символы ввода не сохраняются.
-- Добавлены тесты по обработке комбинаций и нормализации модификаторов.
-- Дополнены комментарии по константам клавиатурного хука.
-- Добавлена информация о лицензии (MIT).
+- Reworked hotkey processing: trigger on key release, reset after unrelated keys.
+- Reload handlers when settings change (without restarting the app).
+- Clarified privacy logic: typed characters are not stored.
+- Added tests for hotkey processing and modifier normalization.
+- Expanded comments for keyboard hook constants.
+- Added license info (MIT).
