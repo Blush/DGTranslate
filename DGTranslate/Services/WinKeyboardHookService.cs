@@ -7,6 +7,7 @@ using Core.Input;
 using DGTranslate.Services.HotkeyHandlers;
 using DGTranslate.Resources;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -43,15 +44,18 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable, IHotke
     private readonly IHotkeyHandlerFactory _handlerFactory;
     private readonly IEnumerable<IHotkeyProvider> _providers;
     private readonly IUiAlertService _alertService;
+    private readonly ILogger<WinKeyboardHookService> _logger;
 
     public WinKeyboardHookService(
         IHotkeyHandlerFactory handlerFactory,
         IEnumerable<IHotkeyProvider> providers,
-        IUiAlertService alertService)
+        IUiAlertService alertService,
+        ILogger<WinKeyboardHookService> logger)
     {
         _handlerFactory = handlerFactory;
         _providers = providers;
         _alertService = alertService;
+        _logger = logger;
         _proc = HookCallback;
     }
 
@@ -183,8 +187,24 @@ public sealed class WinKeyboardHookService : IHostedService, IDisposable, IHotke
             foreach (var handler in _handlers)
             {
                 // Place more complex handlers above simpler ones so only one runs
-                if (handler.Handle(mods, kbd, isKeyDown, isCharacterKey, _pressedKeys))
-                    break;
+                try
+                {
+                    if (handler.Handle(mods, kbd, isKeyDown, isCharacterKey, _pressedKeys))
+                    {
+                        _logger.LogDebug("Hotkey handler handled by {HandlerType}", handler.GetType().Name);
+                        break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(
+                        ex,
+                        "Hotkey handler failed. vkCode={VkCode} isKeyDown={IsKeyDown} mods={Mods} isCharacterKey={IsCharacterKey}",
+                        kbd.vkCode,
+                        isKeyDown,
+                        mods,
+                        isCharacterKey);
+                }
             }
         }
 

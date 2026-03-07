@@ -19,6 +19,9 @@
         </PackageReference>
         <PackageReference Include="DeepL.net" Version="1.19.0" />
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.9" />
+        <PackageReference Include="Serilog.Extensions.Hosting" Version="9.0.1" />
+        <PackageReference Include="Serilog.Settings.Configuration" Version="8.0.4" />
+        <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
         <PackageReference Include="TextCopy" Version="6.2.1" />
     </ItemGroup>
 

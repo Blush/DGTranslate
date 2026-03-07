@@ -10,6 +10,7 @@ using NUnit.Framework;
 
 namespace DGTranslate.Tests;
 
+#nullable enable
 [TestFixture]
 public class AlertBehaviorTests
 {
@@ -27,7 +28,8 @@ public class AlertBehaviorTests
         });
 
         var alertService = new Mock<IUiAlertService>();
-        var vm = new MainViewModel(translator.Object, languageService.Object, alertService.Object);
+        var uiLocalization = new Mock<IUiLocalizationService>();
+        var vm = new MainViewModel(translator.Object, languageService.Object, alertService.Object, uiLocalization.Object);
 
         vm.SelectedLangTo = vm.LanguagesTo.Find(l => l.Code == "RU");
         vm.OriginalText = "Hello";
@@ -56,7 +58,8 @@ public class AlertBehaviorTests
         });
 
         var alertService = new Mock<IUiAlertService>();
-        var vm = new MainViewModel(translator.Object, languageService.Object, alertService.Object);
+        var uiLocalization = new Mock<IUiLocalizationService>();
+        var vm = new MainViewModel(translator.Object, languageService.Object, alertService.Object, uiLocalization.Object);
 
         vm.SelectedLangTo = vm.LanguagesTo.Find(l => l.Code == "RU");
         vm.OriginalText = "Hello";

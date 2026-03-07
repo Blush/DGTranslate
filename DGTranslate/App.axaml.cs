@@ -14,6 +14,7 @@ using DGTranslate.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Serilog;
 
 namespace DGTranslate;
 
@@ -43,6 +44,11 @@ public partial class App : Application
                 config.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
                 config.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
                 config.AddEnvironmentVariables();
+            })
+            .UseSerilog((hostContext, services, loggerConfiguration) =>
+            {
+                loggerConfiguration.ReadFrom.Configuration(hostContext.Configuration)
+                    .ReadFrom.Services(services);
             })
             .ConfigureServices((hostContext, services) =>
             {
