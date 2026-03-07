@@ -30,16 +30,16 @@ Operational details:
 ## Key Features
 
 ### Text Translation
-- **Double Ctrl** — translate selected text.
+- **Double Ctrl** ï¿½ translate selected text.
 
 ### Layout Conversion
-- **Break (Pause)** — convert the layout of the last typed word.
-- **Shift + Break (Pause)** — convert the layout of selected text.
+- **Break (Pause)** ï¿½ convert the layout of the last typed word.
+- **Shift + Break (Pause)** ï¿½ convert the layout of selected text.
 
 ### Keyboard Layout Switching
 (The hotkey scheme can be selected in Settings.)
-- **Left Ctrl** — English (US)
-- **Right Ctrl** — Russian (RU)
+- **Left Ctrl** ï¿½ English (US)
+- **Right Ctrl** ï¿½ Russian (RU)
 
 ---
 
@@ -72,8 +72,16 @@ Auto-start is enabled via the tray icon context menu.
 
 ### API Key
 
-Translation uses an external API. Set the key in `appsettings.Local.json`
-so it is not stored in the repository.
+Translation uses the external API from deepl.com.
+How to get a key:
+- Go to https://developers.deepl.com/docs/getting-started/intro
+- Click "Create free API account" at the top right corner
+- Click "Sign up for free" in the left column of the table (you can upgrade to Pro later)
+- Fill out the form (they ask for a credit card to prevent multiple registrations; I tried it: they perform a â‚¬0.00/â‚¬1.00 test transaction, and the â‚¬1.00 is immediately refunded)
+- You will see the message "Your subscription is now active" and the link "Account management / Retrieve your authentication key"
+- Go to the "API keys & limits" tab and press "Create key"
+- Copy the key string and put it into `appsettings.Local.json`
+- The free plan limit is 500,000 characters per month
 
 ```json
 {
@@ -97,10 +105,10 @@ Delay (in milliseconds) between two Ctrl presses that is recognized as Double Ct
 
 ### HKL Layout Codes
 
-- `00000419` — Russian
-- `00000409` — English (US)
-- `0000081A` — Serbian Latin
-- `00000C1A` — Serbian Cyrillic
+- `00000419` ï¿½ Russian
+- `00000409` ï¿½ English (US)
+- `0000081A` ï¿½ Serbian Latin
+- `00000C1A` ï¿½ Serbian Cyrillic
 
 ### UI Language
 
@@ -125,8 +133,8 @@ Default is `en`.
 }
 ```
 
-- `true` — quick translate is enabled
-- `false` — disabled
+- `true` ï¿½ quick translate is enabled
+- `false` ï¿½ disabled
 
 ---
 
@@ -138,8 +146,8 @@ Default is `en`.
 }
 ```
 
-- `true` — Ctrl-based switching is enabled
-- `false` — disabled
+- `true` ï¿½ Ctrl-based switching is enabled
+- `false` ï¿½ disabled
 
 ---
 
@@ -162,12 +170,13 @@ Beta. UI and settings may change.
 - Rare periods (up to 2s) where shortcuts do not work may occur due to missed key-release events.
 - Holding Ctrl for a long time with selected text can trigger an unintended translation.
 - Only Windows is supported for now (WinAPI hook and layout switching). Linux support is planned.
+- Only one translation API supported. Adding more planned. 
 
 ---
 
 ## License
 
-This project is licensed under the MIT License — see the LICENSE file for details.
+This project is licensed under the MIT License ï¿½ see the LICENSE file for details.
 
 ---
 
