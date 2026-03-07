@@ -30,16 +30,16 @@ Operational details:
 ## Key Features
 
 ### Text Translation
-- **Double Ctrl** � translate selected text.
+- **Double Ctrl** - translate selected text.
 
 ### Layout Conversion
-- **Break (Pause)** � convert the layout of the last typed word.
-- **Shift + Break (Pause)** � convert the layout of selected text.
+- **Break (Pause)** - convert the layout of the last typed word.
+- **Shift + Break (Pause)** - convert the layout of selected text.
 
 ### Keyboard Layout Switching
 (The hotkey scheme can be selected in Settings.)
-- **Left Ctrl** � English (US)
-- **Right Ctrl** � Russian (RU)
+- **Left Ctrl** - English (US)
+- **Right Ctrl** - Russian (RU)
 
 ---
 
@@ -77,7 +77,7 @@ How to get a key:
 - Go to https://developers.deepl.com/docs/getting-started/intro
 - Click "Create free API account" at the top right corner
 - Click "Sign up for free" in the left column of the table (you can upgrade to Pro later)
-- Fill out the form (they ask for a credit card to prevent multiple registrations; I tried it: they perform a €0.00/€1.00 test transaction, and the €1.00 is immediately refunded)
+- Fill out the form (they ask for a credit card to prevent multiple registrations; I tried it: they perform a test transaction, take EUR 1.00 and the EUR 1.00 is immediately refunded)
 - You will see the message "Your subscription is now active" and the link "Account management / Retrieve your authentication key"
 - Go to the "API keys & limits" tab and press "Create key"
 - Copy the key string and put it into `appsettings.Local.json`
@@ -105,10 +105,10 @@ Delay (in milliseconds) between two Ctrl presses that is recognized as Double Ct
 
 ### HKL Layout Codes
 
-- `00000419` � Russian
-- `00000409` � English (US)
-- `0000081A` � Serbian Latin
-- `00000C1A` � Serbian Cyrillic
+- `00000419` - Russian
+- `00000409` - English (US)
+- `0000081A` - Serbian Latin
+- `00000C1A` - Serbian Cyrillic
 
 ### UI Language
 
@@ -133,8 +133,8 @@ Default is `en`.
 }
 ```
 
-- `true` � quick translate is enabled
-- `false` � disabled
+- `true` - quick translate is enabled
+- `false` - disabled
 
 ---
 
@@ -146,8 +146,8 @@ Default is `en`.
 }
 ```
 
-- `true` � Ctrl-based switching is enabled
-- `false` � disabled
+- `true` - Ctrl-based switching is enabled
+- `false` - disabled
 
 ---
 
@@ -172,16 +172,23 @@ Beta. UI and settings may change.
 - Holding Ctrl for a long time with selected text can trigger an unintended translation.
 - Only Windows is supported for now (WinAPI hook and layout switching). Linux support is planned.
 - Only one translation API supported. Adding more planned.
-- 
+
 ---
 
 ## License
 
-This project is licensed under the MIT License � see the LICENSE file for details.
+This project is licensed under the MIT License - see the LICENSE file for details.
 
 ---
 
 ## Changelog
+
+### 0.10.1
+- Added Serilog file logging and configuration via `appsettings.json`.
+- Improved global hotkey stability with pressed-key TTL cleanup and handler error logging.
+- Localized language names via resource strings and refresh lists on UI language change.
+- Updated tests for UI localization wiring.
+- Updated documentation.
 
 ### 0.10.0
 - Reworked hotkey processing: trigger on key release, reset after unrelated keys.
