@@ -183,6 +183,8 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## Changelog
 
+### 0.10.2
+- Fixed configuration Serilog when built as on file
 ### 0.10.1
 - Added Serilog file logging and configuration via `appsettings.json`.
 - Improved global hotkey stability with pressed-key TTL cleanup and handler error logging.

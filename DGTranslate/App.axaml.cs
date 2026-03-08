@@ -15,6 +15,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
+using Serilog.Settings.Configuration;
 
 namespace DGTranslate;
 
@@ -47,7 +48,10 @@ public partial class App : Application
             })
             .UseSerilog((hostContext, services, loggerConfiguration) =>
             {
-                loggerConfiguration.ReadFrom.Configuration(hostContext.Configuration)
+                var options = new ConfigurationReaderOptions(
+                    typeof(Serilog.FileLoggerConfigurationExtensions).Assembly);
+
+                loggerConfiguration.ReadFrom.Configuration(hostContext.Configuration, options)
                     .ReadFrom.Services(services);
             })
             .ConfigureServices((hostContext, services) =>
