@@ -1,0 +1,69 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DGTranslate.SettingsWindow"
+        Width="520" Height="500"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Title="{DynamicResource Settings_Title}">
+    <DockPanel LastChildFill="True" Margin="16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="{DynamicResource Settings_Ok}" Click="OnOkClick" />
+            <Button Content="{DynamicResource Settings_Cancel}" Click="OnCancelClick" />
+        </StackPanel>
+
+        <ScrollViewer Padding="0, 0, 10, 0">
+            <StackPanel Spacing="12">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="{DynamicResource Settings_UiLanguage}" />
+                    <ComboBox ItemsSource="{Binding UiLanguages}" SelectedItem="{Binding SelectedUiLanguage}" />
+                </StackPanel>
+
+                <TextBlock Text="{DynamicResource Settings_KeyboardHeader}" FontWeight="Bold" FontSize="16" />
+
+                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Background="{DynamicResource SystemControlBackgroundChromeLowBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                    <StackPanel Spacing="8">
+                        <CheckBox Content="{DynamicResource Settings_AllowQuickTranslate}" IsChecked="{Binding AllowQuickTranslate}" />
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{DynamicResource Settings_DoubleCtrlDelay}" />
+                            <TextBox Text="{Binding DoubleCtrlDelayMs}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" Background="{DynamicResource SystemControlBackgroundChromeLowBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                    <StackPanel Spacing="8">
+                        <CheckBox Content="{DynamicResource Settings_AllowSwitchLanguage}" IsChecked="{Binding AllowSwitchLanguage}" />
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{DynamicResource Settings_SwitchLanguageScheme}" />
+                            <ComboBox ItemsSource="{Binding Schemes}" SelectedItem="{Binding SelectedScheme}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{DynamicResource Settings_LeftKeyLanguage}" />
+                            <ComboBox ItemsSource="{Binding Layouts}" SelectedItem="{Binding SelectedLeftLayout}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Display}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{DynamicResource Settings_RightKeyLanguage}" />
+                            <ComboBox ItemsSource="{Binding Layouts}" SelectedItem="{Binding SelectedRightLayout}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Display}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

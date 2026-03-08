@@ -1,0 +1,119 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Main window -->
+  <x:String x:Key="MainWindow_Title">DGTranslate</x:String>
+  <x:String x:Key="MainWindow_TranslateButton">Translate</x:String>
+  <x:String x:Key="MainWindow_LanguageFilterWatermark">Filter</x:String>
+  <x:String x:Key="MainWindow_HelpButton">?</x:String>
+  <x:String x:Key="MainWindow_SwapButton">⇄</x:String>
+  <x:String x:Key="MainWindow_FavoriteButton">★</x:String>
+
+  <!-- Help window -->
+  <x:String x:Key="HelpWindow_Title">Help</x:String>
+  <x:String x:Key="HelpWindow_HotkeysHeader">Hotkeys:</x:String>
+  <x:String x:Key="HelpWindow_EscLabel">Esc</x:String>
+  <x:String x:Key="HelpWindow_EscDesc">— close help / hide window</x:String>
+  <x:String x:Key="HelpWindow_DoubleCtrlLabel">Ctrl, Ctrl</x:String>
+  <x:String x:Key="HelpWindow_DoubleCtrlDesc">— translate selected text</x:String>
+  <x:String x:Key="HelpWindow_PauseLabel">Pause/Break</x:String>
+  <x:String x:Key="HelpWindow_PauseDesc">— fix layout for last word</x:String>
+  <x:String x:Key="HelpWindow_ShiftBreakLabel">Shift+Break</x:String>
+  <x:String x:Key="HelpWindow_ShiftBreakDesc">— fix layout for selection</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlLabel">Left Ctrl</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlDesc">— switch to English layout</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlLabel">Right Ctrl</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlDesc">— switch to Russian layout</x:String>
+  <x:String x:Key="HelpWindow_F1Label">F1</x:String>
+  <x:String x:Key="HelpWindow_F1Desc">— open this help</x:String>
+  <x:String x:Key="HelpWindow_CloseButton">Close</x:String>
+  <x:String x:Key="HelpWindow_DisabledQuickTranslate">Quick translate is disabled in settings.</x:String>
+  <x:String x:Key="HelpWindow_DisabledSwitchLanguage">Layout switching is disabled in settings.</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlLabelShift">Shift + Left Ctrl</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlLabelShift">Shift + Right Ctrl</x:String>
+  <x:String x:Key="HelpWindow_SettingsHint">Use the gear button to open settings.</x:String>
+
+  <!-- Tray menu -->
+  <x:String x:Key="TrayMenu_Expand">Show</x:String>
+  <x:String x:Key="TrayMenu_Autostart">Autostart</x:String>
+  <x:String x:Key="TrayMenu_AutostartChecked">✓ Autostart</x:String>
+  <x:String x:Key="TrayMenu_Exit">Exit</x:String>
+
+  <!-- Dialogs -->
+  <x:String x:Key="Dialog_Ok">OK</x:String>
+  <x:String x:Key="Dialog_Cancel">Cancel</x:String>
+  <x:String x:Key="Dialog_Yes">Yes</x:String>
+  <x:String x:Key="Dialog_No">No</x:String>
+  <x:String x:Key="Dialog_Details">Details</x:String>
+
+  <!-- Alerts -->
+  <x:String x:Key="Alert_SettingsReadTitle">Settings Load Error</x:String>
+  <x:String x:Key="Alert_SettingsReadMessage">Failed to load settings. Defaults will be used.</x:String>
+  <x:String x:Key="Alert_SettingsWriteTitle">Settings Save Error</x:String>
+  <x:String x:Key="Alert_SettingsWriteMessage">Failed to save settings.</x:String>
+  <x:String x:Key="Alert_TranslationErrorTitle">Translation Error</x:String>
+  <x:String x:Key="Alert_TranslationErrorMessage">Failed to translate the text.</x:String>
+  <x:String x:Key="Alert_KeyboardHookTitle">Hotkey Error</x:String>
+  <x:String x:Key="Alert_KeyboardHookMessage">Failed to register global hotkeys.</x:String>
+  <x:String x:Key="Alert_LocalizationTitle">Localization Error</x:String>
+  <x:String x:Key="Alert_LocalizationMessage">Failed to load UI language.</x:String>
+
+  <!-- Settings -->
+  <x:String x:Key="Settings_Title">Settings</x:String>
+  <x:String x:Key="Settings_KeyboardHeader">Keyboard</x:String>
+  <x:String x:Key="Settings_AllowQuickTranslate">Quick translate (Double Ctrl)</x:String>
+  <x:String x:Key="Settings_AllowSwitchLanguage">Switch layout via hotkeys</x:String>
+  <x:String x:Key="Settings_SwitchLanguageScheme">Switching scheme</x:String>
+  <x:String x:Key="Settings_LeftKeyLanguage">Left layout</x:String>
+  <x:String x:Key="Settings_RightKeyLanguage">Right layout</x:String>
+  <x:String x:Key="Settings_DoubleCtrlDelay">Double Ctrl delay (ms)</x:String>
+  <x:String x:Key="Settings_Ok">OK</x:String>
+  <x:String x:Key="Settings_Cancel">Cancel</x:String>
+  <x:String x:Key="Settings_DiscardTitle">Unsaved changes</x:String>
+  <x:String x:Key="Settings_DiscardMessage">You have unsaved changes. Close without saving?</x:String>
+  <x:String x:Key="Settings_DiscardOk">Close</x:String>
+  <x:String x:Key="Settings_DiscardCancel">Cancel</x:String>
+  <x:String x:Key="Settings_Scheme_DualCtrl">Double Ctrl</x:String>
+  <x:String x:Key="Settings_Scheme_DualCtrlShift">Double Ctrl + Shift</x:String>
+  <x:String x:Key="Settings_UiLanguage">UI language</x:String>
+
+  <!-- Language UI -->
+  <x:String x:Key="Lang_Auto">auto</x:String>
+  <x:String x:Key="Lang_AR">Arabic</x:String>
+  <x:String x:Key="Lang_BG">Bulgarian</x:String>
+  <x:String x:Key="Lang_CS">Czech</x:String>
+  <x:String x:Key="Lang_DA">Danish</x:String>
+  <x:String x:Key="Lang_DE">German</x:String>
+  <x:String x:Key="Lang_EL">Greek</x:String>
+  <x:String x:Key="Lang_EN-GB">English (British)</x:String>
+  <x:String x:Key="Lang_EN-US">English (American)</x:String>
+  <x:String x:Key="Lang_ES">Spanish</x:String>
+  <x:String x:Key="Lang_ES-419">Spanish (Latin America)</x:String>
+  <x:String x:Key="Lang_ET">Estonian</x:String>
+  <x:String x:Key="Lang_FI">Finnish</x:String>
+  <x:String x:Key="Lang_FR">French</x:String>
+  <x:String x:Key="Lang_HE">Hebrew</x:String>
+  <x:String x:Key="Lang_HU">Hungarian</x:String>
+  <x:String x:Key="Lang_ID">Indonesian</x:String>
+  <x:String x:Key="Lang_IT">Italian</x:String>
+  <x:String x:Key="Lang_JA">Japanese</x:String>
+  <x:String x:Key="Lang_KO">Korean</x:String>
+  <x:String x:Key="Lang_LT">Lithuanian</x:String>
+  <x:String x:Key="Lang_LV">Latvian</x:String>
+  <x:String x:Key="Lang_NB">Norwegian (Bokmal)</x:String>
+  <x:String x:Key="Lang_NL">Dutch</x:String>
+  <x:String x:Key="Lang_PL">Polish</x:String>
+  <x:String x:Key="Lang_PT-BR">Portuguese (Brazil)</x:String>
+  <x:String x:Key="Lang_PT-PT">Portuguese (Portugal)</x:String>
+  <x:String x:Key="Lang_RO">Romanian</x:String>
+  <x:String x:Key="Lang_RU">Russian</x:String>
+  <x:String x:Key="Lang_SK">Slovak</x:String>
+  <x:String x:Key="Lang_SL">Slovenian</x:String>
+  <x:String x:Key="Lang_SV">Swedish</x:String>
+  <x:String x:Key="Lang_TH">Thai</x:String>
+  <x:String x:Key="Lang_TR">Turkish</x:String>
+  <x:String x:Key="Lang_UK">Ukrainian</x:String>
+  <x:String x:Key="Lang_VI">Vietnamese</x:String>
+  <x:String x:Key="Lang_ZH-HANS">Chinese (Simplified)</x:String>
+  <x:String x:Key="Lang_ZH-HANT">Chinese (Traditional)</x:String>
+  <x:String x:Key="Lang_SR">Serbian</x:String>
+</ResourceDictionary>

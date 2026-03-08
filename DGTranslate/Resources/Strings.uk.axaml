@@ -1,0 +1,119 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Main window -->
+  <x:String x:Key="MainWindow_Title">DGTranslate</x:String>
+  <x:String x:Key="MainWindow_TranslateButton">Перекласти</x:String>
+  <x:String x:Key="MainWindow_LanguageFilterWatermark">Фільтр</x:String>
+  <x:String x:Key="MainWindow_HelpButton">?</x:String>
+  <x:String x:Key="MainWindow_SwapButton">⇄</x:String>
+  <x:String x:Key="MainWindow_FavoriteButton">★</x:String>
+
+  <!-- Help window -->
+  <x:String x:Key="HelpWindow_Title">Довідка</x:String>
+  <x:String x:Key="HelpWindow_HotkeysHeader">Гарячі клавіші:</x:String>
+  <x:String x:Key="HelpWindow_EscLabel">Esc</x:String>
+  <x:String x:Key="HelpWindow_EscDesc">— закрити довідку / приховати вікно</x:String>
+  <x:String x:Key="HelpWindow_DoubleCtrlLabel">Ctrl, Ctrl</x:String>
+  <x:String x:Key="HelpWindow_DoubleCtrlDesc">— перекласти виділений текст</x:String>
+  <x:String x:Key="HelpWindow_PauseLabel">Pause/Break</x:String>
+  <x:String x:Key="HelpWindow_PauseDesc">— виправити розкладку останнього слова</x:String>
+  <x:String x:Key="HelpWindow_ShiftBreakLabel">Shift+Break</x:String>
+  <x:String x:Key="HelpWindow_ShiftBreakDesc">— виправити розкладку виділення</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlLabel">Left Ctrl</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlDesc">— увімкнути англійську розкладку</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlLabel">Right Ctrl</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlDesc">— увімкнути російську розкладку</x:String>
+  <x:String x:Key="HelpWindow_F1Label">F1</x:String>
+  <x:String x:Key="HelpWindow_F1Desc">— відкрити цю довідку</x:String>
+  <x:String x:Key="HelpWindow_CloseButton">Закрити</x:String>
+  <x:String x:Key="HelpWindow_DisabledQuickTranslate">Швидкий переклад вимкнено в налаштуваннях.</x:String>
+  <x:String x:Key="HelpWindow_DisabledSwitchLanguage">Перемикання розкладки вимкнено в налаштуваннях.</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlLabelShift">Shift + Left Ctrl</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlLabelShift">Shift + Right Ctrl</x:String>
+  <x:String x:Key="HelpWindow_SettingsHint">Відкрийте налаштування кнопкою з шестернею.</x:String>
+
+  <!-- Tray menu -->
+  <x:String x:Key="TrayMenu_Expand">Показати</x:String>
+  <x:String x:Key="TrayMenu_Autostart">Автозапуск</x:String>
+  <x:String x:Key="TrayMenu_AutostartChecked">✓ Автозапуск</x:String>
+  <x:String x:Key="TrayMenu_Exit">Вийти</x:String>
+
+  <!-- Dialogs -->
+  <x:String x:Key="Dialog_Ok">ОК</x:String>
+  <x:String x:Key="Dialog_Cancel">Скасувати</x:String>
+  <x:String x:Key="Dialog_Yes">Так</x:String>
+  <x:String x:Key="Dialog_No">Ні</x:String>
+  <x:String x:Key="Dialog_Details">Докладно</x:String>
+
+  <!-- Alerts -->
+  <x:String x:Key="Alert_SettingsReadTitle">Помилка завантаження налаштувань</x:String>
+  <x:String x:Key="Alert_SettingsReadMessage">Не вдалося завантажити налаштування. Використовуються значення за замовчуванням.</x:String>
+  <x:String x:Key="Alert_SettingsWriteTitle">Помилка збереження налаштувань</x:String>
+  <x:String x:Key="Alert_SettingsWriteMessage">Не вдалося зберегти налаштування.</x:String>
+  <x:String x:Key="Alert_TranslationErrorTitle">Помилка перекладу</x:String>
+  <x:String x:Key="Alert_TranslationErrorMessage">Не вдалося перекласти текст.</x:String>
+  <x:String x:Key="Alert_KeyboardHookTitle">Помилка хоткеїв</x:String>
+  <x:String x:Key="Alert_KeyboardHookMessage">Не вдалося зареєструвати глобальні хоткеї.</x:String>
+  <x:String x:Key="Alert_LocalizationTitle">Помилка локалізації</x:String>
+  <x:String x:Key="Alert_LocalizationMessage">Не вдалося завантажити мову інтерфейсу.</x:String>
+
+  <!-- Settings -->
+  <x:String x:Key="Settings_Title">Налаштування</x:String>
+  <x:String x:Key="Settings_KeyboardHeader">Клавіатура</x:String>
+  <x:String x:Key="Settings_AllowQuickTranslate">Швидкий переклад (Double Ctrl)</x:String>
+  <x:String x:Key="Settings_AllowSwitchLanguage">Перемикання розкладки за хоткеями</x:String>
+  <x:String x:Key="Settings_SwitchLanguageScheme">Схема перемикання</x:String>
+  <x:String x:Key="Settings_LeftKeyLanguage">Ліва розкладка</x:String>
+  <x:String x:Key="Settings_RightKeyLanguage">Права розкладка</x:String>
+  <x:String x:Key="Settings_DoubleCtrlDelay">Затримка подвійного Ctrl (мс)</x:String>
+  <x:String x:Key="Settings_Ok">ОК</x:String>
+  <x:String x:Key="Settings_Cancel">Скасувати</x:String>
+  <x:String x:Key="Settings_DiscardTitle">Незбережені зміни</x:String>
+  <x:String x:Key="Settings_DiscardMessage">Є незбережені зміни. Закрити без збереження?</x:String>
+  <x:String x:Key="Settings_DiscardOk">Закрити</x:String>
+  <x:String x:Key="Settings_DiscardCancel">Скасувати</x:String>
+  <x:String x:Key="Settings_Scheme_DualCtrl">Подвійний Ctrl</x:String>
+  <x:String x:Key="Settings_Scheme_DualCtrlShift">Подвійний Ctrl + Shift</x:String>
+  <x:String x:Key="Settings_UiLanguage">Мова інтерфейсу</x:String>
+
+  <!-- Language UI -->
+  <x:String x:Key="Lang_Auto">авто</x:String>
+  <x:String x:Key="Lang_AR">Арабська</x:String>
+  <x:String x:Key="Lang_BG">Болгарська</x:String>
+  <x:String x:Key="Lang_CS">Чеська</x:String>
+  <x:String x:Key="Lang_DA">Данська</x:String>
+  <x:String x:Key="Lang_DE">Німецька</x:String>
+  <x:String x:Key="Lang_EL">Грецька</x:String>
+  <x:String x:Key="Lang_EN-GB">Англійська (британська)</x:String>
+  <x:String x:Key="Lang_EN-US">Англійська (американська)</x:String>
+  <x:String x:Key="Lang_ES">Іспанська</x:String>
+  <x:String x:Key="Lang_ES-419">Іспанська (Латинська Америка)</x:String>
+  <x:String x:Key="Lang_ET">Естонська</x:String>
+  <x:String x:Key="Lang_FI">Фінська</x:String>
+  <x:String x:Key="Lang_FR">Французька</x:String>
+  <x:String x:Key="Lang_HE">Іврит</x:String>
+  <x:String x:Key="Lang_HU">Угорська</x:String>
+  <x:String x:Key="Lang_ID">Індонезійська</x:String>
+  <x:String x:Key="Lang_IT">Італійська</x:String>
+  <x:String x:Key="Lang_JA">Японська</x:String>
+  <x:String x:Key="Lang_KO">Корейська</x:String>
+  <x:String x:Key="Lang_LT">Литовська</x:String>
+  <x:String x:Key="Lang_LV">Латвійська</x:String>
+  <x:String x:Key="Lang_NB">Норвезька (букмол)</x:String>
+  <x:String x:Key="Lang_NL">Нідерландська</x:String>
+  <x:String x:Key="Lang_PL">Польська</x:String>
+  <x:String x:Key="Lang_PT-BR">Португальська (Бразилія)</x:String>
+  <x:String x:Key="Lang_PT-PT">Португальська (Португалія)</x:String>
+  <x:String x:Key="Lang_RO">Румунська</x:String>
+  <x:String x:Key="Lang_RU">Російська</x:String>
+  <x:String x:Key="Lang_SK">Словацька</x:String>
+  <x:String x:Key="Lang_SL">Словенська</x:String>
+  <x:String x:Key="Lang_SV">Шведська</x:String>
+  <x:String x:Key="Lang_TH">Тайська</x:String>
+  <x:String x:Key="Lang_TR">Турецька</x:String>
+  <x:String x:Key="Lang_UK">Українська</x:String>
+  <x:String x:Key="Lang_VI">В'єтнамська</x:String>
+  <x:String x:Key="Lang_ZH-HANS">Китайська (спрощена)</x:String>
+  <x:String x:Key="Lang_ZH-HANT">Китайська (традиційна)</x:String>
+  <x:String x:Key="Lang_SR">Сербська</x:String>
+</ResourceDictionary>

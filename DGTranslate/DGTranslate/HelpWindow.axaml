@@ -1,0 +1,36 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DGTranslate.HelpWindow"
+        Width="450" Height="330"
+        Title="{DynamicResource HelpWindow_Title}"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+    <StackPanel Margin="20" Spacing="10">
+        <TextBlock Text="{DynamicResource HelpWindow_HotkeysHeader}" FontWeight="Bold" FontSize="16"/>
+        <Separator/>
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource HelpWindow_EscLabel}" FontWeight="Bold" Margin="0,0,10,0"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{DynamicResource HelpWindow_EscDesc}"/>
+            
+            <TextBlock x:Name="DoubleCtrlLabel" Grid.Row="1" Grid.Column="0" Text="{DynamicResource HelpWindow_DoubleCtrlLabel}" FontWeight="Bold" Margin="0,0,10,0"/>
+            <TextBlock x:Name="DoubleCtrlText" Grid.Row="1" Grid.Column="1" Text="{DynamicResource HelpWindow_DoubleCtrlDesc}"/>
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="{DynamicResource HelpWindow_PauseLabel}" FontWeight="Bold" Margin="0,0,10,0"/>
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{DynamicResource HelpWindow_PauseDesc}"/>
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="{DynamicResource HelpWindow_ShiftBreakLabel}" FontWeight="Bold" Margin="0,0,10,0"/>
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="{DynamicResource HelpWindow_ShiftBreakDesc}"/>
+
+            <TextBlock x:Name="LeftCtrlLabel" Grid.Row="4" Grid.Column="0" Text="{DynamicResource HelpWindow_LeftCtrlLabel}" FontWeight="Bold" Margin="0,0,10,0"/>
+            <TextBlock x:Name="LeftCtrlText" Grid.Row="4" Grid.Column="1" Text="{DynamicResource HelpWindow_LeftCtrlDesc}"/>
+
+            <TextBlock x:Name="RightCtrlLabel" Grid.Row="5" Grid.Column="0" Text="{DynamicResource HelpWindow_RightCtrlLabel}" FontWeight="Bold" Margin="0,0,10,0"/>
+            <TextBlock x:Name="RightCtrlText" Grid.Row="5" Grid.Column="1" Text="{DynamicResource HelpWindow_RightCtrlDesc}"/>
+
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="{DynamicResource HelpWindow_F1Label}" FontWeight="Bold" Margin="0,0,10,0"/>
+            <TextBlock Grid.Row="6" Grid.Column="1" Text="{DynamicResource HelpWindow_F1Desc}"/>
+        </Grid>
+        <TextBlock x:Name="SettingsHintText" Text="{DynamicResource HelpWindow_SettingsHint}" Margin="0,6,0,0"/>
+        <Button Content="{DynamicResource HelpWindow_CloseButton}" HorizontalAlignment="Right" Margin="0,20,0,0" Click="OnCloseClick"/>
+    </StackPanel>
+</Window>

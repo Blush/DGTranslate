@@ -1,0 +1,119 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Main window -->
+  <x:String x:Key="MainWindow_Title">DGTranslate</x:String>
+  <x:String x:Key="MainWindow_TranslateButton">Перевести</x:String>
+  <x:String x:Key="MainWindow_LanguageFilterWatermark">Фильтр</x:String>
+  <x:String x:Key="MainWindow_HelpButton">?</x:String>
+  <x:String x:Key="MainWindow_SwapButton">⇄</x:String>
+  <x:String x:Key="MainWindow_FavoriteButton">★</x:String>
+
+  <!-- Help window -->
+  <x:String x:Key="HelpWindow_Title">Справка</x:String>
+  <x:String x:Key="HelpWindow_HotkeysHeader">Горячие клавиши:</x:String>
+  <x:String x:Key="HelpWindow_EscLabel">Esc</x:String>
+  <x:String x:Key="HelpWindow_EscDesc">— закрыть справку / свернуть окно</x:String>
+  <x:String x:Key="HelpWindow_DoubleCtrlLabel">Ctrl, Ctrl</x:String>
+  <x:String x:Key="HelpWindow_DoubleCtrlDesc">— перевести выделенный текст</x:String>
+  <x:String x:Key="HelpWindow_PauseLabel">Pause/Break</x:String>
+  <x:String x:Key="HelpWindow_PauseDesc">— исправить раскладку последнего слова</x:String>
+  <x:String x:Key="HelpWindow_ShiftBreakLabel">Shift+Break</x:String>
+  <x:String x:Key="HelpWindow_ShiftBreakDesc">— исправить раскладку выделения</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlLabel">Left Ctrl</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlDesc">— включить английскую раскладку</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlLabel">Right Ctrl</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlDesc">— включить русскую раскладку</x:String>
+  <x:String x:Key="HelpWindow_F1Label">F1</x:String>
+  <x:String x:Key="HelpWindow_F1Desc">— открыть эту справку</x:String>
+  <x:String x:Key="HelpWindow_CloseButton">Закрыть</x:String>
+  <x:String x:Key="HelpWindow_DisabledQuickTranslate">Быстрый перевод отключён в настройках.</x:String>
+  <x:String x:Key="HelpWindow_DisabledSwitchLanguage">Переключение раскладки отключено в настройках.</x:String>
+  <x:String x:Key="HelpWindow_LeftCtrlLabelShift">Shift + Left Ctrl</x:String>
+  <x:String x:Key="HelpWindow_RightCtrlLabelShift">Shift + Right Ctrl</x:String>
+  <x:String x:Key="HelpWindow_SettingsHint">Откройте настройки по кнопке с шестерёнкой.</x:String>
+
+  <!-- Tray menu -->
+  <x:String x:Key="TrayMenu_Expand">Развернуть</x:String>
+  <x:String x:Key="TrayMenu_Autostart">Автостарт</x:String>
+  <x:String x:Key="TrayMenu_AutostartChecked">✓ Автостарт</x:String>
+  <x:String x:Key="TrayMenu_Exit">Закрыть</x:String>
+
+  <!-- Dialogs -->
+  <x:String x:Key="Dialog_Ok">ОК</x:String>
+  <x:String x:Key="Dialog_Cancel">Отмена</x:String>
+  <x:String x:Key="Dialog_Yes">Да</x:String>
+  <x:String x:Key="Dialog_No">Нет</x:String>
+  <x:String x:Key="Dialog_Details">Подробности</x:String>
+
+  <!-- Alerts -->
+  <x:String x:Key="Alert_SettingsReadTitle">Ошибка загрузки настроек</x:String>
+  <x:String x:Key="Alert_SettingsReadMessage">Не удалось загрузить настройки. Используются значения по умолчанию.</x:String>
+  <x:String x:Key="Alert_SettingsWriteTitle">Ошибка сохранения настроек</x:String>
+  <x:String x:Key="Alert_SettingsWriteMessage">Не удалось сохранить настройки.</x:String>
+  <x:String x:Key="Alert_TranslationErrorTitle">Ошибка перевода</x:String>
+  <x:String x:Key="Alert_TranslationErrorMessage">Не удалось перевести текст.</x:String>
+  <x:String x:Key="Alert_KeyboardHookTitle">Ошибка хоткеев</x:String>
+  <x:String x:Key="Alert_KeyboardHookMessage">Не удалось зарегистрировать глобальные хоткеи.</x:String>
+  <x:String x:Key="Alert_LocalizationTitle">Ошибка локализации</x:String>
+  <x:String x:Key="Alert_LocalizationMessage">Не удалось загрузить язык интерфейса.</x:String>
+
+  <!-- Settings -->
+  <x:String x:Key="Settings_Title">Настройки</x:String>
+  <x:String x:Key="Settings_KeyboardHeader">Клавиатура</x:String>
+  <x:String x:Key="Settings_AllowQuickTranslate">Быстрый перевод (Double Ctrl)</x:String>
+  <x:String x:Key="Settings_AllowSwitchLanguage">Переключение раскладки по хоткеям</x:String>
+  <x:String x:Key="Settings_SwitchLanguageScheme">Схема переключения</x:String>
+  <x:String x:Key="Settings_LeftKeyLanguage">Левая раскладка</x:String>
+  <x:String x:Key="Settings_RightKeyLanguage">Правая раскладка</x:String>
+  <x:String x:Key="Settings_DoubleCtrlDelay">Задержка двойного Ctrl (мс)</x:String>
+  <x:String x:Key="Settings_Ok">ОК</x:String>
+  <x:String x:Key="Settings_Cancel">Отмена</x:String>
+  <x:String x:Key="Settings_DiscardTitle">Несохранённые изменения</x:String>
+  <x:String x:Key="Settings_DiscardMessage">Есть несохранённые изменения. Закрыть без сохранения?</x:String>
+  <x:String x:Key="Settings_DiscardOk">Закрыть</x:String>
+  <x:String x:Key="Settings_DiscardCancel">Отмена</x:String>
+  <x:String x:Key="Settings_Scheme_DualCtrl">Л//Пр Ctrl</x:String>
+  <x:String x:Key="Settings_Scheme_DualCtrlShift">Л//Пр Ctrl + Shift</x:String>
+  <x:String x:Key="Settings_UiLanguage">Язык интерфейса</x:String>
+
+  <!-- Language UI -->
+  <x:String x:Key="Lang_Auto">авто</x:String>
+  <x:String x:Key="Lang_AR">Арабский</x:String>
+  <x:String x:Key="Lang_BG">Болгарский</x:String>
+  <x:String x:Key="Lang_CS">Чешский</x:String>
+  <x:String x:Key="Lang_DA">Датский</x:String>
+  <x:String x:Key="Lang_DE">Немецкий</x:String>
+  <x:String x:Key="Lang_EL">Греческий</x:String>
+  <x:String x:Key="Lang_EN-GB">Английский (британский)</x:String>
+  <x:String x:Key="Lang_EN-US">Английский (американский)</x:String>
+  <x:String x:Key="Lang_ES">Испанский</x:String>
+  <x:String x:Key="Lang_ES-419">Испанский (Латинская Америка)</x:String>
+  <x:String x:Key="Lang_ET">Эстонский</x:String>
+  <x:String x:Key="Lang_FI">Финский</x:String>
+  <x:String x:Key="Lang_FR">Французский</x:String>
+  <x:String x:Key="Lang_HE">Иврит</x:String>
+  <x:String x:Key="Lang_HU">Венгерский</x:String>
+  <x:String x:Key="Lang_ID">Индонезийский</x:String>
+  <x:String x:Key="Lang_IT">Итальянский</x:String>
+  <x:String x:Key="Lang_JA">Японский</x:String>
+  <x:String x:Key="Lang_KO">Корейский</x:String>
+  <x:String x:Key="Lang_LT">Литовский</x:String>
+  <x:String x:Key="Lang_LV">Латышский</x:String>
+  <x:String x:Key="Lang_NB">Норвежский (букмол)</x:String>
+  <x:String x:Key="Lang_NL">Нидерландский</x:String>
+  <x:String x:Key="Lang_PL">Польский</x:String>
+  <x:String x:Key="Lang_PT-BR">Португальский (Бразилия)</x:String>
+  <x:String x:Key="Lang_PT-PT">Португальский (Португалия)</x:String>
+  <x:String x:Key="Lang_RO">Румынский</x:String>
+  <x:String x:Key="Lang_RU">Русский</x:String>
+  <x:String x:Key="Lang_SK">Словацкий</x:String>
+  <x:String x:Key="Lang_SL">Словенский</x:String>
+  <x:String x:Key="Lang_SV">Шведский</x:String>
+  <x:String x:Key="Lang_TH">Тайский</x:String>
+  <x:String x:Key="Lang_TR">Турецкий</x:String>
+  <x:String x:Key="Lang_UK">Украинский</x:String>
+  <x:String x:Key="Lang_VI">Вьетнамский</x:String>
+  <x:String x:Key="Lang_ZH-HANS">Китайский (упрощённый)</x:String>
+  <x:String x:Key="Lang_ZH-HANT">Китайский (традиционный)</x:String>
+  <x:String x:Key="Lang_SR">Сербский</x:String>
+</ResourceDictionary>
