@@ -59,10 +59,6 @@ public partial class App : Application
                 // Platform interface implementations (Windows)
                 services.AddWindowsPlatformServices();
 
-                // Integrations (stubs/real)
-                // services.AddSingleton<ITranslator, HttpTranslator>();            // TODO
-                // services.AddSingleton<IExamplesSink, HttpExamplesSink>();        // TODO
-
                 // Use cases
                 services.AddSingleton<CaptureUseCase>();
             })
