@@ -70,7 +70,13 @@ Auto-start is enabled via the tray icon context menu.
 - `appsettings.json`
 - `appsettings.Local.json`
 
-### API Key
+### Translation providers
+
+DGTranslate supports translation via multiple providers.  
+The default provider is Google.  
+The optional provider DeepL is also supported but requires an API key.
+
+#### Using a Deepl translate provider
 
 Translation uses the external API from deepl.com.
 How to get a key:
@@ -86,8 +92,15 @@ How to get a key:
 ```json
 {
   "Translator": {
-    "ApiKey": "YOUR_KEY_HERE"
-  }
+    "DefaultProviderName": "deepl",
+    "Providers": [
+      {
+        "Name": "deepl",
+        "Url": "https://api-free.deepl.com/v2/translate",
+        "ApiKey": "YOUR_KEY_HERE"
+      },
+    ]
+  },
 }
 ```
 
