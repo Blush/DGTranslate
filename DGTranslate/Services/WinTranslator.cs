@@ -71,6 +71,10 @@ public class WinTranslator : Core.ITranslator
         {
             return new DeeplTranslationProvider(options, _loggerFactory.CreateLogger<DeeplTranslationProvider>());
         }
+        if (name.Equals("google", StringComparison.OrdinalIgnoreCase))
+        {
+            return new GoogleTranslationProvider(options, _loggerFactory.CreateLogger<GoogleTranslationProvider>());
+        }
 
         _logger.LogError("Translation provider '{ProviderName}' is not supported.", options.Name);
         return new DeeplTranslationProvider(options, _loggerFactory.CreateLogger<DeeplTranslationProvider>());
