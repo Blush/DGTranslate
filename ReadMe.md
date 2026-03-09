@@ -21,7 +21,7 @@ Compared to Punto Switcher, it does not continuously listen to or store the inpu
 Operational details:
 - Uses global keyboard event tracking.
 - The app does not log typed characters and does not store input history in memory or elsewhere.
-- By default, the app logs errors to "%LOCALAPPDATA%\DGTranslate\logs", and in Debug builds also logs key processing events and cleanup of the pressed-keys collection by TTL (characters are not recorded in this collection).
+- By default, the app logs errors to "%LOCALAPPDATA%\DGTranslate\logs", and in Debug configuration of the Serilog also logs key processing events and cleanup of the pressed-keys collection by TTL (characters are not recorded in this collection).
 - Hotkey recognition accounts for both key press and key release, and for the absence of other key presses immediately before or during the combination. This minimizes false positives.
 - Triggering a hotkey does not prevent other globally tracking applications from handling the same key event.
 
