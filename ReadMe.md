@@ -196,6 +196,15 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## Changelog
 
+### 0.10.4
+- Added build version display in the Help window.
+- Added translation provider list and Google provider.
+- Improved translator error handling with task cancellation logging.
+- Changed default logging level.
+- Updated publish script to use the renamed default branch.
+- Documentation corrections.
+- Fixed some functional bugs.
+
 ### 0.10.2
 - Fixed configuration Serilog when built as on file
 ### 0.10.1
