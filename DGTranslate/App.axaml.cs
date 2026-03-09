@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Core;
 using DGTranslate.Resources;
 using DGTranslate.Services;
+using DGTranslate.Presentation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

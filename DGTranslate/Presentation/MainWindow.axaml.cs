@@ -5,7 +5,7 @@ using Avalonia.Interactivity;
 using DGTranslate.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace DGTranslate;
+namespace DGTranslate.Presentation;
 
 public partial class MainWindow : Window
 {

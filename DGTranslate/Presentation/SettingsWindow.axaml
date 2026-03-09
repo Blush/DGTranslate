@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="DGTranslate.SettingsWindow"
+        x:Class="DGTranslate.Presentation.SettingsWindow"
         Width="520" Height="500"
         CanResize="False"
         WindowStartupLocation="CenterOwner"

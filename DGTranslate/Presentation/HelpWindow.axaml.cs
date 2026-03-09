@@ -5,7 +5,7 @@ using Core;
 using DGTranslate.Resources;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace DGTranslate;
+namespace DGTranslate.Presentation;
 
 public partial class HelpWindow : Window
 {
