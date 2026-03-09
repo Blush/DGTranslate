@@ -461,7 +461,11 @@ public class MainViewModel : INotifyPropertyChanged
 
         try
         {
-            await Task.Delay(300, ct);
+            if(_translationTriggeredByText)
+            {
+                // debounce if it is printings word by word
+                await Task.Delay(300, ct);
+            }
 
             var text = OriginalText;
             if (string.IsNullOrWhiteSpace(text))

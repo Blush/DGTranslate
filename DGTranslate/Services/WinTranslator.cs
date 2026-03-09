@@ -1,68 +1,78 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Core;
-using DeepL;
-using Microsoft.Extensions.Options;
+using DGTranslate.Services.TranslationProviders;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace DGTranslate.Services;
 
 public class WinTranslator : Core.ITranslator
 {
-    private readonly Core.TranslatorOptions _options;
+    private readonly TranslatorOptions _options;
     private readonly ILogger<WinTranslator> _logger;
+    private readonly ILoggerFactory _loggerFactory;
+    private readonly TranslationProviderBase? _provider = null;
 
-    public WinTranslator(IOptions<Core.TranslatorOptions> options, ILogger<WinTranslator> logger)
+    public WinTranslator(IOptions<TranslatorOptions> options, ILogger<WinTranslator> logger, ILoggerFactory loggerFactory)
     {
         _options = options.Value;
         _logger = logger;
+        _loggerFactory = loggerFactory;
+        
+        var providerOptions = ResolveProviderOptions(_options);
+        if (providerOptions != null)
+        {
+            _provider = CreateProvider(providerOptions);
+        }
     }
 
     public async Task<TranslationResult> TranslateAsync(string text, string fromLang, string toLang, CancellationToken ct)
     {
-        if (string.IsNullOrEmpty(_options.ApiKey))
+        if (_provider == null)
         {
-            _logger.LogError("API Key is missing in configuration");
-            return new TranslationResult("[Error: API Key is missing in configuration]", null);
+            return new TranslationResult("[Error: Translation provider is not configured]", null);
         }
-
-        try
-        {
-            using var client = new DeepLClient(_options.ApiKey);
-
-            // If fromLang is "auto", pass null to DeepL
-            string? source = (string.Equals(fromLang, "auto", StringComparison.OrdinalIgnoreCase) ||
-                              string.IsNullOrEmpty(fromLang))
-                ? null
-                : NormalizeSourceLanguage(fromLang);
-
-            var translatedText = await client.TranslateTextAsync(
-                text,
-                source,
-                toLang,
-                cancellationToken: ct);
-
-            return new TranslationResult(translatedText.Text, translatedText.DetectedSourceLanguageCode);
-        }
-        catch (TaskCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "DeepL translation failed. From {FromLang} to {ToLang}. TextLength={TextLength}",
-                fromLang, toLang, text?.Length ?? 0);
-            return new TranslationResult($"[DeepL Error: {ex.Message}]", null);
-        }
+        return await _provider.TranslateAsync(text, fromLang, toLang, ct);
     }
 
-    private string NormalizeSourceLanguage(string code)
+    private TranslationProviderOptions? ResolveProviderOptions(TranslatorOptions options)
     {
-        // DeepL API: source_lang does not support regional variants for some languages
-        // EN-US/EN-GB -> EN, PT-BR/PT-PT -> PT
-        if (code.StartsWith("EN-", StringComparison.OrdinalIgnoreCase)) return "EN";
-        if (code.StartsWith("PT-", StringComparison.OrdinalIgnoreCase)) return "PT";
-        return code;
+        if (options?.Providers == null || options.Providers.Count == 0)
+        {
+            _logger.LogError("No translation providers configured.");
+            return null;
+        }
+
+        var providerName = options.DefaultProviderName?.Trim();
+        if (string.IsNullOrEmpty(providerName))
+        {
+            _logger.LogError("Default translation provider name is not set.");
+            return null;
+        }
+
+        var provider = options.Providers.FirstOrDefault(p =>
+            string.Equals(p.Name, providerName, StringComparison.OrdinalIgnoreCase));
+
+        if (provider == null)
+        {
+            _logger.LogError("Translation provider '{ProviderName}' not found in configuration.", providerName);
+        }
+
+        return provider;
+    }
+    
+    private TranslationProviderBase CreateProvider(TranslationProviderOptions options)
+    {
+        var name = options.Name?.Trim() ?? string.Empty;
+        if (name.Equals("deepl", StringComparison.OrdinalIgnoreCase))
+        {
+            return new DeeplTranslationProvider(options, _loggerFactory.CreateLogger<DeeplTranslationProvider>());
+        }
+
+        _logger.LogError("Translation provider '{ProviderName}' is not supported.", options.Name);
+        return new DeeplTranslationProvider(options, _loggerFactory.CreateLogger<DeeplTranslationProvider>());
     }
 }
