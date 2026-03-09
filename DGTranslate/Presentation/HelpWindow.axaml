@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="DGTranslate.HelpWindow"
+        x:Class="DGTranslate.Presentation.HelpWindow"
         Width="450" Height="330"
         Title="{DynamicResource HelpWindow_Title}"
         WindowStartupLocation="CenterOwner"
@@ -31,6 +31,7 @@
             <TextBlock Grid.Row="6" Grid.Column="1" Text="{DynamicResource HelpWindow_F1Desc}"/>
         </Grid>
         <TextBlock x:Name="SettingsHintText" Text="{DynamicResource HelpWindow_SettingsHint}" Margin="0,6,0,0"/>
+        <TextBlock x:Name="BuildVersionText" FontSize="12" Opacity="0.7" Margin="0,4,0,0"/>
         <Button Content="{DynamicResource HelpWindow_CloseButton}" HorizontalAlignment="Right" Margin="0,20,0,0" Click="OnCloseClick"/>
     </StackPanel>
 </Window>

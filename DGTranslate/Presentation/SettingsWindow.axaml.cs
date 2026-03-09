@@ -7,7 +7,7 @@ using DGTranslate.Services;
 using DGTranslate.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace DGTranslate;
+namespace DGTranslate.Presentation;
 
 public partial class SettingsWindow : Window
 {

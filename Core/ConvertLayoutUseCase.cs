@@ -144,14 +144,13 @@ public sealed class ConvertLayoutUseCase
 
     private static WordContext? GetLastWordContext(string text)
     {
-        var lastWordMatch = System.Text.RegularExpressions.Regex.Match(text, @"\S+\s?$");
+        var lastWordMatch = System.Text.RegularExpressions.Regex.Match(text, @"(\S+)(\s)?$");
         if (!lastWordMatch.Success) return null;
 
-        string prefix = text.Substring(0, lastWordMatch.Index);
-        string matchValue = lastWordMatch.Value;
-        string lastWord = matchValue.TrimEnd(' ');
-        string suffix = matchValue.Length > lastWord.Length ? " " : "";
+        var prefix = text.Substring(0, lastWordMatch.Index);
+        var lastWord = lastWordMatch.Groups[1].Value;
+        var suffix = lastWordMatch.Groups[2].Value;
 
-        return new WordContext(prefix, lastWord, suffix, matchValue.Length);
+        return new WordContext(prefix, lastWord, suffix, lastWordMatch.Length);
     }
 }

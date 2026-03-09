@@ -21,7 +21,7 @@ Compared to Punto Switcher, it does not continuously listen to or store the inpu
 Operational details:
 - Uses global keyboard event tracking.
 - The app does not log typed characters and does not store input history in memory or elsewhere.
-- By default, the app logs errors to "%LOCALAPPDATA%\DGTranslate\logs", and in Debug builds also logs key processing events and cleanup of the pressed-keys collection by TTL (characters are not recorded in this collection).
+- By default, the app logs errors to "%LOCALAPPDATA%\DGTranslate\logs", and in Debug configuration of the Serilog also logs key processing events and cleanup of the pressed-keys collection by TTL (characters are not recorded in this collection).
 - Hotkey recognition accounts for both key press and key release, and for the absence of other key presses immediately before or during the combination. This minimizes false positives.
 - Triggering a hotkey does not prevent other globally tracking applications from handling the same key event.
 
@@ -70,7 +70,13 @@ Auto-start is enabled via the tray icon context menu.
 - `appsettings.json`
 - `appsettings.Local.json`
 
-### API Key
+### Translation providers
+
+DGTranslate supports translation via multiple providers.  
+The default provider is Google.  
+The optional provider DeepL is also supported but requires an API key.
+
+#### Using a Deepl translate provider
 
 Translation uses the external API from deepl.com.
 How to get a key:
@@ -86,8 +92,15 @@ How to get a key:
 ```json
 {
   "Translator": {
-    "ApiKey": "YOUR_KEY_HERE"
-  }
+    "DefaultProviderName": "deepl",
+    "Providers": [
+      {
+        "Name": "deepl",
+        "Url": "https://api-free.deepl.com/v2/translate",
+        "ApiKey": "YOUR_KEY_HERE"
+      },
+    ]
+  },
 }
 ```
 
@@ -182,6 +195,15 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ---
 
 ## Changelog
+
+### 0.10.4
+- Added build version display in the Help window.
+- Added translation provider list and Google provider.
+- Improved translator error handling with task cancellation logging.
+- Changed default logging level.
+- Updated publish script to use the renamed default branch.
+- Documentation corrections.
+- Fixed some functional bugs.
 
 ### 0.10.2
 - Fixed configuration Serilog when built as on file

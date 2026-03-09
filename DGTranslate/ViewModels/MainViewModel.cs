@@ -461,7 +461,11 @@ public class MainViewModel : INotifyPropertyChanged
 
         try
         {
-            await Task.Delay(300, ct);
+            if(_translationTriggeredByText)
+            {
+                // debounce if it is printings word by word
+                await Task.Delay(300, ct);
+            }
 
             var text = OriginalText;
             if (string.IsNullOrWhiteSpace(text))
@@ -510,6 +514,7 @@ public class MainViewModel : INotifyPropertyChanged
     {
         if (string.IsNullOrWhiteSpace(text)) return false;
         return text.StartsWith("[DeepL Error:", StringComparison.OrdinalIgnoreCase)
+               || text.StartsWith("[Google Error:", StringComparison.OrdinalIgnoreCase)
                || text.StartsWith("[Error:", StringComparison.OrdinalIgnoreCase);
     }
 

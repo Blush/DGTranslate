@@ -223,7 +223,7 @@ $releasesRoot = Join-Path $repoRoot $ReleasesDirName
 Ensure-Dir $releasesRoot
 
 $releaseFolderName = $newVersionText
-if ($branch -ne "master") {
+if ($branch -ne "main") {
   $releaseFolderName = ("{0} {1}" -f $newVersionText, $branch)
 }
 
@@ -231,8 +231,8 @@ $releaseDir = Join-Path $releasesRoot $releaseFolderName
 Write-Host ("Copying to: {0}" -f $releaseDir)
 Copy-PublishToRelease -publishDir $publishOut -releaseDir $releaseDir
 
-# Tag on master
-if ($branch -eq "master") {
+# Tag on main branch
+if ($branch -eq "main") {
   $tagName = $newVersionText
 
   # Check if tag exists (by exit code)
@@ -247,7 +247,7 @@ if ($branch -eq "master") {
   }
 }
 else {
-  Write-Host "Not master - skipping tag."
+  Write-Host "Not main - skipping tag."
 }
 
 Write-Host ("Done. Release: {0}" -f $releaseDir)
