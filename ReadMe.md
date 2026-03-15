@@ -179,12 +179,9 @@ Beta. UI and settings may change.
 
 ## Roadmap / Known Issues
 
-- When converting text typed in the wrong keyboard layout any image previously stored in the clipboard will be lost.
 - More stable metrics/logging are needed to diagnose rare global hotkey issues.
 - Rare periods (up to 2s) where shortcuts do not work may occur due to missed key-release events.
-- Holding Ctrl for a long time with selected text can trigger an unintended translation.
 - Only Windows is supported for now (WinAPI hook and layout switching). Linux support is planned.
-- Only one translation API supported. Adding more planned.
 
 ---
 
@@ -195,6 +192,11 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ---
 
 ## Changelog
+
+### 0.10.5
+- Fixed restoration of non-text clipboard content (images, HTML, RTF, custom formats) after layout conversion.
+- Added logging errors.
+- Reduced operation delays/timeouts in conversion/capture paths to improve responsiveness.
 
 ### 0.10.4
 - Added build version display in the Help window.

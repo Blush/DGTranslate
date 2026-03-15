@@ -15,6 +15,7 @@ using DGTranslate.Presentation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Settings.Configuration;
 
@@ -24,6 +25,7 @@ public partial class App : Application
 {
     private IHost? _host;
     private MainWindow? _window;
+    private ILogger<App>? _logger;
     public IServiceProvider Services => _host!.Services; // careful: after _host.Start()
     public override void Initialize()
     {
@@ -70,6 +72,7 @@ public partial class App : Application
             .Build();
 
         _host.Start();
+        _logger = _host.Services.GetService<ILogger<App>>();
 
         ApplyUiLanguage();
 
@@ -86,18 +89,29 @@ public partial class App : Application
         // Text capture handler (shared for all triggers)
         Action captureAction = async () =>
         {
-            // Run the use case: copy the selection
-            var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            var text = await capture.RunAsync(cts.Token);
-            if (text is null) return;
-
-            // Update UI and show the window
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            try
             {
-                _window!.SetOriginalText(text);
-                if (!_window.IsVisible) _window.Show();
-                _window.Activate();
-            });
+                // Run the use case: copy the selection
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+                var text = await capture.RunAsync(cts.Token);
+                if (text is null) return;
+
+                // Update UI and show the window
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    _window!.SetOriginalText(text);
+                    if (!_window.IsVisible) _window.Show();
+                    _window.Activate();
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                // User/action timeout cancellation is expected and should not crash the app.
+            }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "Capture hotkey action failed.");
+            }
         };
 
         hotkeyActions.Capture = captureAction;

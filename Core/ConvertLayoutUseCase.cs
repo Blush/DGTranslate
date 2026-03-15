@@ -5,6 +5,9 @@ namespace Core;
 
 public sealed class ConvertLayoutUseCase
 {
+    private const int InputSettleDelayMs = 30;
+    private const int ClipboardPollDelayMs = 20;
+
     private readonly IClipboardService _clip;
     private readonly IInputService _input;
     private readonly IFocusService _focus;
@@ -27,117 +30,151 @@ public sealed class ConvertLayoutUseCase
 
     public async Task RunAsync(bool autoSelect, CancellationToken ct)
     {
-        // 1. Release modifiers and clear the clipboard
-        _input.SendReleaseModifiers();
-        await Task.Delay(50, ct);
-        
-        var before = await _clip.ReadTextAsync();
-        await _clip.WriteTextAsync(string.Empty);
-        await Task.Delay(50, ct);
+        object? beforeSnapshot = null;
+        string? temporaryOwnershipToken = null;
 
-        // 2. Select text (if needed) and copy
-        if (autoSelect)
+        try
         {
-            // Select everything from the start of the line to the current position
-            _input.SendSelectToHome();
-            await Task.Delay(50, ct);
-        }
-        
-        _input.SendCtrlC();
-        
-        // 3. Wait for text to appear
-        string? capturedText = null;
-        for (int i = 1; i <= 20; i++)
-        {
-            await Task.Delay(20, ct);
-            var current = await _clip.ReadTextAsync();
-            if (current.ok && !string.IsNullOrWhiteSpace(current.text))
+            beforeSnapshot = await CaptureClipboardSnapshotAndCopySelectionAsync(autoSelect, ct);
+            string? capturedText = await WaitForCapturedTextAsync(ct);
+            if (string.IsNullOrWhiteSpace(capturedText))
             {
-                capturedText = current.text;
-                break;
+                return;
             }
-        }
 
-        if (string.IsNullOrWhiteSpace(capturedText))
-        {
-            if (before.snapshot is not null) await _clip.RestoreAsync(before.snapshot);
-            return;
-        }
+            var fromLayout = _focus.GetActiveLayout();
+            var toLayout = DetermineTargetLayout(fromLayout);
+            bool hasHtml = _clip.IsHtmlFormatAvailable();
 
-        // 4. Analyze and convert
-        var fromLayout = _focus.GetActiveLayout();
-        
-        // Compare only the last 4 characters (Language ID) to avoid issues with full HKL
-        bool isLeftLanguage = fromLayout.EndsWith(_options.LeftKeyLanguage.Substring(_options.LeftKeyLanguage.Length - 4), System.StringComparison.OrdinalIgnoreCase);
-        var toLayout = isLeftLanguage ? _options.RightKeyLanguage : _options.LeftKeyLanguage;
-
-        // 5. Replace text
-        bool hasHtml = _clip.IsHtmlFormatAvailable();
-
-        if (autoSelect && hasHtml)
-        {
-            // FORMATTED MODE (Facebook, etc.)
-            // To avoid breaking links at the start of the line, we do not replace the whole line.
-            // Instead, we delete only the last word and retype it.
-            
-            // 1. Cancel full-line selection (move caret to the end)
-            _input.SendRight();
-            await Task.Delay(50, ct);
-
-            // 2. Determine what exactly to delete
-            var context = GetLastWordContext(capturedText);
-            if (context.HasValue)
+            if (autoSelect && hasHtml)
             {
-                // Delete the full match length (word + optional trailing space)
-                _input.SendBackspace(context.Value.FullMatchLength);
-                await Task.Delay(50, ct);
-
-                // Convert only the word itself
-                string converted = _converter.Convert(context.Value.LastWord, fromLayout, toLayout);
-                
-                // Type the converted word and restore the trailing space
-                _input.SendText(converted + context.Value.Suffix);
-            }
-        }
-        else
-        {
-            // NORMAL MODE (Notepad and simple fields) or manual selection
-            // Use the fast clipboard-based replacement method.
-            
-            string resultString;
-            if (autoSelect)
-            {
-                var context = GetLastWordContext(capturedText);
-                if (!context.HasValue)
-                {
-                    if (before.snapshot is not null) await _clip.RestoreAsync(before.snapshot);
-                    return;
-                }
-
-                string converted = _converter.Convert(context.Value.LastWord, fromLayout, toLayout);
-                resultString = context.Value.Prefix + converted + context.Value.Suffix;
+                await ApplyFormattedReplacementAsync(capturedText, fromLayout, toLayout, ct);
             }
             else
             {
-                resultString = _converter.Convert(capturedText, fromLayout, toLayout);
+                var replacementText = BuildReplacementText(capturedText, fromLayout, toLayout, autoSelect);
+                if (replacementText is null)
+                {
+                    return;
+                }
+
+                temporaryOwnershipToken = await ApplyPlainReplacementAsync(replacementText, ct);
             }
 
-            await _clip.WriteTextAsync(resultString);
-            await Task.Delay(50, ct);
-            
-            _input.SendCtrlV();
+            await Task.Delay(InputSettleDelayMs, ct);
+            _focus.SwitchLanguage(toLayout);
         }
-
-        await Task.Delay(50, ct);
-
-        // 6. Switch keyboard layout
-        _focus.SwitchLanguage(toLayout);
-
-        // 7. Restore clipboard
-        if (before.snapshot is not null)
+        finally
         {
-            await _clip.RestoreAsync(before.snapshot);
+            await RestoreClipboardAsync(beforeSnapshot, temporaryOwnershipToken);
         }
+    }
+
+    private async Task<object?> CaptureClipboardSnapshotAndCopySelectionAsync(bool autoSelect, CancellationToken ct)
+    {
+        _input.SendReleaseModifiers();
+        await Task.Delay(InputSettleDelayMs, ct);
+
+        var beforeSnapshot = await _clip.CaptureSnapshotAsync();
+        await _clip.WriteTextAsync(string.Empty);
+        await Task.Delay(ClipboardPollDelayMs, ct);
+
+        if (autoSelect)
+        {
+            _input.SendSelectToHome();
+            await Task.Delay(InputSettleDelayMs, ct);
+        }
+
+        _input.SendCtrlC();
+        return beforeSnapshot;
+    }
+
+    private async Task<string?> WaitForCapturedTextAsync(CancellationToken ct)
+    {
+        for (int i = 1; i <= 20; i++)
+        {
+            await Task.Delay(ClipboardPollDelayMs, ct);
+            var current = await _clip.ReadTextAsync();
+            if (current.ok && !string.IsNullOrWhiteSpace(current.text))
+            {
+                return current.text;
+            }
+        }
+
+        return null;
+    }
+
+    private string DetermineTargetLayout(string fromLayout)
+    {
+        bool isLeftLanguage = fromLayout.EndsWith(
+            _options.LeftKeyLanguage.Substring(_options.LeftKeyLanguage.Length - 4),
+            System.StringComparison.OrdinalIgnoreCase);
+        return isLeftLanguage ? _options.RightKeyLanguage : _options.LeftKeyLanguage;
+    }
+
+    private async Task ApplyFormattedReplacementAsync(string capturedText, string fromLayout, string toLayout, CancellationToken ct)
+    {
+        _input.SendRight();
+        await Task.Delay(InputSettleDelayMs, ct);
+
+        var context = GetLastWordContext(capturedText);
+        if (!context.HasValue)
+        {
+            return;
+        }
+
+        _input.SendBackspace(context.Value.FullMatchLength);
+        await Task.Delay(InputSettleDelayMs, ct);
+
+        string converted = _converter.Convert(context.Value.LastWord, fromLayout, toLayout);
+        _input.SendText(converted + context.Value.Suffix);
+    }
+
+    private string? BuildReplacementText(string capturedText, string fromLayout, string toLayout, bool autoSelect)
+    {
+        if (!autoSelect)
+        {
+            return _converter.Convert(capturedText, fromLayout, toLayout);
+        }
+
+        var context = GetLastWordContext(capturedText);
+        if (!context.HasValue)
+        {
+            return null;
+        }
+
+        string converted = _converter.Convert(context.Value.LastWord, fromLayout, toLayout);
+        return context.Value.Prefix + converted + context.Value.Suffix;
+    }
+
+    private async Task<string?> ApplyPlainReplacementAsync(string replacementText, CancellationToken ct)
+    {
+        var temporaryOwnershipToken = await _clip.WriteTemporaryTextAsync(replacementText);
+        if (string.IsNullOrWhiteSpace(temporaryOwnershipToken))
+        {
+            _input.SendText(replacementText);
+            return null;
+        }
+
+        await Task.Delay(InputSettleDelayMs, ct);
+        _input.SendCtrlV();
+        return temporaryOwnershipToken;
+    }
+
+    private async Task RestoreClipboardAsync(object? beforeSnapshot, string? temporaryOwnershipToken)
+    {
+        if (beforeSnapshot is null)
+        {
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(temporaryOwnershipToken))
+        {
+            await _clip.RestoreSnapshotIfOwnedAsync(beforeSnapshot, temporaryOwnershipToken);
+            return;
+        }
+
+        await _clip.RestoreAsync(beforeSnapshot);
     }
 
     private record struct WordContext(string Prefix, string LastWord, string Suffix, int FullMatchLength);

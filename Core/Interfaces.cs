@@ -9,11 +9,13 @@ public interface IHotkeyProvider
 }
 public interface IClipboardService
 {
-    Task<(bool ok, string? text, object? snapshot)> ReadTextAsync();
+    Task<(bool ok, string? text)> ReadTextAsync();
+    Task<object?> CaptureSnapshotAsync();
     Task<bool> WriteTextAsync(string text);
+    Task<string?> WriteTemporaryTextAsync(string text);
     Task RestoreAsync(object? snapshot);
+    Task RestoreSnapshotIfOwnedAsync(object? snapshot, string ownershipToken);
     bool IsHtmlFormatAvailable();
-    Task<string?> GetHtmlTextAsync();
 }
 public interface IInputService 
 { 

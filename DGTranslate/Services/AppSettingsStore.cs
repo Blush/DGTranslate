@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 using Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DGTranslate.Services;
 
@@ -19,16 +21,19 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private readonly IConfiguration? _configuration;
     private readonly KeyboardOptions _liveKeyboardOptions;
     private readonly IHotkeyHandlerReloader _hotkeyHandlerReloader;
+    private readonly ILogger<AppSettingsStore> _logger;
 
     public AppSettingsStore(
         IConfiguration configuration,
         IHostEnvironment environment,
         KeyboardOptions liveKeyboardOptions,
-        IHotkeyHandlerReloader hotkeyHandlerReloader)
+        IHotkeyHandlerReloader hotkeyHandlerReloader,
+        ILogger<AppSettingsStore>? logger = null)
     {
         _configuration = configuration;
         _liveKeyboardOptions = liveKeyboardOptions;
         _hotkeyHandlerReloader = hotkeyHandlerReloader;
+        _logger = logger ?? NullLogger<AppSettingsStore>.Instance;
         _localSettingsPath = ResolveLocalSettingsPath(environment);
     }
 
@@ -58,7 +63,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine(ex);
+            _logger.LogError(ex, "UpdateSectionAsync failed for section '{SectionName}'.", sectionName);
             throw;
         }
 
