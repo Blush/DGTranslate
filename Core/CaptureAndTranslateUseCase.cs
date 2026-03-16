@@ -15,7 +15,7 @@ public sealed class CaptureUseCase
         _input.SendReleaseModifiers();
         await Task.Delay(20, ct);
 
-        var before = await _clip.ReadTextAsync();
+        var beforeSnapshot = await _clip.CaptureSnapshotAsync();
         await _clip.WriteTextAsync(string.Empty);
         await Task.Delay(20, ct);
         
@@ -38,14 +38,14 @@ public sealed class CaptureUseCase
         // If no text was captured, try to restore the clipboard and exit
         if (string.IsNullOrWhiteSpace(capturedText))
         {
-            if (before.snapshot is not null) await _clip.RestoreAsync(before.snapshot);
+            if (beforeSnapshot is not null) await _clip.RestoreAsync(beforeSnapshot);
             return null;
         }
 
         // Restore clipboard before returning the result
-        if (before.snapshot is not null) 
+        if (beforeSnapshot is not null) 
         {
-            await _clip.RestoreAsync(before.snapshot);
+            await _clip.RestoreAsync(beforeSnapshot);
         }
         
         return capturedText;

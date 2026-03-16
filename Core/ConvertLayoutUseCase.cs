@@ -31,7 +31,7 @@ public sealed class ConvertLayoutUseCase
         _input.SendReleaseModifiers();
         await Task.Delay(50, ct);
         
-        var before = await _clip.ReadTextAsync();
+        var beforeSnapshot = await _clip.CaptureSnapshotAsync();
         await _clip.WriteTextAsync(string.Empty);
         await Task.Delay(50, ct);
 
@@ -60,7 +60,7 @@ public sealed class ConvertLayoutUseCase
 
         if (string.IsNullOrWhiteSpace(capturedText))
         {
-            if (before.snapshot is not null) await _clip.RestoreAsync(before.snapshot);
+            if (beforeSnapshot is not null) await _clip.RestoreAsync(beforeSnapshot);
             return;
         }
 
@@ -74,6 +74,7 @@ public sealed class ConvertLayoutUseCase
         // 5. Replace text
         bool hasHtml = _clip.IsHtmlFormatAvailable();
 
+        string? temporaryOwnershipToken = null;
         if (autoSelect && hasHtml)
         {
             // FORMATTED MODE (Facebook, etc.)
@@ -110,7 +111,7 @@ public sealed class ConvertLayoutUseCase
                 var context = GetLastWordContext(capturedText);
                 if (!context.HasValue)
                 {
-                    if (before.snapshot is not null) await _clip.RestoreAsync(before.snapshot);
+                    if (beforeSnapshot is not null) await _clip.RestoreAsync(beforeSnapshot);
                     return;
                 }
 
@@ -122,7 +123,12 @@ public sealed class ConvertLayoutUseCase
                 resultString = _converter.Convert(capturedText, fromLayout, toLayout);
             }
 
-            await _clip.WriteTextAsync(resultString);
+            temporaryOwnershipToken = await _clip.WriteTemporaryTextAsync(resultString);
+            if (string.IsNullOrWhiteSpace(temporaryOwnershipToken))
+            {
+                temporaryOwnershipToken = null;
+                await _clip.WriteTextAsync(resultString);
+            }
             await Task.Delay(50, ct);
             
             _input.SendCtrlV();
@@ -134,9 +140,16 @@ public sealed class ConvertLayoutUseCase
         _focus.SwitchLanguage(toLayout);
 
         // 7. Restore clipboard
-        if (before.snapshot is not null)
+        if (beforeSnapshot is not null)
         {
-            await _clip.RestoreAsync(before.snapshot);
+            if (!string.IsNullOrWhiteSpace(temporaryOwnershipToken))
+            {
+                await _clip.RestoreSnapshotIfOwnedAsync(beforeSnapshot, temporaryOwnershipToken);
+            }
+            else
+            {
+                await _clip.RestoreAsync(beforeSnapshot);
+            }
         }
     }
 
