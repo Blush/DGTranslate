@@ -5,6 +5,9 @@ namespace Core;
 
 public sealed class ConvertLayoutUseCase
 {
+    private const int InputSettleDelayMs = 30;
+    private const int ClipboardPollDelayMs = 20;
+
     private readonly IClipboardService _clip;
     private readonly IInputService _input;
     private readonly IFocusService _focus;
@@ -58,7 +61,7 @@ public sealed class ConvertLayoutUseCase
                 temporaryOwnershipToken = await ApplyPlainReplacementAsync(replacementText, ct);
             }
 
-            await Task.Delay(50, ct);
+            await Task.Delay(InputSettleDelayMs, ct);
             _focus.SwitchLanguage(toLayout);
         }
         finally
@@ -70,16 +73,16 @@ public sealed class ConvertLayoutUseCase
     private async Task<object?> CaptureClipboardSnapshotAndCopySelectionAsync(bool autoSelect, CancellationToken ct)
     {
         _input.SendReleaseModifiers();
-        await Task.Delay(50, ct);
+        await Task.Delay(InputSettleDelayMs, ct);
 
         var beforeSnapshot = await _clip.CaptureSnapshotAsync();
         await _clip.WriteTextAsync(string.Empty);
-        await Task.Delay(20, ct);
+        await Task.Delay(ClipboardPollDelayMs, ct);
 
         if (autoSelect)
         {
             _input.SendSelectToHome();
-            await Task.Delay(50, ct);
+            await Task.Delay(InputSettleDelayMs, ct);
         }
 
         _input.SendCtrlC();
@@ -90,7 +93,7 @@ public sealed class ConvertLayoutUseCase
     {
         for (int i = 1; i <= 20; i++)
         {
-            await Task.Delay(20, ct);
+            await Task.Delay(ClipboardPollDelayMs, ct);
             var current = await _clip.ReadTextAsync();
             if (current.ok && !string.IsNullOrWhiteSpace(current.text))
             {
@@ -112,7 +115,7 @@ public sealed class ConvertLayoutUseCase
     private async Task ApplyFormattedReplacementAsync(string capturedText, string fromLayout, string toLayout, CancellationToken ct)
     {
         _input.SendRight();
-        await Task.Delay(50, ct);
+        await Task.Delay(InputSettleDelayMs, ct);
 
         var context = GetLastWordContext(capturedText);
         if (!context.HasValue)
@@ -121,7 +124,7 @@ public sealed class ConvertLayoutUseCase
         }
 
         _input.SendBackspace(context.Value.FullMatchLength);
-        await Task.Delay(50, ct);
+        await Task.Delay(InputSettleDelayMs, ct);
 
         string converted = _converter.Convert(context.Value.LastWord, fromLayout, toLayout);
         _input.SendText(converted + context.Value.Suffix);
@@ -153,7 +156,7 @@ public sealed class ConvertLayoutUseCase
             return null;
         }
 
-        await Task.Delay(50, ct);
+        await Task.Delay(InputSettleDelayMs, ct);
         _input.SendCtrlV();
         return temporaryOwnershipToken;
     }

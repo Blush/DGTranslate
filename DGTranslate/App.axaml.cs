@@ -92,7 +92,7 @@ public partial class App : Application
             try
             {
                 // Run the use case: copy the selection
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(4));
                 var text = await capture.RunAsync(cts.Token);
                 if (text is null) return;
 
