@@ -8,6 +8,8 @@ namespace DGTranslate;
 
 class Program
 {
+    private static UiInstanceGate? _uiInstanceGate;
+
     public static AppRunMode RunMode { get; private set; } = AppRunMode.Agent;
     public static string? InitialText { get; private set; }
 
@@ -25,8 +27,22 @@ class Program
             return;
         }
 
-        BuildAvaloniaApp()
-            .StartWithClassicDesktopLifetime(args);
+        _uiInstanceGate = UiInstanceGate.TryAcquire();
+        if (!_uiInstanceGate.IsPrimary)
+        {
+            UiIpcClient.TryShowRunningInstance(InitialText, retries: 5, delayMs: 100);
+            return;
+        }
+
+        try
+        {
+            BuildAvaloniaApp()
+                .StartWithClassicDesktopLifetime(args);
+        }
+        finally
+        {
+            _uiInstanceGate?.Dispose();
+        }
     }
 
     // Avalonia configuration, don't remove; also used by visual designer.

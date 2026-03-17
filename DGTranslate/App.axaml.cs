@@ -2,6 +2,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Threading;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
@@ -20,6 +21,7 @@ public partial class App : Application
 {
     private IHost? _host;
     private MainWindow? _window;
+    private UiIpcServer? _uiIpcServer;
 
     public IServiceProvider Services => _host!.Services;
 
@@ -62,6 +64,7 @@ public partial class App : Application
         _host.Start();
         ApplyUiLanguage();
         ConfigureUiMode(desktop);
+        StartUiIpcServer();
 
         base.OnFrameworkInitializationCompleted();
     }
@@ -86,9 +89,28 @@ public partial class App : Application
 
     private async void DesktopOnExit(object? sender, ControlledApplicationLifetimeExitEventArgs e)
     {
+        _uiIpcServer?.Dispose();
+
         if (_host == null) return;
         await _host.StopAsync();
         _host.Dispose();
+    }
+
+    private void StartUiIpcServer()
+    {
+        _uiIpcServer = new UiIpcServer(text =>
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                ShowMainWindow();
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    _window?.SetOriginalText(text);
+                }
+            });
+        });
+
+        _uiIpcServer.Start();
     }
 
     private void MenuAutostart_OnClick(object? sender, EventArgs e)
