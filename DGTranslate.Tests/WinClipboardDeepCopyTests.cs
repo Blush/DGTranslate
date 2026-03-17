@@ -28,7 +28,7 @@ public class WinClipboardDeepCopyTests
         var createFrom = deepCopyType!.GetMethod("CreateFrom", BindingFlags.Public | BindingFlags.Static);
         Assert.That(createFrom, Is.Not.Null);
 
-        var copied = (IDataObject?)createFrom!.Invoke(null, new object[] { source });
+        var copied = (IDataObject?)createFrom!.Invoke(null, new object?[] { source, null });
         Assert.That(copied, Is.Not.Null);
 
         var request = new FORMATETC
@@ -72,7 +72,7 @@ public class WinClipboardDeepCopyTests
         var createFrom = deepCopyType!.GetMethod("CreateFrom", BindingFlags.Public | BindingFlags.Static);
         Assert.That(createFrom, Is.Not.Null);
 
-        var copied = (IDataObject?)createFrom!.Invoke(null, new object[] { source });
+        var copied = (IDataObject?)createFrom!.Invoke(null, new object?[] { source, null });
         Assert.That(copied, Is.Not.Null);
 
         var request = new FORMATETC
