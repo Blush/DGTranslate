@@ -16,7 +16,6 @@ public interface IClipboardService
     Task RestoreAsync(object? snapshot);
     Task RestoreSnapshotIfOwnedAsync(object? snapshot, string ownershipToken);
     bool IsHtmlFormatAvailable();
-    Task<string?> GetHtmlTextAsync();
 }
 public interface IInputService 
 { 

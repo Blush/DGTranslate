@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Core;
@@ -18,8 +17,6 @@ public class WinClipboardService : IClipboardService
 {
     private const int MaxRetries = 10;
     private const int RetryDelayMs = 20;
-    private const int RestoreMaxRetries = 10;
-    private const int RestoreRetryDelayMs = 20;
 
     private readonly IClipboard _clipboard = new Clipboard();
     private readonly ILogger<WinClipboardService> _logger;
@@ -114,9 +111,7 @@ public class WinClipboardService : IClipboardService
                 if (snapshot is ClipboardSnapshot clipboardSnapshot)
                 {
                     RetryClipboard(
-                        () => RestoreSnapshotInternal(clipboardSnapshot),
-                        RestoreMaxRetries,
-                        RestoreRetryDelayMs);
+                        () => RestoreSnapshotInternal(clipboardSnapshot));
                 }
             }
             catch (Exception ex)
@@ -156,9 +151,7 @@ public class WinClipboardService : IClipboardService
                 }
 
                 RetryClipboard(
-                    () => RestoreSnapshotInternal(clipboardSnapshot),
-                    RestoreMaxRetries,
-                    RestoreRetryDelayMs);
+                    () => RestoreSnapshotInternal(clipboardSnapshot));
             }
             catch (Exception ex)
             {
@@ -180,22 +173,6 @@ public class WinClipboardService : IClipboardService
         return RunInStaAsync(() => IsClipboardFormatAvailable(HtmlFormat)).GetAwaiter().GetResult();
     }
 
-    public Task<string?> GetHtmlTextAsync()
-    {
-        return RunInStaAsync(() =>
-        {
-            try
-            {
-                return RetryClipboard(ReadClipboardHtmlTextInternal);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "GetHtmlTextAsync failed.");
-                return null;
-            }
-        });
-    }
-
     private static bool RestoreSnapshotInternal(ClipboardSnapshot snapshot)
     {
         int setHr = OleSetClipboard(snapshot.DataObject);
@@ -211,52 +188,6 @@ public class WinClipboardService : IClipboardService
         }
 
         return true;
-    }
-
-    private static string? ReadClipboardHtmlTextInternal()
-    {
-        if (!OpenClipboard(IntPtr.Zero))
-        {
-            return null;
-        }
-
-        try
-        {
-            IntPtr hGlobal = GetClipboardData(HtmlFormat);
-            if (hGlobal == IntPtr.Zero)
-            {
-                return null;
-            }
-
-            IntPtr pData = GlobalLock(hGlobal);
-            if (pData == IntPtr.Zero)
-            {
-                return null;
-            }
-
-            try
-            {
-                int size = (int)GlobalSize(hGlobal);
-                byte[] data = new byte[size];
-                Marshal.Copy(pData, data, 0, size);
-
-                int length = Array.IndexOf(data, (byte)0);
-                if (length == -1)
-                {
-                    length = size;
-                }
-
-                return Encoding.UTF8.GetString(data, 0, length);
-            }
-            finally
-            {
-                GlobalUnlock(hGlobal);
-            }
-        }
-        finally
-        {
-            CloseClipboard();
-        }
     }
 
     private static T RetryClipboard<T>(Func<T> operation, int maxRetries = MaxRetries, int retryDelayMs = RetryDelayMs)
@@ -448,9 +379,7 @@ public class WinClipboardService : IClipboardService
                         source.GetData(ref request, out STGMEDIUM medium);
                         try
                         {
-                            if (result.TryAdd(request, medium))
-                            {
-                            }
+                            result.TryAdd(request, medium);
                         }
                         finally
                         {
@@ -719,7 +648,6 @@ public class WinClipboardService : IClipboardService
             if ((mask & TYMED.TYMED_GDI) != 0) yield return TYMED.TYMED_GDI;
             if ((mask & TYMED.TYMED_ENHMF) != 0) yield return TYMED.TYMED_ENHMF;
             if ((mask & TYMED.TYMED_MFPICT) != 0) yield return TYMED.TYMED_MFPICT;
-            if ((mask & TYMED.TYMED_ISTORAGE) != 0) yield return TYMED.TYMED_ISTORAGE;
         }
 
         private static byte[] CopyHGlobalToBytes(IntPtr hGlobal)
@@ -1036,15 +964,6 @@ public class WinClipboardService : IClipboardService
 
     [DllImport("user32.dll")]
     private static extern uint GetClipboardSequenceNumber();
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool OpenClipboard(IntPtr hWndNewOwner);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool CloseClipboard();
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern IntPtr GetClipboardData(uint uFormat);
 
     [DllImport("ole32.dll")]
     private static extern int OleGetClipboard(out IDataObject? ppDataObj);
