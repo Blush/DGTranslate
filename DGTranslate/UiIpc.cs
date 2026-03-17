@@ -17,6 +17,16 @@ internal static class UiIpcClient
 {
     public static bool TryShowRunningInstance(string? initialText, int retries = 5, int delayMs = 100)
     {
+        return TrySendCommand("SHOW", initialText ?? string.Empty, retries, delayMs);
+    }
+
+    public static bool TryShutdownRunningInstance(int retries = 3, int delayMs = 80)
+    {
+        return TrySendCommand("SHUTDOWN", string.Empty, retries, delayMs);
+    }
+
+    private static bool TrySendCommand(string command, string payload, int retries, int delayMs)
+    {
         if (retries < 1)
         {
             retries = 1;
@@ -35,8 +45,8 @@ internal static class UiIpcClient
                 client.Connect(80);
 
                 using var writer = new BinaryWriter(client, Encoding.UTF8, leaveOpen: true);
-                writer.Write("SHOW");
-                writer.Write(initialText ?? string.Empty);
+                writer.Write(command);
+                writer.Write(payload);
                 writer.Flush();
                 return true;
             }
@@ -99,12 +109,14 @@ internal sealed class UiInstanceGate : IDisposable
 internal sealed class UiIpcServer : IDisposable
 {
     private readonly Action<string?> _onShowRequested;
+    private readonly Action _onShutdownRequested;
     private readonly CancellationTokenSource _cts = new();
     private Task? _loopTask;
 
-    public UiIpcServer(Action<string?> onShowRequested)
+    public UiIpcServer(Action<string?> onShowRequested, Action onShutdownRequested)
     {
         _onShowRequested = onShowRequested;
+        _onShutdownRequested = onShutdownRequested;
     }
 
     public void Start()
@@ -142,13 +154,18 @@ internal sealed class UiIpcServer : IDisposable
 
                 using var reader = new BinaryReader(server, Encoding.UTF8, leaveOpen: true);
                 var command = reader.ReadString();
-                if (!string.Equals(command, "SHOW", StringComparison.Ordinal))
+                if (string.Equals(command, "SHOW", StringComparison.Ordinal))
                 {
+                    var text = reader.ReadString();
+                    _onShowRequested(string.IsNullOrWhiteSpace(text) ? null : text);
                     continue;
                 }
 
-                var text = reader.ReadString();
-                _onShowRequested(string.IsNullOrWhiteSpace(text) ? null : text);
+                if (string.Equals(command, "SHUTDOWN", StringComparison.Ordinal))
+                {
+                    _ = reader.ReadString();
+                    _onShutdownRequested();
+                }
             }
             catch (OperationCanceledException)
             {

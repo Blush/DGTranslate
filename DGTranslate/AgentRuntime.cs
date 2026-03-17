@@ -147,6 +147,7 @@ internal sealed class AgentTrayContext : ApplicationContext
 
     protected override void ExitThreadCore()
     {
+        UiIpcClient.TryShutdownRunningInstance();
         _notifyIcon.Visible = false;
         _notifyIcon.Dispose();
         base.ExitThreadCore();
