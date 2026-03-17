@@ -8,6 +8,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Core;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using TextCopy;
 
 namespace DGTranslate.Services;
@@ -20,10 +22,16 @@ public class WinClipboardService : IClipboardService
     private const int RestoreRetryDelayMs = 20;
 
     private readonly IClipboard _clipboard = new Clipboard();
+    private readonly ILogger<WinClipboardService> _logger;
     private static readonly StaDispatcher Dispatcher = new();
 
     private static readonly uint HtmlFormat = RegisterClipboardFormat("HTML Format");
     private static readonly ConcurrentDictionary<string, uint> OwnedClipboardSequenceByToken = new(StringComparer.Ordinal);
+
+    public WinClipboardService(ILogger<WinClipboardService>? logger = null)
+    {
+        _logger = logger ?? NullLogger<WinClipboardService>.Instance;
+    }
 
     public Task<(bool ok, string? text)> ReadTextAsync()
     {
@@ -53,7 +61,17 @@ public class WinClipboardService : IClipboardService
                         return null;
                     }
 
-                    var copied = DeepCopiedDataObject.CreateFrom(sourceDataObject);
+                    var copied = DeepCopiedDataObject.CreateFrom(sourceDataObject, (message, ex) =>
+                    {
+                        if (ex is null)
+                        {
+                            _logger.LogWarning("{Message}", message);
+                        }
+                        else
+                        {
+                            _logger.LogWarning(ex, "{Message}", message);
+                        }
+                    });
                     var snapshot = new ClipboardSnapshot(copied);
 
                     return snapshot;
@@ -61,7 +79,7 @@ public class WinClipboardService : IClipboardService
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine(ex);
+                _logger.LogError(ex, "CaptureSnapshotAsync failed.");
                 return null;
             }
         });
@@ -103,7 +121,7 @@ public class WinClipboardService : IClipboardService
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine(ex);
+                _logger.LogError(ex, "RestoreAsync failed.");
             }
             finally
             {
@@ -144,7 +162,7 @@ public class WinClipboardService : IClipboardService
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine(ex);
+                _logger.LogError(ex, "RestoreSnapshotIfOwnedAsync failed.");
             }
             finally
             {
@@ -172,7 +190,7 @@ public class WinClipboardService : IClipboardService
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine(ex);
+                _logger.LogError(ex, "GetHtmlTextAsync failed.");
                 return null;
             }
         });
@@ -267,7 +285,7 @@ public class WinClipboardService : IClipboardService
         throw new InvalidOperationException("Clipboard operation failed.");
     }
 
-    private static async Task<T> RetryClipboardAsync<T>(Func<Task<T>> operation, T fallback, int maxRetries = MaxRetries, int retryDelayMs = RetryDelayMs)
+    private async Task<T> RetryClipboardAsync<T>(Func<Task<T>> operation, T fallback, int maxRetries = MaxRetries, int retryDelayMs = RetryDelayMs)
     {
         Exception? lastException = null;
 
@@ -287,7 +305,7 @@ public class WinClipboardService : IClipboardService
 
         if (lastException is not null)
         {
-            Console.Error.WriteLine(lastException);
+            _logger.LogWarning(lastException, "Clipboard async operation failed after retries; returning fallback.");
         }
 
         return fallback;
@@ -402,7 +420,7 @@ public class WinClipboardService : IClipboardService
 
         private readonly List<Entry> _entries = new();
 
-        public static DeepCopiedDataObject CreateFrom(IDataObject source)
+        public static DeepCopiedDataObject CreateFrom(IDataObject source, Action<string, Exception?>? logWarning = null)
         {
             var result = new DeepCopiedDataObject();
 
@@ -439,8 +457,15 @@ public class WinClipboardService : IClipboardService
                             ReleaseStgMedium(ref medium);
                         }
                     }
-                    catch (COMException)
+                    catch (COMException ex)
                     {
+                        // DV_E_FORMATETC / DV_E_TYMED are expected while probing alternative TYMED values.
+                        if (ex.ErrorCode != DVEFormatEtc && ex.ErrorCode != DVETymed)
+                        {
+                            logWarning?.Invoke(
+                                $"DeepCopiedDataObject.CreateFrom: GetData failed for cfFormat={request.cfFormat}, tymed={request.tymed}, aspect={request.dwAspect}, lindex={request.lindex}, hresult=0x{ex.ErrorCode:X8}.",
+                                ex);
+                        }
                     }
                 }
             }
