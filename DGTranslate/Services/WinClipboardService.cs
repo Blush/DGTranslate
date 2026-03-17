@@ -18,7 +18,6 @@ public class WinClipboardService : IClipboardService
     private const int RetryDelayMs = 20;
     private const int RestoreMaxRetries = 10;
     private const int RestoreRetryDelayMs = 20;
-    private static readonly bool DiagnosticLogsEnabled = true;
 
     private readonly IClipboard _clipboard = new Clipboard();
     private static readonly StaDispatcher Dispatcher = new();
@@ -41,7 +40,7 @@ public class WinClipboardService : IClipboardService
         {
             try
             {
-                return RetryClipboard("CaptureSnapshot/OleGetClipboard", () =>
+                return RetryClipboard(() =>
                 {
                     int hr = OleGetClipboard(out var sourceDataObject);
                     if (hr < 0)
@@ -54,16 +53,8 @@ public class WinClipboardService : IClipboardService
                         return null;
                     }
 
-                    OleDataObjectDebugger.Dump(sourceDataObject, "got from the clipboard");
-
                     var copied = DeepCopiedDataObject.CreateFrom(sourceDataObject);
                     var snapshot = new ClipboardSnapshot(copied);
-                    LogDiag($"[H2] Captured deep snapshot id={snapshot.Id}, formats={copied.FormatCount}, seq={GetClipboardSequenceNumber()}");
-
-                    if (Marshal.IsComObject(sourceDataObject))
-                    {
-                        Marshal.ReleaseComObject(sourceDataObject);
-                    }
 
                     return snapshot;
                 });
@@ -92,7 +83,6 @@ public class WinClipboardService : IClipboardService
             await _clipboard.SetTextAsync(text);
             string token = Guid.NewGuid().ToString("N");
             OwnedClipboardSequenceByToken[token] = GetClipboardSequenceNumber();
-            LogDiag($"[H1] Temp write token={token}, seq={OwnedClipboardSequenceByToken[token]}");
             return token;
         }, (string?)null);
     }
@@ -106,7 +96,6 @@ public class WinClipboardService : IClipboardService
                 if (snapshot is ClipboardSnapshot clipboardSnapshot)
                 {
                     RetryClipboard(
-                        "RestoreAsync/RestoreSnapshotInternal",
                         () => RestoreSnapshotInternal(clipboardSnapshot),
                         RestoreMaxRetries,
                         RestoreRetryDelayMs);
@@ -139,19 +128,16 @@ public class WinClipboardService : IClipboardService
 
                 if (!OwnedClipboardSequenceByToken.TryGetValue(ownershipToken, out var ownedSequence))
                 {
-                    LogDiag($"[H1] RestoreIfOwned skip: token not found token={ownershipToken}");
                     return;
                 }
 
                 uint currentSequence = GetClipboardSequenceNumber();
                 if (currentSequence != ownedSequence)
                 {
-                    Console.WriteLine("Clipboard restore skipped: clipboard content changed.");
                     return;
                 }
 
                 RetryClipboard(
-                    "RestoreIfOwned/RestoreSnapshotInternal",
                     () => RestoreSnapshotInternal(clipboardSnapshot),
                     RestoreMaxRetries,
                     RestoreRetryDelayMs);
@@ -182,7 +168,7 @@ public class WinClipboardService : IClipboardService
         {
             try
             {
-                return RetryClipboard("GetHtmlText/ReadClipboardHtmlTextInternal", ReadClipboardHtmlTextInternal);
+                return RetryClipboard(ReadClipboardHtmlTextInternal);
             }
             catch (Exception ex)
             {
@@ -194,16 +180,18 @@ public class WinClipboardService : IClipboardService
 
     private static bool RestoreSnapshotInternal(ClipboardSnapshot snapshot)
     {
-        LogDiag($"[H2] RestoreSnapshotInternal start snapshot={snapshot.Id}, disposed={snapshot.IsDisposed}, seqBefore={GetClipboardSequenceNumber()}");
-
         int setHr = OleSetClipboard(snapshot.DataObject);
         if (setHr < 0)
         {
-            LogDiag($"[H2] OleSetClipboard FAILED snapshot={snapshot.Id}, hr=0x{setHr:X8}");
             Marshal.ThrowExceptionForHR(setHr);
         }
 
-        LogDiag($"[H2] OleSetClipboard OK snapshot={snapshot.Id}, seqAfterSet={GetClipboardSequenceNumber()}");
+        int flushHr = OleFlushClipboard();
+        if (flushHr < 0)
+        {
+            Marshal.ThrowExceptionForHR(flushHr);
+        }
+
         return true;
     }
 
@@ -253,7 +241,7 @@ public class WinClipboardService : IClipboardService
         }
     }
 
-    private static T RetryClipboard<T>(string operationName, Func<T> operation, int maxRetries = MaxRetries, int retryDelayMs = RetryDelayMs)
+    private static T RetryClipboard<T>(Func<T> operation, int maxRetries = MaxRetries, int retryDelayMs = RetryDelayMs)
     {
         Exception? lastException = null;
 
@@ -266,7 +254,6 @@ public class WinClipboardService : IClipboardService
             catch (Exception ex)
             {
                 lastException = ex;
-                LogDiag($"[Retry] {operationName} failed attempt={i + 1}/{maxRetries}, ex={ex.GetType().Name}, hr=0x{ex.HResult:X8}, msg={ex.Message}");
             }
 
             Thread.Sleep(retryDelayMs);
@@ -293,7 +280,6 @@ public class WinClipboardService : IClipboardService
             catch (Exception ex)
             {
                 lastException = ex;
-                LogDiag($"[RetryAsync] failed attempt={i + 1}/{maxRetries}, ex={ex.GetType().Name}, hr=0x{ex.HResult:X8}, msg={ex.Message}");
             }
 
             await Task.Delay(retryDelayMs);
@@ -396,29 +382,14 @@ public class WinClipboardService : IClipboardService
         public ClipboardSnapshot(DeepCopiedDataObject dataObject)
         {
             DataObject = dataObject;
-            Id = Guid.NewGuid().ToString("N");
         }
 
         public DeepCopiedDataObject DataObject { get; }
-        public string Id { get; }
-        public bool IsDisposed { get; private set; }
 
         public void Dispose()
         {
-            IsDisposed = true;
             DataObject.Dispose();
-            LogDiag($"[H4] Snapshot dispose id={Id}");
         }
-    }
-
-    private static void LogDiag(string message)
-    {
-        if (!DiagnosticLogsEnabled)
-        {
-            return;
-        }
-
-        Console.WriteLine($"[ClipboardDiag] {DateTime.Now:HH:mm:ss.fff} {message}");
     }
 
     private sealed class DeepCopiedDataObject : IDataObject, IDisposable
@@ -430,7 +401,6 @@ public class WinClipboardService : IClipboardService
         private const int DVETymed = unchecked((int)0x80040068);
 
         private readonly List<Entry> _entries = new();
-        public int FormatCount => _entries.Count;
 
         public static DeepCopiedDataObject CreateFrom(IDataObject source)
         {
@@ -462,7 +432,6 @@ public class WinClipboardService : IClipboardService
                         {
                             if (result.TryAdd(request, medium))
                             {
-                                LogDiag($"[DeepCopy] Added format={request.cfFormat}, tymed={medium.tymed}");
                             }
                         }
                         finally
@@ -532,11 +501,19 @@ public class WinClipboardService : IClipboardService
             var entry = FindEntry(formatetc);
             if (entry is null)
             {
-                LogDiag($"[DeepCopy/GetData] miss cf={formatetc.cfFormat}, tymed={formatetc.tymed}, aspect={formatetc.dwAspect}, lindex={formatetc.lindex}");
-                throw new COMException("Unsupported format.", DVEFormatEtc);
+                entry = FindEntryIgnoringTymed(formatetc);
+                if (entry is null)
+                {
+                    throw new COMException("Unsupported format.", DVEFormatEtc);
+                }
             }
 
-            LogDiag($"[DeepCopy/GetData] hit cf={formatetc.cfFormat}, reqTymed={formatetc.tymed}, entryTymed={entry.Format.tymed}, aspect={formatetc.dwAspect}, lindex={formatetc.lindex}");
+            if (TryPickRequestedTymed(formatetc.tymed, entry, out var requestedTymed))
+            {
+                medium = entry.CreateMedium(requestedTymed);
+                return;
+            }
+
             medium = entry.CreateMedium();
         }
 
@@ -548,9 +525,20 @@ public class WinClipboardService : IClipboardService
         public int QueryGetData(ref FORMATETC formatetc)
         {
             var entry = FindEntry(formatetc);
-            int result = entry is null ? DVEFormatEtc : SOk;
-            LogDiag($"[DeepCopy/Query] cf={formatetc.cfFormat}, tymed={formatetc.tymed}, aspect={formatetc.dwAspect}, lindex={formatetc.lindex}, hr=0x{result:X8}");
-            return result;
+            if (entry is not null)
+            {
+                return SOk;
+            }
+
+            entry = FindEntryIgnoringTymed(formatetc);
+            if (entry is null)
+            {
+                return DVEFormatEtc;
+            }
+
+            return formatetc.tymed == 0 || TryPickRequestedTymed(formatetc.tymed, entry, out _)
+                ? SOk
+                : DVETymed;
         }
 
         public int GetCanonicalFormatEtc(ref FORMATETC formatetcIn, out FORMATETC formatetcOut)
@@ -572,13 +560,13 @@ public class WinClipboardService : IClipboardService
                 throw new COMException("Only DATADIR_GET is supported.", ENotImpl);
             }
 
-            var formats = new FORMATETC[_entries.Count];
+            var formats = new List<FORMATETC>(_entries.Count);
             for (int i = 0; i < _entries.Count; i++)
             {
-                formats[i] = _entries[i].Format;
+                formats.Add(_entries[i].Format);
             }
 
-            return new FormatEtcEnumerator(formats);
+            return new FormatEtcEnumerator(formats.ToArray());
         }
 
         public int DAdvise(ref FORMATETC pFormatetc, ADVF advf, IAdviseSink adviseSink, out int connection)
@@ -601,17 +589,7 @@ public class WinClipboardService : IClipboardService
         {
             foreach (var entry in _entries)
             {
-                if (entry.Format.cfFormat != request.cfFormat)
-                {
-                    continue;
-                }
-
-                if (request.dwAspect != 0 && entry.Format.dwAspect != request.dwAspect)
-                {
-                    continue;
-                }
-
-                if (request.lindex != -1 && entry.Format.lindex != request.lindex)
+                if (!IsMetaMatch(entry.Format, request))
                 {
                     continue;
                 }
@@ -626,6 +604,87 @@ public class WinClipboardService : IClipboardService
 
             return null;
         }
+
+        private Entry? FindEntryIgnoringTymed(FORMATETC request)
+        {
+            foreach (var entry in _entries)
+            {
+                if (IsMetaMatch(entry.Format, request))
+                {
+                    return entry;
+                }
+            }
+
+            return null;
+        }
+
+        private static bool IsMetaMatch(FORMATETC stored, FORMATETC request)
+        {
+            if (stored.cfFormat != request.cfFormat)
+            {
+                return false;
+            }
+
+            if (request.dwAspect != 0 && stored.dwAspect != request.dwAspect)
+            {
+                return false;
+            }
+
+            if (request.lindex != -1 && stored.lindex != request.lindex)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool TryPickRequestedTymed(TYMED requestedMask, Entry entry, out TYMED picked)
+        {
+            picked = default;
+            if (requestedMask == 0)
+            {
+                return false;
+            }
+
+            if ((requestedMask & TYMED.TYMED_HGLOBAL) != 0 && entry.CanProvideAs(TYMED.TYMED_HGLOBAL))
+            {
+                picked = TYMED.TYMED_HGLOBAL;
+                return true;
+            }
+
+            if ((requestedMask & TYMED.TYMED_ISTREAM) != 0 && entry.CanProvideAs(TYMED.TYMED_ISTREAM))
+            {
+                picked = TYMED.TYMED_ISTREAM;
+                return true;
+            }
+
+            if ((requestedMask & TYMED.TYMED_FILE) != 0 && entry.CanProvideAs(TYMED.TYMED_FILE))
+            {
+                picked = TYMED.TYMED_FILE;
+                return true;
+            }
+
+            if ((requestedMask & TYMED.TYMED_GDI) != 0 && entry.CanProvideAs(TYMED.TYMED_GDI))
+            {
+                picked = TYMED.TYMED_GDI;
+                return true;
+            }
+
+            if ((requestedMask & TYMED.TYMED_ENHMF) != 0 && entry.CanProvideAs(TYMED.TYMED_ENHMF))
+            {
+                picked = TYMED.TYMED_ENHMF;
+                return true;
+            }
+
+            if ((requestedMask & TYMED.TYMED_MFPICT) != 0 && entry.CanProvideAs(TYMED.TYMED_MFPICT))
+            {
+                picked = TYMED.TYMED_MFPICT;
+                return true;
+            }
+
+            return false;
+        }
+
 
         private static IEnumerable<TYMED> ExpandTymed(TYMED mask)
         {
@@ -751,7 +810,12 @@ public class WinClipboardService : IClipboardService
 
             public STGMEDIUM CreateMedium()
             {
-                switch (DataKind)
+                return CreateMedium(DataKind);
+            }
+
+            public STGMEDIUM CreateMedium(TYMED requested)
+            {
+                switch (requested)
                 {
                     case TYMED.TYMED_HGLOBAL:
                         return new STGMEDIUM
@@ -778,6 +842,11 @@ public class WinClipboardService : IClipboardService
                     case TYMED.TYMED_ENHMF:
                     case TYMED.TYMED_MFPICT:
                     {
+                        if (DataKind != requested)
+                        {
+                            throw new COMException("Unsupported medium type.", DVETymed);
+                        }
+
                         IntPtr dup = OleDuplicateData(Handle, (uint)Format.cfFormat, 0);
                         if (dup == IntPtr.Zero)
                         {
@@ -794,6 +863,25 @@ public class WinClipboardService : IClipboardService
                     default:
                         throw new COMException("Unsupported medium type.", DVETymed);
                 }
+            }
+
+            public bool CanProvideAs(TYMED requested)
+            {
+                if (requested == DataKind)
+                {
+                    return true;
+                }
+
+                return requested switch
+                {
+                    TYMED.TYMED_HGLOBAL => Bytes is not null,
+                    TYMED.TYMED_ISTREAM => Bytes is not null,
+                    TYMED.TYMED_FILE => FilePath is not null,
+                    TYMED.TYMED_GDI => DataKind == TYMED.TYMED_GDI && Handle != IntPtr.Zero,
+                    TYMED.TYMED_ENHMF => DataKind == TYMED.TYMED_ENHMF && Handle != IntPtr.Zero,
+                    TYMED.TYMED_MFPICT => DataKind == TYMED.TYMED_MFPICT && Handle != IntPtr.Zero,
+                    _ => false
+                };
             }
 
             public void Dispose()
@@ -938,6 +1026,9 @@ public class WinClipboardService : IClipboardService
 
     [DllImport("ole32.dll")]
     private static extern int OleSetClipboard(IDataObject? pDataObj);
+
+    [DllImport("ole32.dll")]
+    private static extern int OleFlushClipboard();
 
     [DllImport("ole32.dll")]
     private static extern int OleInitialize(IntPtr pvReserved);

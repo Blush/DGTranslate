@@ -11,43 +11,45 @@ public sealed class CaptureUseCase
 
     public async Task<string?> RunAsync(CancellationToken ct)
     {
-        // Release modifiers (e.g., Ctrl that triggered this use case)
-        _input.SendReleaseModifiers();
-        await Task.Delay(20, ct);
-
-        var beforeSnapshot = await _clip.CaptureSnapshotAsync();
-        await _clip.WriteTextAsync(string.Empty);
-        await Task.Delay(20, ct);
-        
-        _input.SendCtrlC();
-
-        // Wait for text to appear in the clipboard (up to 400ms)
-        string? capturedText = null;
-        for (int i = 1; i <= 20; i++)
+        object? beforeSnapshot = null;
+        try
         {
+            // Release modifiers (e.g., Ctrl that triggered this use case)
+            _input.SendReleaseModifiers();
             await Task.Delay(20, ct);
-            var current = await _clip.ReadTextAsync();
-            
-            if (current.ok && !string.IsNullOrWhiteSpace(current.text))
-            {
-                capturedText = current.text;
-                break;
-            }
-        }
 
-        // If no text was captured, try to restore the clipboard and exit
-        if (string.IsNullOrWhiteSpace(capturedText))
+            beforeSnapshot = await _clip.CaptureSnapshotAsync();
+            await _clip.WriteTextAsync(string.Empty);
+            await Task.Delay(20, ct);
+
+            _input.SendCtrlC();
+
+            // Wait for text to appear in the clipboard (up to 400ms)
+            string? capturedText = null;
+            for (int i = 1; i <= 20; i++)
+            {
+                await Task.Delay(20, ct);
+                var current = await _clip.ReadTextAsync();
+
+                if (current.ok && !string.IsNullOrWhiteSpace(current.text))
+                {
+                    capturedText = current.text;
+                    break;
+                }
+            }
+
+            return string.IsNullOrWhiteSpace(capturedText) ? null : capturedText;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            if (beforeSnapshot is not null) await _clip.RestoreAsync(beforeSnapshot);
             return null;
         }
-
-        // Restore clipboard before returning the result
-        if (beforeSnapshot is not null) 
+        finally
         {
-            await _clip.RestoreAsync(beforeSnapshot);
+            if (beforeSnapshot is not null)
+            {
+                await _clip.RestoreAsync(beforeSnapshot);
+            }
         }
-        
-        return capturedText;
     }
 }

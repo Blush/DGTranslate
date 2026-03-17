@@ -86,18 +86,29 @@ public partial class App : Application
         // Text capture handler (shared for all triggers)
         Action captureAction = async () =>
         {
-            // Run the use case: copy the selection
-            var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            var text = await capture.RunAsync(cts.Token);
-            if (text is null) return;
-
-            // Update UI and show the window
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            try
             {
-                _window!.SetOriginalText(text);
-                if (!_window.IsVisible) _window.Show();
-                _window.Activate();
-            });
+                // Run the use case: copy the selection
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                var text = await capture.RunAsync(cts.Token);
+                if (text is null) return;
+
+                // Update UI and show the window
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    _window!.SetOriginalText(text);
+                    if (!_window.IsVisible) _window.Show();
+                    _window.Activate();
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                // User/action timeout cancellation is expected and should not crash the app.
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine(ex);
+            }
         };
 
         hotkeyActions.Capture = captureAction;
