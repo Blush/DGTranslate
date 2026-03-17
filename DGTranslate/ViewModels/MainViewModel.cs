@@ -9,6 +9,8 @@ using Core;
 using DGTranslate.Models;
 using DGTranslate.Resources;
 using DGTranslate.Services;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DGTranslate.ViewModels;
 
@@ -18,6 +20,7 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly ILanguageService _languageService;
     private readonly IUiAlertService _alertService;
     private readonly IUiLocalizationService _uiLocalization;
+    private readonly ILogger<MainViewModel> _logger;
 
     private string _originalText = string.Empty;
     private string _translatedText = string.Empty;
@@ -43,12 +46,14 @@ public class MainViewModel : INotifyPropertyChanged
         ITranslator translator,
         ILanguageService languageService,
         IUiAlertService alertService,
-        IUiLocalizationService uiLocalization)
+        IUiLocalizationService uiLocalization,
+        ILogger<MainViewModel>? logger = null)
     {
         _translator = translator;
         _languageService = languageService;
         _alertService = alertService;
         _uiLocalization = uiLocalization;
+        _logger = logger ?? NullLogger<MainViewModel>.Instance;
         _uiLocalization.LanguageChanged += OnUiLanguageChanged;
         Init();
     }
@@ -483,6 +488,11 @@ public class MainViewModel : INotifyPropertyChanged
             var source = SelectedLangFrom?.Code ?? "auto";
             
             var result = await _translator.TranslateAsync(text, source, target, ct);
+            if (result is null)
+            {
+                _logger.LogWarning("Translator returned null result for source '{Source}' and target '{Target}'.", source, target);
+                return;
+            }
             
             if (!ct.IsCancellationRequested)
             {
@@ -502,10 +512,17 @@ public class MainViewModel : INotifyPropertyChanged
                     result.Text);
             }
         }
-        catch (TaskCanceledException) { }
+        catch (TaskCanceledException ex)
+        {
+            // Cancellation is expected for debounce/restart flows, but log unexpected cancel causes.
+            if (!ct.IsCancellationRequested)
+            {
+                _logger.LogWarning(ex, "Translation task was canceled without cancellation request.");
+            }
+        }
         catch (Exception ex)
         {
-            Console.Error.WriteLine(ex);
+            _logger.LogError(ex, "PerformTranslation failed.");
             TranslatedText = $"[Error: {ex.Message}]";
         }
     }

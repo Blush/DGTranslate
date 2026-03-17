@@ -15,6 +15,7 @@ using DGTranslate.Presentation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Settings.Configuration;
 
@@ -24,6 +25,7 @@ public partial class App : Application
 {
     private IHost? _host;
     private MainWindow? _window;
+    private ILogger<App>? _logger;
     public IServiceProvider Services => _host!.Services; // careful: after _host.Start()
     public override void Initialize()
     {
@@ -70,6 +72,7 @@ public partial class App : Application
             .Build();
 
         _host.Start();
+        _logger = _host.Services.GetService<ILogger<App>>();
 
         ApplyUiLanguage();
 
@@ -107,7 +110,7 @@ public partial class App : Application
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine(ex);
+                _logger?.LogError(ex, "Capture hotkey action failed.");
             }
         };
 
