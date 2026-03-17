@@ -1,7 +1,6 @@
 using System;
 using Core;
 using Core.Input;
-using Avalonia.Threading;
 
 namespace DGTranslate.Services.HotkeyHandlers;
 
@@ -19,7 +18,7 @@ public sealed class WinHotkeyHandlerFactory : IHotkeyHandlerFactory
         return trigger.Kind switch
         {
             HotkeyTriggerKind.DoubleCtrl when _options.AllowQuickTranslate =>
-                new HotkeyHandlerDoubleControl(_options, () => { Dispatcher.UIThread.Post(callback); }),
+                new HotkeyHandlerDoubleControl(_options, callback),
             HotkeyTriggerKind.Hotkey =>
                 new HotkeyHandlerSimple(trigger.Hotkey, callback),
             _ => null

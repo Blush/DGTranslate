@@ -10,16 +10,28 @@ namespace DGTranslate.Services;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddWindowsPlatformServices(this IServiceCollection services)
+    public static IServiceCollection AddWindowsPlatformServices(
+        this IServiceCollection services,
+        bool enableObservers = true,
+        bool enableUiIntegration = true)
     {
         services.AddSingleton<HotkeyActions>();
         services.AddSingleton(sp => sp.GetRequiredService<IOptions<KeyboardOptions>>().Value);
-        services.AddSingleton<IHotkeyHandlerFactory, WinHotkeyHandlerFactory>();
-        services.AddSingleton<IHotkeyProvider, KeyboardOptionsHotkeyProvider>();
-        services.AddSingleton<IHotkeyProvider, AppHotkeyProvider>();
-        services.AddSingleton<WinKeyboardHookService>();
-        services.AddSingleton<IHotkeyHandlerReloader>(sp => sp.GetRequiredService<WinKeyboardHookService>());
-        services.AddHostedService(sp => sp.GetRequiredService<WinKeyboardHookService>());
+
+        if (enableObservers)
+        {
+            services.AddSingleton<IHotkeyHandlerFactory, WinHotkeyHandlerFactory>();
+            services.AddSingleton<IHotkeyProvider, KeyboardOptionsHotkeyProvider>();
+            services.AddSingleton<IHotkeyProvider, AppHotkeyProvider>();
+            services.AddSingleton<WinKeyboardHookService>();
+            services.AddSingleton<IHotkeyHandlerReloader>(sp => sp.GetRequiredService<WinKeyboardHookService>());
+            services.AddHostedService(sp => sp.GetRequiredService<WinKeyboardHookService>());
+        }
+        else
+        {
+            services.AddSingleton<IHotkeyHandlerReloader, NoopHotkeyHandlerReloader>();
+        }
+
         services.AddSingleton<CaptureUseCase>();
         services.AddSingleton<IClipboardService, WinClipboardService>();
         services.AddSingleton<ILanguageService, JsonLanguageService>();
@@ -30,8 +42,16 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ILayoutConversionService, LayoutConversionService>();
         services.AddSingleton<IAutostartService, WinAutostartService>();
         services.AddSingleton<IAppSettingsStore, AppSettingsStore>();
-        services.AddSingleton<IUiAlertService, UiAlertService>();
-        services.AddSingleton<IUiLocalizationService, UiLocalizationService>();
+        if (enableUiIntegration)
+        {
+            services.AddSingleton<IUiAlertService, UiAlertService>();
+            services.AddSingleton<IUiLocalizationService, UiLocalizationService>();
+        }
+        else
+        {
+            services.AddSingleton<IUiAlertService, NoopUiAlertService>();
+            services.AddSingleton<IUiLocalizationService, NoopUiLocalizationService>();
+        }
         services.AddSingleton<IKeyboardLayoutService, WinKeyboardLayoutService>();
         services.AddSingleton<ConvertLayoutUseCase>(sp => 
         {

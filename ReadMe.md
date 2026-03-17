@@ -193,6 +193,10 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## Changelog
 
+### 0.10.6
+- Significantly improved CPU and memory consumption splitting the application into two processes: UI and agent (background).
+- Added configurable Avalonia rendering presets to lower UI CPU usage
+
 ### 0.10.5
 - Fixed restoration of non-text clipboard content (images, HTML, RTF, custom formats) after layout conversion.
 - Added logging errors.

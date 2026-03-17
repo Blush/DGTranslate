@@ -159,6 +159,31 @@ function Copy-PublishToRelease([string]$publishDir, [string]$releaseDir) {
   Copy-Item -Path (Join-Path $publishDir "*") -Destination $releaseDir -Recurse -Force
 }
 
+function Create-ReleaseArchive([string]$releaseDir) {
+  $archivePath = "{0}.zip" -f $releaseDir
+  if (Test-Path $archivePath) {
+    Remove-Item -Path $archivePath -Force
+  }
+
+  Push-Location $releaseDir
+  try {
+    $itemsToArchive = Get-ChildItem -Recurse -Force |
+      Where-Object { -not (-not $_.PSIsContainer -and $_.Name -ieq "appsettings.Local.json") } |
+      ForEach-Object { $_.FullName.Substring($releaseDir.Length + 1) }
+
+    if ($itemsToArchive.Count -eq 0) {
+      throw ("No files to archive in release directory: {0}" -f $releaseDir)
+    }
+
+    Compress-Archive -Path $itemsToArchive -DestinationPath $archivePath
+  }
+  finally {
+    Pop-Location
+  }
+
+  return $archivePath
+}
+
 # -----------------------------
 # Main
 # -----------------------------
@@ -230,6 +255,9 @@ if ($branch -ne "main") {
 $releaseDir = Join-Path $releasesRoot $releaseFolderName
 Write-Host ("Copying to: {0}" -f $releaseDir)
 Copy-PublishToRelease -publishDir $publishOut -releaseDir $releaseDir
+
+$archivePath = Create-ReleaseArchive -releaseDir $releaseDir
+Write-Host ("Archive created: {0}" -f $archivePath)
 
 # Tag on main branch
 if ($branch -eq "main") {
