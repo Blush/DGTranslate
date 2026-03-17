@@ -9,6 +9,7 @@ namespace DGTranslate;
 class Program
 {
     private static UiInstanceGate? _uiInstanceGate;
+    private static AgentInstanceGate? _agentInstanceGate;
 
     public static AppRunMode RunMode { get; private set; } = AppRunMode.Agent;
     public static string? InitialText { get; private set; }
@@ -23,7 +24,21 @@ class Program
 
         if (RunMode == AppRunMode.Agent)
         {
-            AgentRuntime.Run();
+            _agentInstanceGate = AgentInstanceGate.TryAcquire();
+            if (!_agentInstanceGate.IsPrimary)
+            {
+                UiProcessLauncher.Launch(null);
+                return;
+            }
+
+            try
+            {
+                AgentRuntime.Run();
+            }
+            finally
+            {
+                _agentInstanceGate?.Dispose();
+            }
             return;
         }
 

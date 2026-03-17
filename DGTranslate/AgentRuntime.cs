@@ -1,5 +1,7 @@
 using System;
 using System.Drawing;
+using System.IO;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -130,6 +132,7 @@ internal sealed class AgentTrayContext : ApplicationContext
         var menu = new ContextMenuStrip();
         menu.Items.Add(new ToolStripMenuItem("Open", null, (_, _) => OpenUi()));
         _autostartMenuItem = new ToolStripMenuItem("Autostart", null, (_, _) => ToggleAutostart());
+        _autostartMenuItem.CheckOnClick = false;
         menu.Items.Add(_autostartMenuItem);
         menu.Items.Add(new ToolStripMenuItem("Exit", null, (_, _) => ExitThread()));
 
@@ -147,6 +150,7 @@ internal sealed class AgentTrayContext : ApplicationContext
 
     protected override void ExitThreadCore()
     {
+        UiIpcClient.TryShutdownRunningInstance();
         _notifyIcon.Visible = false;
         _notifyIcon.Dispose();
         base.ExitThreadCore();
@@ -176,17 +180,38 @@ internal sealed class AgentTrayContext : ApplicationContext
     {
         var autostart = _services.GetRequiredService<IAutostartService>();
         var isEnabled = autostart.IsAutostartEnabled();
-        _autostartMenuItem.Text = isEnabled ? "Autostart (On)" : "Autostart";
+        _autostartMenuItem.Text = "Autostart";
+        _autostartMenuItem.Checked = isEnabled;
     }
 
     private static Icon? TryResolveIcon()
     {
+        foreach (var path in GetIconCandidatePaths())
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+            {
+                continue;
+            }
+
+            try
+            {
+                var extracted = Icon.ExtractAssociatedIcon(path);
+                if (extracted != null)
+                {
+                    return extracted;
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        var iconFilePath = Path.Combine(AppContext.BaseDirectory, "app-icon.ico");
         try
         {
-            var processPath = Environment.ProcessPath;
-            if (!string.IsNullOrWhiteSpace(processPath))
+            if (File.Exists(iconFilePath))
             {
-                return Icon.ExtractAssociatedIcon(processPath);
+                return new Icon(iconFilePath);
             }
         }
         catch
@@ -194,5 +219,21 @@ internal sealed class AgentTrayContext : ApplicationContext
         }
 
         return SystemIcons.Application;
+    }
+
+    private static string?[] GetIconCandidatePaths()
+    {
+        var processPath = Environment.ProcessPath;
+        var entryAssemblyPath = Assembly.GetEntryAssembly()?.Location;
+
+        if (!string.IsNullOrWhiteSpace(processPath) &&
+            processPath.EndsWith("dotnet.exe", StringComparison.OrdinalIgnoreCase) &&
+            !string.IsNullOrWhiteSpace(entryAssemblyPath))
+        {
+            var hostedExePath = Path.ChangeExtension(entryAssemblyPath, ".exe");
+            return new[] { hostedExePath, entryAssemblyPath, processPath };
+        }
+
+        return new[] { processPath, entryAssemblyPath };
     }
 }

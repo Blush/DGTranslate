@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -98,17 +99,28 @@ public partial class App : Application
 
     private void StartUiIpcServer()
     {
-        _uiIpcServer = new UiIpcServer(text =>
-        {
-            Dispatcher.UIThread.Post(() =>
+        _uiIpcServer = new UiIpcServer(
+            text =>
             {
-                ShowMainWindow();
-                if (!string.IsNullOrWhiteSpace(text))
+                Dispatcher.UIThread.Post(() =>
                 {
-                    _window?.SetOriginalText(text);
-                }
+                    ShowMainWindow();
+                    if (!string.IsNullOrWhiteSpace(text))
+                    {
+                        _window?.SetOriginalText(text);
+                    }
+                });
+            },
+            () =>
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+                    {
+                        desktop.Shutdown();
+                    }
+                });
             });
-        });
 
         _uiIpcServer.Start();
     }
@@ -147,9 +159,18 @@ public partial class App : Application
     {
         if (_window != null)
         {
-            if (!_window.IsVisible) _window.Show();
+            if (!_window.IsVisible)
+            {
+                _window.Show();
+            }
+
+            if (_window.WindowState == Avalonia.Controls.WindowState.Minimized)
+            {
+                _window.WindowState = Avalonia.Controls.WindowState.Normal;
+            }
+
             _window.Activate();
-            _window.WindowState = Avalonia.Controls.WindowState.Normal;
+            ForceForeground(_window);
         }
     }
 
@@ -159,4 +180,53 @@ public partial class App : Application
         var uiLanguage = config.GetSection("UI")["Language"] ?? "en";
         _host.Services.GetRequiredService<IUiLocalizationService>().ApplyLanguage(uiLanguage);
     }
+
+    private static void ForceForeground(Window window)
+    {
+        var platformHandle = window.TryGetPlatformHandle();
+        if (platformHandle == null || platformHandle.Handle == IntPtr.Zero)
+        {
+            return;
+        }
+
+        var hwnd = platformHandle.Handle;
+
+        if (IsIconic(hwnd))
+        {
+            ShowWindow(hwnd, SW_RESTORE);
+        }
+
+        SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+        SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+        SetForegroundWindow(hwnd);
+    }
+
+    private static readonly IntPtr HWND_TOPMOST = new(-1);
+    private static readonly IntPtr HWND_NOTOPMOST = new(-2);
+    private const uint SWP_NOMOVE = 0x0002;
+    private const uint SWP_NOSIZE = 0x0001;
+    private const int SW_RESTORE = 9;
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsIconic(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(
+        IntPtr hWnd,
+        IntPtr hWndInsertAfter,
+        int x,
+        int y,
+        int cx,
+        int cy,
+        uint uFlags);
 }

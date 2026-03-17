@@ -193,6 +193,13 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## Changelog
 
+### 0.10.7
+- Fixed duplicate agent startup when launching from a pinned taskbar icon;
+- Fixed UI focus/foreground activation when triggered by hotkeys (double Ctrl).
+- Added coordinated shutdown so the UI closes together with the agent.
+- Fixed tray icon handling and embedded a proper Windows .ico
+- Fixed tray autostart menu state
+
 ### 0.10.6
 - Significantly improved CPU and memory consumption splitting the application into two processes: UI and agent (background).
 - Added configurable Avalonia rendering presets to lower UI CPU usage
