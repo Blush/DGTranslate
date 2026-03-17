@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Text;
 using Avalonia;
 using Microsoft.Extensions.Configuration;
 
@@ -7,12 +8,26 @@ namespace DGTranslate;
 
 class Program
 {
+    public static AppRunMode RunMode { get; private set; } = AppRunMode.Agent;
+    public static string? InitialText { get; private set; }
+
     // Initialization code. Don't use any Avalonia, third-party APIs or any
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.
     [STAThread]
-    public static void Main(string[] args) => BuildAvaloniaApp()
-        .StartWithClassicDesktopLifetime(args);
+    public static void Main(string[] args)
+    {
+        ParseLaunchArgs(args);
+
+        if (RunMode == AppRunMode.Agent)
+        {
+            AgentRuntime.Run();
+            return;
+        }
+
+        BuildAvaloniaApp()
+            .StartWithClassicDesktopLifetime(args);
+    }
 
     // Avalonia configuration, don't remove; also used by visual designer.
     public static AppBuilder BuildAvaloniaApp()
@@ -134,4 +149,47 @@ class Program
             return "default";
         }
     }
+
+    private static void ParseLaunchArgs(string[] args)
+    {
+        for (int i = 0; i < args.Length; i++)
+        {
+            string arg = args[i];
+            if (arg.Equals("--ui", StringComparison.OrdinalIgnoreCase))
+            {
+                RunMode = AppRunMode.Ui;
+                continue;
+            }
+
+            if (arg.StartsWith("--text64=", StringComparison.OrdinalIgnoreCase))
+            {
+                InitialText = TryDecodeBase64(arg.Substring("--text64=".Length));
+                continue;
+            }
+
+            if (arg.Equals("--text64", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+            {
+                InitialText = TryDecodeBase64(args[++i]);
+            }
+        }
+    }
+
+    private static string? TryDecodeBase64(string value)
+    {
+        try
+        {
+            var bytes = Convert.FromBase64String(value);
+            return Encoding.UTF8.GetString(bytes);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+}
+
+public enum AppRunMode
+{
+    Agent,
+    Ui
 }

@@ -9,6 +9,8 @@ namespace DGTranslate.Presentation;
 
 public partial class MainWindow : Window
 {
+    public bool HideInsteadOfClose { get; set; } = true;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -31,6 +33,11 @@ public partial class MainWindow : Window
 
         Closing += (sender, e) =>
         {
+            if (!HideInsteadOfClose)
+            {
+                return;
+            }
+
             e.Cancel = true;
             Hide();
         };
