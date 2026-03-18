@@ -11,6 +11,7 @@ internal static class UiIpcContract
 {
     public const string PipeName = "DGTranslate.UI.IPC.v1";
     public const string MutexName = @"Local\DGTranslate.UI.Singleton.v1";
+    public const string AgentMutexName = @"Local\DGTranslate.Agent.Singleton.v1";
 }
 
 internal static class UiIpcClient
@@ -85,6 +86,49 @@ internal sealed class UiInstanceGate : IDisposable
 
         mutex.Dispose();
         return new UiInstanceGate(null, false);
+    }
+
+    public void Dispose()
+    {
+        if (_mutex == null)
+        {
+            return;
+        }
+
+        try
+        {
+            _mutex.ReleaseMutex();
+        }
+        catch
+        {
+        }
+
+        _mutex.Dispose();
+    }
+}
+
+internal sealed class AgentInstanceGate : IDisposable
+{
+    private readonly Mutex? _mutex;
+
+    private AgentInstanceGate(Mutex? mutex, bool isPrimary)
+    {
+        _mutex = mutex;
+        IsPrimary = isPrimary;
+    }
+
+    public bool IsPrimary { get; }
+
+    public static AgentInstanceGate TryAcquire()
+    {
+        var mutex = new Mutex(initiallyOwned: true, UiIpcContract.AgentMutexName, out var createdNew);
+        if (createdNew)
+        {
+            return new AgentInstanceGate(mutex, true);
+        }
+
+        mutex.Dispose();
+        return new AgentInstanceGate(null, false);
     }
 
     public void Dispose()
