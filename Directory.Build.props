@@ -5,7 +5,7 @@
   <!-- ========================= -->
   <PropertyGroup>
     <!-- Update manually for a release -->
-    <Version>0.10.7</Version>
+    <Version>0.10.8</Version>
   </PropertyGroup>
 
   <!-- =================================== -->
@@ -13,10 +13,10 @@
   <!-- =================================== -->
   <PropertyGroup>
     <!-- CLR binding version (change rarely) -->
-    <AssemblyVersion>0.10.7.0</AssemblyVersion>
+    <AssemblyVersion>0.10.8.0</AssemblyVersion>
 
     <!-- Windows file version (update each release) -->
-    <FileVersion>0.10.7.0</FileVersion>
+    <FileVersion>0.10.8.0</FileVersion>
   </PropertyGroup>
 
   <!-- =================================== -->

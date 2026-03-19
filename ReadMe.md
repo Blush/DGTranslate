@@ -193,6 +193,9 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## Changelog
 
+### v.0.10.8
+- Improved translation stability.
+
 ### 0.10.7
 - Fixed duplicate agent startup when launching from a pinned taskbar icon;
 - Fixed UI focus/foreground activation when triggered by hotkeys (double Ctrl).

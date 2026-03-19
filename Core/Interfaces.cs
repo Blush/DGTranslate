@@ -45,7 +45,7 @@ public interface ILanguageService
     void RemovePair(LanguagePair pair);
 }
 public record TranslationResult(string Text, string? DetectedSourceLanguage);
-public interface ITranslator { Task<TranslationResult> TranslateAsync(string text, string fromLang, string toLang, CancellationToken ct); }
+public interface ITranslator { Task<TranslationResult?> TranslateAsync(string text, string fromLang, string toLang, CancellationToken ct); }
 public interface IExamplesSink { Task AddAsync(string original, string translated, string? note, CancellationToken ct); }
 
 public interface IAutostartService

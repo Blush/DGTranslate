@@ -11,6 +11,7 @@ using DGTranslate.Resources;
 using DGTranslate.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Polly;
 
 namespace DGTranslate.ViewModels;
 
@@ -487,13 +488,8 @@ public class MainViewModel : INotifyPropertyChanged
 
             var source = SelectedLangFrom?.Code ?? "auto";
             
-            var result = await _translator.TranslateAsync(text, source, target, ct);
-            if (result is null)
-            {
-                _logger.LogWarning("Translator returned null result for source '{Source}' and target '{Target}'.", source, target);
-                return;
-            }
-            
+            var result = await ExecuteTranslationWithRetriesAsync(text, source, target, ct);
+
             if (!ct.IsCancellationRequested)
             {
                 TranslatedText = result.Text;
@@ -525,6 +521,42 @@ public class MainViewModel : INotifyPropertyChanged
             _logger.LogError(ex, "PerformTranslation failed.");
             TranslatedText = $"[Error: {ex.Message}]";
         }
+    }
+
+    private async Task<TranslationResult> ExecuteTranslationWithRetriesAsync(string text, string source, string target, CancellationToken ct)
+    {
+        const int maxRetries = 3;
+        var retryPolicy = Policy<TranslationResult?>
+            .Handle<Exception>(ex => ex is not OperationCanceledException)
+            .OrResult(result => result is null)
+            .WaitAndRetryAsync(
+                retryCount: maxRetries,
+                sleepDurationProvider: attempt => TimeSpan.FromMilliseconds(100 * attempt),
+                onRetry: (outcome, _, attempt, _) =>
+                {
+                    if (outcome.Exception is not null)
+                    {
+                        _logger.LogWarning(
+                            outcome.Exception,
+                            "Translation attempt {Attempt} failed for source '{Source}' and target '{Target}'. Retrying...",
+                            attempt,
+                            source,
+                            target);
+                        return;
+                    }
+
+                    _logger.LogWarning(
+                        "Translation attempt {Attempt} returned null for source '{Source}' and target '{Target}'. Retrying...",
+                        attempt,
+                        source,
+                        target);
+                });
+
+        var result = await retryPolicy.ExecuteAsync(
+            async cancellationToken => await _translator.TranslateAsync(text, source, target, cancellationToken),
+            ct);
+
+        return result ?? new TranslationResult("[Error: Failed to translate the text.]", null);
     }
 
     private static bool IsTranslationError(string? text)
