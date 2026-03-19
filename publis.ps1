@@ -160,7 +160,7 @@ function Copy-PublishToRelease([string]$publishDir, [string]$releaseDir) {
 }
 
 function Create-ReleaseArchive([string]$releaseDir) {
-  $archivePath = "{0}.zip" -f $releaseDir
+  $archivePath = "Windows_{0}.zip" -f $releaseDir
   if (Test-Path $archivePath) {
     Remove-Item -Path $archivePath -Force
   }

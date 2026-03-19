@@ -29,7 +29,7 @@ public class WinTranslator : Core.ITranslator
         }
     }
 
-    public async Task<TranslationResult> TranslateAsync(string text, string fromLang, string toLang, CancellationToken ct)
+    public async Task<TranslationResult?> TranslateAsync(string text, string fromLang, string toLang, CancellationToken ct)
     {
         if (_provider == null)
         {
