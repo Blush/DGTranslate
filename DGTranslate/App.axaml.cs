@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -13,6 +14,7 @@ using DGTranslate.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Settings.Configuration;
 
@@ -23,6 +25,7 @@ public partial class App : Application
     private IHost? _host;
     private MainWindow? _window;
     private UiIpcServer? _uiIpcServer;
+    private ILogger<App>? _logger;
 
     public IServiceProvider Services => _host!.Services;
 
@@ -63,6 +66,8 @@ public partial class App : Application
             .Build();
 
         _host.Start();
+        _logger = _host.Services.GetRequiredService<ILogger<App>>();
+        RegisterGlobalExceptionHandlers();
         ApplyUiLanguage();
         ConfigureUiMode(desktop);
         StartUiIpcServer();
@@ -95,6 +100,37 @@ public partial class App : Application
         if (_host == null) return;
         await _host.StopAsync();
         _host.Dispose();
+    }
+
+    private void RegisterGlobalExceptionHandlers()
+    {
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is Exception ex)
+            {
+                _logger?.LogCritical(ex, "Unhandled AppDomain exception. IsTerminating: {IsTerminating}", args.IsTerminating);
+            }
+            else
+            {
+                _logger?.LogCritical("Unhandled AppDomain exception object is not an Exception. IsTerminating: {IsTerminating}", args.IsTerminating);
+            }
+
+            if (args.IsTerminating)
+            {
+                Log.CloseAndFlush();
+            }
+        };
+
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            _logger?.LogError(args.Exception, "Unobserved task exception.");
+            args.SetObserved();
+        };
+
+        Dispatcher.UIThread.UnhandledException += (_, args) =>
+        {
+            _logger?.LogCritical(args.Exception, "Unhandled exception on Avalonia UI thread.");
+        };
     }
 
     private void StartUiIpcServer()
