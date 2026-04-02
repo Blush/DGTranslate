@@ -22,7 +22,7 @@ Operational details:
 - Uses global keyboard event tracking.
 - The app does not log typed characters and does not store input history in memory or elsewhere.
 - By default, the app logs errors to "%LOCALAPPDATA%\DGTranslate\logs", and in Debug configuration of the Serilog also logs key processing events and cleanup of the pressed-keys collection by TTL (characters are not recorded in this collection).
-- Hotkey recognition accounts for both key press and key release, and for the absence of other key presses immediately before or during the combination. This minimizes false positives.
+- Double Ctrl triggers only on two separate presses with a key release in between; auto-repeat and unrelated keys are ignored.
 - Triggering a hotkey does not prevent other globally tracking applications from handling the same key event.
 
 ---
@@ -193,7 +193,16 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## Changelog
 
-### v.0.10.8
+### 0.10.10
+- Fixed false triggering of translation on Ctrl auto-repeat without key release.
+- Added/updated hotkey behavior tests for Double Ctrl.
+- Fixed popup/main window behavior when showing from tray and IPC events.
+- Added detailed foreground activation diagnostics for window show requests.
+
+### 0.10.9
+- Release version update in build metadata (`Version`, `AssemblyVersion`, `FileVersion`) without functional code changes.
+
+### 0.10.8
 - Improved translation stability.
 - Fixed an error when selecting a language pair.
 
