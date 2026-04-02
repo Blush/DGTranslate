@@ -86,6 +86,7 @@ public class HotkeyHandlerBehaviorTests
 
         var pressed = new HashSet<uint> { KeyboardConstants.VK_LCONTROL };
         handler.Handle(HotkeyModifiers.None, Kbd(KeyboardConstants.VK_LCONTROL), true, false, pressed);
+        handler.Handle(HotkeyModifiers.None, Kbd(KeyboardConstants.VK_LCONTROL), false, false, new HashSet<uint>());
 
         Thread.Sleep(60);
 
@@ -110,6 +111,24 @@ public class HotkeyHandlerBehaviorTests
 
         handler.Handle(HotkeyModifiers.None, Kbd(KeyboardConstants.VK_LCONTROL), true, false,
             new HashSet<uint> { KeyboardConstants.VK_LCONTROL });
+
+        Assert.That(fired, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void HotkeyHandlerDoubleControl_DoesNotFire_OnCtrlAutoRepeatWithoutRelease()
+    {
+        var fired = 0;
+        var options = new KeyboardOptions { DoubleCtrlDelayMs = 500 };
+        var handler = new HotkeyHandlerDoubleControl(options, () => fired++);
+
+        var pressed = new HashSet<uint> { KeyboardConstants.VK_LCONTROL };
+
+        handler.Handle(HotkeyModifiers.None, Kbd(KeyboardConstants.VK_LCONTROL), true, false, pressed);
+        Thread.Sleep(70);
+
+        // Simulate keyboard auto-repeat while Ctrl is still held down (no key-up in between).
+        handler.Handle(HotkeyModifiers.None, Kbd(KeyboardConstants.VK_LCONTROL), true, false, pressed);
 
         Assert.That(fired, Is.EqualTo(0));
     }

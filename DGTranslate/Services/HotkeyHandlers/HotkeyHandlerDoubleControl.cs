@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using Core;
 using Core.Input;
-using Microsoft.Extensions.Options;
 
 namespace DGTranslate.Services.HotkeyHandlers;
 
 public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
 {
     private const int MIN_DOUBLE_DIFF = 50;
-    private DateTime _lastCtrlPress = DateTime.MinValue;
-    private uint _lastKeyCodePressed;
+    private DateTime _lastTapReleasedAt = DateTime.MinValue;
+    private uint _lastTapKeyCode;
+    private bool _isCtrlDown;
     private readonly KeyboardOptions _options;
     public HotkeyHandlerDoubleControl(KeyboardOptions options, Action? action) : base(action)
     {
@@ -33,15 +33,23 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
     protected override bool CheckReadyToGo(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd)
     {
         if (IsGenerated(kbd)) return false;
-        var isCtrl = IsClearControl(mods, kbd);
-        var diff = (DateTime.UtcNow - _lastCtrlPress).TotalMilliseconds;  
-        if (isCtrl)
+        if (!IsClearControl(mods, kbd)) return false;
+        if (_lastTapReleasedAt == DateTime.MinValue) return false;
+
+        var diff = (DateTime.UtcNow - _lastTapReleasedAt).TotalMilliseconds;
+        if (_lastTapKeyCode == kbd.vkCode &&
+            diff > MIN_DOUBLE_DIFF &&
+            diff < _options.DoubleCtrlDelayMs)
         {
-            if (_lastKeyCodePressed == kbd.vkCode && diff > MIN_DOUBLE_DIFF && diff < _options.DoubleCtrlDelayMs)
-            {
-                return true;
-            }
+            return true;
         }
+
+        if (diff >= _options.DoubleCtrlDelayMs)
+        {
+            _lastTapReleasedAt = DateTime.MinValue;
+            _lastTapKeyCode = 0;
+        }
+
         return false;
     }
 
@@ -49,37 +57,59 @@ public class HotkeyHandlerDoubleControl: HotkeyHandlerBase
 
     private void ResetState()
     {
-        _lastCtrlPress = DateTime.MinValue;
-        _lastKeyCodePressed = 0;
+        _lastTapReleasedAt = DateTime.MinValue;
+        _lastTapKeyCode = 0;
+        _isCtrlDown = false;
     }
 
-    // Override to set _lastCtrlPress outside CheckReadyToGo
+    // Override to require Ctrl release between taps, so held-key auto-repeat doesn't trigger.
     public override bool Handle(HotkeyModifiers mods, KBDLLHOOKSTRUCT kbd, bool isKeyDown, bool isCharacterKey, IReadOnlySet<uint> pressedKeys)
     {
-        if (!isKeyDown) return false;
+        bool isCtrlEvent = IsClearControl(mods, kbd);
+
+        if (!isCtrlEvent)
+        {
+            if (HasUnexpectedPressedKeys(pressedKeys, ExpectedModifiers))
+            {
+                ResetState();
+            }
+
+            if (_isCtrlDown)
+            {
+                ResetState();
+            }
+
+            return false;
+        }
+
+        if (!isKeyDown)
+        {
+            _isCtrlDown = false;
+            _lastTapReleasedAt = DateTime.UtcNow;
+            _lastTapKeyCode = kbd.vkCode;
+            return false;
+        }
+
         if (HasUnexpectedPressedKeys(pressedKeys, ExpectedModifiers))
         {
             ResetState();
             return false;
         }
 
-        if (!IsClearControl(mods, kbd) && _lastCtrlPress != DateTime.MinValue)
+        // Ignore keyboard auto-repeat while key is still physically down.
+        if (_isCtrlDown)
         {
-            ResetState();
             return false;
         }
 
+        _isCtrlDown = true;
+
         if (CheckReadyToGo(mods, kbd))
         {
-            ResetState();
+            _lastTapReleasedAt = DateTime.MinValue;
+            _lastTapKeyCode = 0;
             action?.Invoke();
             return true;
-        }
-        
-        if (IsClearControl(mods, kbd))
-        {
-            _lastCtrlPress = DateTime.UtcNow;
-            _lastKeyCodePressed = kbd.vkCode;
         }
 
         return false;
