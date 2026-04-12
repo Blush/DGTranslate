@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -26,6 +27,7 @@ public partial class App : Application
     private MainWindow? _window;
     private UiIpcServer? _uiIpcServer;
     private ILogger<App>? _logger;
+    private long _showRequestSeq;
 
     public IServiceProvider Services => _host!.Services;
 
@@ -140,7 +142,7 @@ public partial class App : Application
             {
                 Dispatcher.UIThread.Post(() =>
                 {
-                    ShowMainWindow();
+                    ShowMainWindow("ipc-show");
                     if (!string.IsNullOrWhiteSpace(text))
                     {
                         _window?.SetOriginalText(text);
@@ -175,12 +177,12 @@ public partial class App : Application
 
     private void TrayIcon_OnClicked(object? sender, EventArgs e)
     {
-        ShowMainWindow();
+        ShowMainWindow("tray-click");
     }
 
     private void MenuExpand_OnClick(object? sender, EventArgs e)
     {
-        ShowMainWindow();
+        ShowMainWindow("tray-menu-expand");
     }
 
     private void MenuExit_OnClick(object? sender, EventArgs e)
@@ -191,10 +193,18 @@ public partial class App : Application
         }
     }
 
-    private void ShowMainWindow()
+    private void ShowMainWindow(string reason = "unknown")
     {
         if (_window != null)
         {
+            var seq = Interlocked.Increment(ref _showRequestSeq);
+            _logger?.LogDebug(
+                "ShowMainWindow request #{Seq}. reason={Reason} isVisible={IsVisible} windowState={WindowState}",
+                seq,
+                reason,
+                _window.IsVisible,
+                _window.WindowState);
+
             if (!_window.IsVisible)
             {
                 _window.Show();
@@ -206,7 +216,7 @@ public partial class App : Application
             }
 
             _window.Activate();
-            ForceForeground(_window);
+            ForceForeground(_window, seq, reason);
         }
     }
 
@@ -217,24 +227,58 @@ public partial class App : Application
         _host.Services.GetRequiredService<IUiLocalizationService>().ApplyLanguage(uiLanguage);
     }
 
-    private static void ForceForeground(Window window)
+    private void ForceForeground(Window window, long seq, string reason)
     {
         var platformHandle = window.TryGetPlatformHandle();
         if (platformHandle == null || platformHandle.Handle == IntPtr.Zero)
         {
+            _logger?.LogWarning(
+                "ForceForeground skipped for request #{Seq}. reason={Reason}. No platform handle.",
+                seq,
+                reason);
             return;
         }
 
         var hwnd = platformHandle.Handle;
+        var foregroundBefore = GetForegroundWindow();
+
+        _logger?.LogDebug(
+            "ForceForeground start #{Seq}. reason={Reason} hwnd=0x{Hwnd:X} foregroundBefore=0x{ForegroundBefore:X}",
+            seq,
+            reason,
+            hwnd.ToInt64(),
+            foregroundBefore.ToInt64());
 
         if (IsIconic(hwnd))
         {
-            ShowWindow(hwnd, SW_RESTORE);
+            var restored = ShowWindow(hwnd, SW_RESTORE);
+            _logger?.LogDebug(
+                "ForceForeground #{Seq}: ShowWindow(SW_RESTORE)={Restored} lastError={LastError}",
+                seq,
+                restored,
+                Marshal.GetLastWin32Error());
         }
 
-        SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
-        SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
-        SetForegroundWindow(hwnd);
+        var topMostSet = SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+        var topMostErr = Marshal.GetLastWin32Error();
+
+        var notTopMostSet = SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+        var notTopMostErr = Marshal.GetLastWin32Error();
+
+        var foregroundSet = SetForegroundWindow(hwnd);
+        var foregroundErr = Marshal.GetLastWin32Error();
+        var foregroundAfter = GetForegroundWindow();
+
+        _logger?.LogInformation(
+            "ForceForeground end #{Seq}. topMostSet={TopMostSet} topMostErr={TopMostErr} notTopMostSet={NotTopMostSet} notTopMostErr={NotTopMostErr} setForeground={SetForeground} setForegroundErr={SetForegroundErr} foregroundAfter=0x{ForegroundAfter:X}",
+            seq,
+            topMostSet,
+            topMostErr,
+            notTopMostSet,
+            notTopMostErr,
+            foregroundSet,
+            foregroundErr,
+            foregroundAfter.ToInt64());
     }
 
     private static readonly IntPtr HWND_TOPMOST = new(-1);
@@ -243,19 +287,19 @@ public partial class App : Application
     private const uint SWP_NOSIZE = 0x0001;
     private const int SW_RESTORE = 9;
 
-    [DllImport("user32.dll")]
+    [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
-    [DllImport("user32.dll")]
+    [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
-    [DllImport("user32.dll")]
+    [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool IsIconic(IntPtr hWnd);
 
-    [DllImport("user32.dll")]
+    [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetWindowPos(
         IntPtr hWnd,
@@ -265,4 +309,7 @@ public partial class App : Application
         int cx,
         int cy,
         uint uFlags);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
 }
